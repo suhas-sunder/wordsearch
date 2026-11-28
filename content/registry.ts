@@ -167,11 +167,11 @@ const topicRecords: ContentRecord[] = topics.map((topic) => ({
     seed: topic.seed ?? `ilws-word-searches-${topic.slug.replace(/[^a-z0-9]+/gi, "-")}`,
     rows: topic.rows,
     columns: topic.columns,
-    directions: topic.difficulty === "easy"
+    directions: topic.directions ?? (topic.difficulty === "easy"
       ? ["E", "S", "SE"]
       : topic.publicationStatus === "published"
         ? directionsByDifficulty.hard
-        : directionsByDifficulty.medium,
+        : directionsByDifficulty.medium),
     allowOverlap: true,
     alphabetPack: "latin" as const,
     difficulty: topic.difficulty ?? "medium" as const,
@@ -179,7 +179,7 @@ const topicRecords: ContentRecord[] = topics.map((topic) => ({
     onlinePlayAvailable: true,
     printableAvailable: true,
     pdfAvailable: true,
-    largePrintSuitable: true
+    largePrintSuitable: topic.largePrintSuitable ?? true
   },
   taxonomy: {
     primaryCategory: topic.categorySlug,

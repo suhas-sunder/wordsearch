@@ -1,6 +1,6 @@
 {
   "canonicalHost": "https://www.ilovewordsearch.com",
-  "sitemapCount": 217,
+  "sitemapCount": 218,
   "redirects": [
     { "source": "/word-searches/animals/dogs-word-search", "target": "/word-searches/animals/dog-word-search" },
     { "source": "/word-searches/animals/cats-word-search", "target": "/word-searches/animals/cat-word-search" },

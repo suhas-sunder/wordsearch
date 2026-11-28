@@ -15,7 +15,7 @@ describe("launch readiness safeguards", () => {
       .sort((a, b) => a.source.localeCompare(b.source));
     expect(manifest.redirects.slice().sort((a, b) => a.source.localeCompare(b.source))).toEqual(registryRedirects);
     expect(registryRedirects).toHaveLength(22);
-    expect(manifest.sitemapCount).toBe(217);
+    expect(manifest.sitemapCount).toBe(218);
   });
 
   test("ad placeholders use the six-role contract and ad-free templates reject them", () => {

@@ -64,16 +64,16 @@ describe("reviewed curated publication", () => {
     }
   });
 
-  test("keeps all 150 published puzzles globally unique and reviewed", () => {
-    expect(puzzleRecords).toHaveLength(150);
-    expect(new Set(puzzleRecords.map((record) => record.canonicalPath)).size).toBe(150);
-    expect(new Set(puzzleRecords.map((record) => record.puzzle.seed)).size).toBe(150);
-    expect(new Set(puzzleRecords.map((record) => normalizeWords(record.puzzle.words).join("\u001f"))).size).toBe(150);
-    expect(new Set(puzzleRecords.map((record) => [...normalizeWords(record.puzzle.words)].sort().join("\u001f"))).size).toBe(150);
-    expect(new Set(puzzleRecords.map((record) => generatedPuzzleFingerprints(record).complete)).size).toBe(150);
-    expect(new Set(puzzleRecords.map((record) => record.metadata.title)).size).toBe(150);
-    expect(new Set(puzzleRecords.map((record) => record.metadata.description)).size).toBe(150);
-    expect(puzzleRecords.every((record) => record.lastReviewed === "2026-07-25")).toBe(true);
+  test("keeps all 151 published puzzles globally unique and reviewed", () => {
+    expect(puzzleRecords).toHaveLength(151);
+    expect(new Set(puzzleRecords.map((record) => record.canonicalPath)).size).toBe(151);
+    expect(new Set(puzzleRecords.map((record) => record.puzzle.seed)).size).toBe(151);
+    expect(new Set(puzzleRecords.map((record) => normalizeWords(record.puzzle.words).join("\u001f"))).size).toBe(151);
+    expect(new Set(puzzleRecords.map((record) => [...normalizeWords(record.puzzle.words)].sort().join("\u001f"))).size).toBe(151);
+    expect(new Set(puzzleRecords.map((record) => generatedPuzzleFingerprints(record).complete)).size).toBe(151);
+    expect(new Set(puzzleRecords.map((record) => record.metadata.title)).size).toBe(151);
+    expect(new Set(puzzleRecords.map((record) => record.metadata.description)).size).toBe(151);
+    expect(puzzleRecords.every((record) => record.lastReviewed === (record.slug === "holidays/easy-christmas-word-search" ? "2026-11-28" : "2026-07-25"))).toBe(true);
   });
 
   test("places every supplied word deterministically with exact A-Z answer paths", () => {
@@ -107,7 +107,7 @@ describe("reviewed curated publication", () => {
   test("uses the approved difficulty presets and output availability", () => {
     for (const record of puzzleRecords) {
       const expected = record.puzzle.difficulty === "easy"
-        ? { size: 12, count: 12, directions: ["E", "S", "SE"] }
+        ? { size: 12, count: 12, directions: record.slug === "holidays/easy-christmas-word-search" ? ["E", "S"] : ["E", "S", "SE"] }
         : record.puzzle.difficulty === "medium"
           ? { size: 15, count: 16, directions: ["E", "W", "S", "N", "SE", "SW", "NE", "NW"] }
           : { size: 18, count: 20, directions: ["E", "W", "S", "N", "SE", "SW", "NE", "NW"] };
@@ -122,7 +122,7 @@ describe("reviewed curated publication", () => {
         onlinePlayAvailable: true,
         printableAvailable: true,
         pdfAvailable: true,
-        largePrintSuitable: true
+        largePrintSuitable: record.slug !== "holidays/easy-christmas-word-search"
       });
     }
   });
@@ -150,7 +150,7 @@ describe("reviewed curated publication", () => {
       expect(collection.relatedTopics.every((slug) => topics.some((topic) => topic.slug === slug && topic.publicationStatus === "published"))).toBe(true);
       expect(collection.reviewedOn).toBe("2026-07-25");
     }
-    expect(published.find((collection) => collection.slug === "word-searches-with-answer-keys")?.relatedTopics).toHaveLength(150);
+    expect(published.find((collection) => collection.slug === "word-searches-with-answer-keys")?.relatedTopics).toHaveLength(151);
     expect(published.find((collection) => collection.slug === "animal-word-search-printables")?.relatedTopics).toHaveLength(14);
     expect(published.find((collection) => collection.slug === "hard-printable-word-searches")?.relatedTopics).toHaveLength(16);
     expect(published.find((collection) => collection.slug === "geography-word-search-worksheets")?.relatedTopics).toHaveLength(14);
@@ -188,8 +188,8 @@ describe("reviewed curated publication", () => {
 
   test("keeps the exact justified indexation and sitemap inventory", () => {
     const sitemap = getSitemapRecords();
-    expect(sitemap).toHaveLength(217);
-    expect(sitemap.filter((record) => record.contentType === "puzzle")).toHaveLength(150);
+    expect(sitemap).toHaveLength(218);
+    expect(sitemap.filter((record) => record.contentType === "puzzle")).toHaveLength(151);
     expect(sitemap.filter((record) => record.contentType === "collection")).toHaveLength(13);
     expect(sitemap.filter((record) => record.contentType === "guide")).toHaveLength(12);
     expect(sitemap.filter((record) => record.id.startsWith("category-"))).toHaveLength(15);
@@ -225,7 +225,7 @@ describe("reviewed curated publication", () => {
   });
 
   test("searches all published puzzles, collections, and guides without draft leakage", () => {
-    expect(searchCatalog.filter((item) => item.type === "Puzzle")).toHaveLength(150);
+    expect(searchCatalog.filter((item) => item.type === "Puzzle")).toHaveLength(151);
     expect(searchCatalog.filter((item) => item.type === "Collection")).toHaveLength(13);
     expect(searchCatalog.filter((item) => item.type === "Guide")).toHaveLength(12);
     expect(searchCatalog.some((item) => item.title === "Dog Word Search" && item.terms.includes("PUPPY"))).toBe(true);

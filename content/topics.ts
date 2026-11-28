@@ -1,7 +1,8 @@
 import { categories } from "@/content/categories";
 import { curatedTopicsPrompt6 } from "@/content/curated-topics-prompt6";
 import { curatedTopics } from "@/content/curated-topics";
-import type { Difficulty } from "@/lib/puzzle/types";
+import type { Difficulty, DirectionKey } from "@/lib/puzzle/types";
+import { easyChristmasReleaseTopic } from "@/content/releases/x02";
 
 export interface Topic {
   slug: string;
@@ -27,6 +28,8 @@ export interface Topic {
   rows?: number;
   columns?: number;
   relatedSlugs?: string[];
+  directions?: DirectionKey[];
+  largePrintSuitable?: boolean;
 }
 
 const baseWords: Record<string, string[]> = {
@@ -161,8 +164,11 @@ export const topics: Topic[] = [
     reviewedOn: topic.reviewedOn,
     rows: topic.rows,
     columns: topic.columns,
-    relatedSlugs: relatedRoutesFor(topic.routeSlug, topic.categorySegment, topic.difficulty)
+    relatedSlugs: topic.routeSlug === "holidays/christmas-word-search"
+      ? [...relatedRoutesFor(topic.routeSlug, topic.categorySegment, topic.difficulty), easyChristmasReleaseTopic.slug]
+      : relatedRoutesFor(topic.routeSlug, topic.categorySegment, topic.difficulty)
   })),
+  easyChristmasReleaseTopic,
   ...draftTopics.filter((topic) => !curatedTopicNames.has(topic.topicSlug) && !replacedDraftAliases.has(topic.topicSlug))
 ];
 

@@ -14,7 +14,7 @@ describe("route and content architecture", () => {
     expect(collections.filter((collection) => collection.publicationStatus === "published")).toHaveLength(13);
     expect(guides.filter((guide) => guide.publicationStatus === "published")).toHaveLength(12);
     expect(specialtyRoutes).toHaveLength(13);
-    expect(topics.filter((topic) => topic.publicationStatus === "published")).toHaveLength(150);
+    expect(topics.filter((topic) => topic.publicationStatus === "published")).toHaveLength(151);
   });
 
   test("validates structured content", () => {

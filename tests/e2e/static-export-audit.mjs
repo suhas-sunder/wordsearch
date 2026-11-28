@@ -89,7 +89,7 @@ for (const pathname of sitemapPaths) {
 
 const searchIndex = JSON.parse(await readFile(resolve(out, "search-index.json"), "utf8"));
 if (!Array.isArray(searchIndex) || searchIndex.length < 200) fail("static search index is missing expected records");
-if (searchIndex.filter((item) => item.type === "Puzzle").length !== 150) fail("static search index does not contain all 150 curated puzzles");
+if (searchIndex.filter((item) => item.type === "Puzzle").length !== 151) fail("static search index does not contain all 151 published puzzles");
 
 const sourceFiles = [];
 async function collect(directory) {

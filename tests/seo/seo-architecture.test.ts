@@ -13,7 +13,7 @@ describe("central SEO architecture", () => {
     expect(urls.every((url) => url.startsWith(SITE_URL))).toBe(true);
     expect(urls).toEqual(expect.arrayContaining([`${SITE_URL}/about`, `${SITE_URL}/how-word-searches-are-made`, `${SITE_URL}/editorial-policy`, `${SITE_URL}/contact`, `${SITE_URL}/accessibility`, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, `${SITE_URL}/copyright`, `${SITE_URL}/topics`]));
     for (const pattern of utilityRoutePatterns) expect(urls.some((url) => url.includes(pattern.replace("[id]", "")))).toBe(false);
-    expect(urls.filter((url) => url.includes("/word-searches/"))).toHaveLength(150);
+    expect(urls.filter((url) => url.includes("/word-searches/"))).toHaveLength(151);
   });
 
   test("registry has unique metadata and canonical URLs for indexable routes", () => {
