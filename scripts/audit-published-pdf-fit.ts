@@ -12,7 +12,7 @@ import { puzzlePlayUrl } from "@/lib/share-state/state";
 const allLayouts = process.argv.includes("--all-layouts");
 const qrCode = !process.argv.includes("--no-qr");
 const records = routeInventory.filter((record) => record.contentType === "puzzle" && record.publicationStatus === "published");
-if (records.length !== 150) throw new Error("Expected the reviewed150 published puzzle baseline.");
+if (records.length !== 151) throw new Error("Expected the 150 preserved puzzle baseline plus X02.");
 const reports = [];
 for (const record of records) {
   if (record.contentType !== "puzzle") continue;

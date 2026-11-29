@@ -25,15 +25,20 @@ try {
   assert.match((await home!.allHeaders())["x-robots-tag"] ?? "", /noindex/);
   assert.equal(new URL((await page.locator('link[rel="canonical"]').getAttribute("href"))!).href, "https://www.ilovewordsearch.com/");
   const sitemap = await (await page.request.get(`${base}/sitemap.xml`)).text();
-  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 217);
+  assert.equal((sitemap.match(/<loc>/g) ?? []).length, 218);
   assert.ok(!sitemap.includes("netlify.app"));
   const index = await (await page.request.get(`${base}/search-index.json`)).text();
-  for (const candidate of allStagedCandidates) {
+  const x02 = allStagedCandidates.find(candidate => candidate.id === "X02")!;
+  assert.ok(sitemap.includes(x02.proposedPath));
+  assert.ok(index.includes(x02.proposedPath));
+  assert.equal((await page.request.get(`${base}${x02.proposedPath}`)).status(), 200);
+  const remaining = allStagedCandidates.filter(candidate => candidate.id !== "X02");
+  for (const candidate of remaining) {
     assert.ok(!sitemap.includes(candidate.proposedPath)); assert.ok(!index.includes(candidate.proposedPath));
     const response = await page.request.get(`${base}${candidate.proposedPath}`);
     assert.equal(response.status(), 404, candidate.id);
   }
-  report.checks.push(`Preview noindex; production canonical;217 sitemap URLs;${allStagedCandidates.length} draft paths absent from sitemap/search/HTTP routes.`);
+  report.checks.push(`Preview noindex; production canonical;218 sitemap URLs; X02 present; ${remaining.length} draft paths absent from sitemap/search/HTTP routes.`);
   const theme = page.getByRole("button", { name: /^Theme:/ });
   await theme.click(); await theme.click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");

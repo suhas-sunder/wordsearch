@@ -5,6 +5,9 @@ import { allStagedCandidates } from "@/content/staged/catalog";
 import { searchCatalog } from "@/lib/search/catalog";
 import { generatedPuzzleFingerprints } from "@/lib/content/fingerprint";
 import type { PuzzleContentRecord } from "@/content/model";
+import { validateArchivedStaged, validateStaged } from "@/lib/content/staged-validation";
+import { curatedTopics } from "@/content/curated-topics";
+import { curatedTopicsPrompt6 } from "@/content/curated-topics-prompt6";
 
 describe("X02 isolated release", () => {
   test("promotes exactly one frozen puzzle and keeps other candidate URLs absent", () => {
@@ -26,5 +29,11 @@ describe("X02 isolated release", () => {
     }
     expect(routeInventory.filter(item => item.contentType === "puzzle" && item.indexable)).toHaveLength(151);
     expect(getSitemapRecords()).toHaveLength(218);
+    const originalPaths = [...curatedTopics, ...curatedTopicsPrompt6].map(topic => `/word-searches/${topic.routeSlug}`);
+    expect(originalPaths).toHaveLength(150);
+    expect(getSitemapRecords().filter(item => item.contentType === "puzzle").map(item => item.canonicalPath).sort()).toEqual([...originalPaths, frozen.proposedPath].sort());
+    expect(validateStaged([frozen]).issues.some(issue => issue.code === "public-source")).toBe(true);
+    expect(validateArchivedStaged([frozen]).issues).toEqual([]);
+    expect(validateArchivedStaged([{ ...frozen, puzzle: { ...frozen.puzzle, seed: "drift" } }]).issues.some(issue => issue.code === "public-source")).toBe(true);
   });
 });

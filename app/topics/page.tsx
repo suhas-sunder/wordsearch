@@ -13,8 +13,8 @@ const publishedTopics = topics
   .sort((a, b) => a.title.localeCompare(b.title, "en-US"));
 
 export const metadata = pageMetadata(
-  "Word Search Topics | 150 Curated Printable Puzzles",
-  "Browse 150 reviewed word search topics alphabetically. Every puzzle includes online play, printable, PDF, and matching answer-key options.",
+  `Word Search Topics | ${publishedTopics.length} Curated Printable Puzzles`,
+  `Browse ${publishedTopics.length} reviewed word search topics alphabetically. Every puzzle includes online play, printable, PDF, and matching answer-key options.`,
   "/topics"
 );
 

@@ -41,9 +41,10 @@ describe("source-only Christmas collection review", () => {
     expect(report.publicationAuthorized).toBe(false);
     expect(report.runtimeActivation).toBe(false);
     const simulated = buildCollectionReview({ ...kids, collectionEditorialApproved: true, ownerPublicationApproved: true, children: kids.children.map((child) => ({ ...child, collectionFitApproved: true, audienceSuitabilityApproved: true, reuseApproved: true })) });
-    expect(simulated.approvedPublishedChildCount).toBe(0); // X02 is still unpublished.
+    expect(simulated.approvedPublishedChildCount).toBe(1); // X02 is the sole published independent child.
     expect(simulated.publicationAuthorized).toBe(false);
-    expect(simulated.blockingReasons).toContain("X02: source puzzle is unpublished.");
+    expect(simulated.blockingReasons).not.toContain("X02: source puzzle is unpublished.");
+    expect(simulated.blockingReasons.join(" ")).toContain("at least 2 required");
     const originalDraft = collections.find(({ slug }) => slug === "christmas-word-searches-for-kids");
     expect(originalDraft?.publicationStatus).toBe("draft");
   });

@@ -1,5 +1,6 @@
 // Node/editorial tooling only; no runtime route or publication mutation.
 import { routeInventory } from "@/content/registry";
+import { matchesPublishedX02 } from "@/lib/content/candidates";
 import { christmasCandidates } from "@/content/staged/christmas";
 import { seasonalClassroomCandidates } from "@/content/staged/seasonal-classroom";
 import { createHash } from "node:crypto";
@@ -28,8 +29,10 @@ export function buildCollectionReview(asset: StagedCollectionReview) {
     if (child.id === "X08-A" && child.role !== "optional-companion") throw new Error("X08-A must remain an optional companion, not an indexable child.");
     if (child.role === "optional-companion" && (child.newIndexableUrlAllowance !== 0 || child.standaloneIndexableIntentApproved !== false)) throw new Error("Optional companions require explicit zero-new-URL, unapproved standalone intent.");
     const puzzle = published?.contentType === "puzzle" ? published.puzzle : staged!.puzzle;
-    const publishedAndReviewed = published?.publicationStatus === "published" && published.editorialStatus === "reviewed";
-    return { ...child, role: child.role ?? "candidate-child", title: published?.title ?? staged!.title, sourceFile: published ? "content/curated-topics.ts" : source!.sourceFile, sourceCommit: published ? "471a118dd459f2181cd641ed0572ba6dd7005540" : sourceCommit, sourceSha256: published ? hash(puzzle) : source!.hash, existingPublicationStatus: published?.publicationStatus ?? "draft", existingEditorialStatus: published?.editorialStatus ?? "unreviewed", words: [...puzzle.words], seed: puzzle.seed, rows: puzzle.rows, columns: puzzle.columns, directions: [...puzzle.directions], difficulty: puzzle.difficulty,
+    const promoted = staged && matchesPublishedX02(staged, routeInventory) ? routeInventory.find(record => record.canonicalPath === staged.proposedPath) : undefined;
+    const liveRecord = published ?? promoted;
+    const publishedAndReviewed = liveRecord?.publicationStatus === "published" && liveRecord.editorialStatus === "reviewed";
+    return { ...child, role: child.role ?? "candidate-child", title: published?.title ?? staged!.title, sourceFile: published ? "content/curated-topics.ts" : source!.sourceFile, sourceCommit: published ? "471a118dd459f2181cd641ed0572ba6dd7005540" : sourceCommit, sourceSha256: published ? hash(puzzle) : source!.hash, existingPublicationStatus: liveRecord?.publicationStatus ?? "draft", existingEditorialStatus: liveRecord?.editorialStatus ?? "unreviewed", words: [...puzzle.words], seed: puzzle.seed, rows: puzzle.rows, columns: puzzle.columns, directions: [...puzzle.directions], difficulty: puzzle.difficulty,
       eligiblePublishedChild: child.role !== "optional-companion" && !!publishedAndReviewed && child.collectionFitApproved && child.audienceSuitabilityApproved && child.reuseApproved };
   });
   const approvedPublishedChildCount = children.filter(({ eligiblePublishedChild }) => eligiblePublishedChild).length;
