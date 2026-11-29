@@ -4,8 +4,8 @@ import { christianNativityCandidates, christianNativityDraftStatus } from "@/con
 import { allStagedCandidates, stagedCandidateGroups } from "@/content/staged/catalog";
 import { routeInventory, getSitemapRecords } from "@/content/registry";
 import { searchCatalog } from "@/lib/search/catalog";
-import { validateStaged } from "@/lib/content/staged-validation";
-import { auditCandidates } from "@/lib/content/candidates";
+import { validateArchivedStaged, validateStaged } from "@/lib/content/staged-validation";
+import { auditArchivedCandidates } from "@/lib/content/candidates";
 import { readSourceInventory } from "@/lib/content/inventory";
 import { inspectCandidatePdfs } from "@/lib/content/staged-output";
 import { generatePuzzle } from "@/lib/puzzle/generate";
@@ -18,7 +18,7 @@ describe("X09 remains a separate unapproved Christian vocabulary source draft", 
     const originalCandidates = originalGroups.flatMap(({ candidates }) => candidates);
     expect(originalCandidates).toHaveLength(60);
     expect(hash(originalCandidates)).toBe("a574caba61b3810795c82637ce0abfc0e1530c97fb86e78efbe64d19452fd966");
-    const validations = originalGroups.map(({ candidates }) => validateStaged(candidates));
+    const validations = originalGroups.map(({ candidates }) => validateArchivedStaged(candidates));
     expect(validations.flatMap(({ issues }) => issues)).toEqual([]);
     expect(hash(validations.flatMap(({ freezes }) => freezes).map(({ id, requestSha256, gridSha256, answerSha256 }) => ({ id, requestSha256, gridSha256, answerSha256 })))).toBe("576a0ff590c19ef3a033f9321404d4321b807d9a633e1de7001e7063b5fc19e4");
   });
@@ -26,7 +26,7 @@ describe("X09 remains a separate unapproved Christian vocabulary source draft", 
   test("validates all intended words and rejects catalog/path/intent collisions", () => {
     expect(allStagedCandidates).toHaveLength(61);
     expect(christianNativityCandidates).toHaveLength(1);
-    expect(auditCandidates(allStagedCandidates, routeInventory, readSourceInventory().redirects.map(({ source }) => source))).toEqual([]);
+    expect(auditArchivedCandidates(allStagedCandidates, routeInventory, readSourceInventory().redirects.map(({ source }) => source))).toEqual([]);
     const validation = validateStaged(christianNativityCandidates);
     expect(validation.issues).toEqual([]);
     expect(validation.freezes.map(({ id, requestSha256, gridSha256, answerSha256 }) => ({ id, requestSha256, gridSha256, answerSha256 }))).toEqual([{

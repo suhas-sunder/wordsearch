@@ -15,7 +15,7 @@ describe("source-only larger-type utility selections", () => {
     expect(largePrintSelectionStatus.createsIndexableVariants).toBe(false);
     expect(largePrintSelectionStatus.runtimeImportAllowed).toBe(false);
     expect(largePrintDraftSelections.map(({ id }) => id)).toEqual(Array.from({ length: 16 }, (_, i) => `L${String(i + 1).padStart(2, "0")}`));
-    expect(routeInventory.filter((record) => record.contentType === "puzzle" && record.publicationStatus === "published" && record.indexable)).toHaveLength(150);
+    expect(routeInventory.filter((record) => record.contentType === "puzzle" && record.publicationStatus === "published" && record.indexable)).toHaveLength(151);
     for (const selection of largePrintDraftSelections) {
       expect(Object.hasOwn(selection, "proposedPath")).toBe(false);
       expect(Object.hasOwn(selection, "approval")).toBe(false);

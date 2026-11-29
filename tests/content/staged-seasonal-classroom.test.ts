@@ -4,7 +4,7 @@ import { routeInventory } from "@/content/registry";
 import { christmasCandidates } from "@/content/staged/christmas";
 import { seasonalClassroomCandidates, seasonalClassroomStatus } from "@/content/staged/seasonal-classroom";
 import { seasonalDraftPacks } from "@/content/staged/seasonal-packs";
-import { auditCandidates } from "@/lib/content/candidates";
+import { auditArchivedCandidates } from "@/lib/content/candidates";
 import { readSourceInventory } from "@/lib/content/inventory";
 import { validateStaged } from "@/lib/content/staged-validation";
 import { createPuzzlePackPdf } from "@/lib/pdf/create-puzzle-pack-pdf";
@@ -21,7 +21,7 @@ describe("unpublished seasonal classroom inventory", () => {
     expect(seasonalClassroomStatus.runtimeImportAllowed).toBe(false);
     expect(seasonalClassroomStatus.humanEditorialApprovalRequired).toBe(true);
     expect(seasonalClassroomCandidates).toHaveLength(16);
-    expect(auditCandidates(candidates, routeInventory, redirects)).toEqual([]);
+    expect(auditArchivedCandidates(candidates, routeInventory, redirects)).toEqual([]);
     expect(validateStaged(seasonalClassroomCandidates, redirects).issues).toEqual([]);
     for (const candidate of seasonalClassroomCandidates) {
       expect(candidate.status).toBe("drafted");

@@ -28,8 +28,8 @@ function renderEditorialFixture(editorial: PuzzleContentRecord["editorial"]) {
 }
 
 describe("curated puzzle context", () => {
-  test("renders the context once in the hero for all 150 indexed puzzle routes", async () => {
-    expect(puzzles).toHaveLength(150);
+  test("renders the context once in the hero for all 151 indexed puzzle routes", async () => {
+    expect(puzzles).toHaveLength(151);
     for (const record of puzzles) {
       const [, , category, topicSlug] = record.canonicalPath.split("/");
       const html = renderToStaticMarkup(await TopicPage({ params: Promise.resolve({ category, topicSlug }) }));

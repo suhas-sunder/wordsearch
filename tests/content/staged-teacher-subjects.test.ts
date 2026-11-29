@@ -7,7 +7,7 @@ import { winterSeasonalCandidates } from "@/content/staged/winter-seasonal";
 import { evergreenPilotCandidates } from "@/content/staged/evergreen-pilot";
 import { routeInventory } from "@/content/registry";
 import { readSourceInventory } from "@/lib/content/inventory";
-import { auditCandidates } from "@/lib/content/candidates";
+import { auditArchivedCandidates } from "@/lib/content/candidates";
 import { validateStaged } from "@/lib/content/staged-validation";
 import { buildStagedTeacherPack, teacherDraftPackIds } from "@/lib/content/staged-teacher-pack";
 import { createPuzzlePackPdf } from "@/lib/pdf/create-puzzle-pack-pdf";
@@ -19,7 +19,7 @@ describe("unpublished teacher-subject inventory", () => {
   test("keeps distinct, completely placed, deterministically answered candidates source-only", () => {
     expect(teacherSubjectStatus.runtimeImportAllowed).toBe(false);
     const redirects = readSourceInventory().redirects.map(({ source }) => source);
-    expect(auditCandidates([...christmasCandidates, ...winterSeasonalCandidates, ...evergreenPilotCandidates, ...evergreenHardBatch, ...teacherSubjectCandidates], routeInventory, redirects)).toEqual([]);
+    expect(auditArchivedCandidates([...christmasCandidates, ...winterSeasonalCandidates, ...evergreenPilotCandidates, ...evergreenHardBatch, ...teacherSubjectCandidates], routeInventory, redirects)).toEqual([]);
     const validation = validateStaged(teacherSubjectCandidates, redirects);
     expect(validation.issues).toEqual([]);
     expect(validation.freezes).toHaveLength(10);

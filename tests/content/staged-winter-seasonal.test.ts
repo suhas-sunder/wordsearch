@@ -39,7 +39,7 @@ describe("staged X12/X13 winter candidates", () => {
       runtimeImportAllowed: false,
       humanEditorialApprovalRequired: true
     });
-    expect(publishedPuzzleCount).toBe(150);
+    expect(publishedPuzzleCount).toBe(151);
 
     for (const candidate of winterSeasonalCandidates) {
       expect(candidate.status).toBe("drafted");

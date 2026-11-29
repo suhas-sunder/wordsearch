@@ -6,7 +6,7 @@ import { winterSeasonalCandidates } from "@/content/staged/winter-seasonal";
 import { evergreenPilotCandidates } from "@/content/staged/evergreen-pilot";
 import { routeInventory } from "@/content/registry";
 import { readSourceInventory } from "@/lib/content/inventory";
-import { auditCandidates } from "@/lib/content/candidates";
+import { auditArchivedCandidates } from "@/lib/content/candidates";
 import { validateStaged } from "@/lib/content/staged-validation";
 import { buildStagedEvergreenPack, evergreenDraftPackIds } from "@/lib/content/staged-evergreen-pack";
 import { createPuzzlePackPdf } from "@/lib/pdf/create-puzzle-pack-pdf";
@@ -19,7 +19,7 @@ describe("source-only evergreen hard batch", () => {
     expect(evergreenHardBatchStatus.runtimeImportAllowed).toBe(false);
     expect(evergreenHardBatchStatus.editorialStatus).toBe("unreviewed");
     const redirects = readSourceInventory().redirects.map(({ source }) => source);
-    expect(auditCandidates([...christmasCandidates, ...winterSeasonalCandidates, ...evergreenPilotCandidates, ...evergreenHardBatch], routeInventory, redirects)).toEqual([]);
+    expect(auditArchivedCandidates([...christmasCandidates, ...winterSeasonalCandidates, ...evergreenPilotCandidates, ...evergreenHardBatch], routeInventory, redirects)).toEqual([]);
     const validation = validateStaged(evergreenHardBatch, redirects);
     expect(validation.issues).toEqual([]);
     expect(validation.freezes).toHaveLength(10);

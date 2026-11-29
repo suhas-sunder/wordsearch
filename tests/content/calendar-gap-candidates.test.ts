@@ -10,7 +10,7 @@ import { evergreenHardBatch } from "@/content/staged/evergreen-hard-batch";
 import { seasonalClassroomCandidates } from "@/content/staged/seasonal-classroom";
 import { teacherSubjectCandidates } from "@/content/staged/teacher-subjects";
 import { routeInventory } from "@/content/registry";
-import { auditCandidates } from "@/lib/content/candidates";
+import { auditArchivedCandidates } from "@/lib/content/candidates";
 import { readSourceInventory } from "@/lib/content/inventory";
 import { validateStaged } from "@/lib/content/staged-validation";
 import { generateCalendarReviewAsset } from "@/lib/content/calendar-review-assets";
@@ -25,7 +25,7 @@ describe("calendar gap inventory remains an editorial draft", () => {
     expect(calendarGapStatus.runtimeImportAllowed).toBe(false);
     expect(calendarGapCandidates).toHaveLength(15);
     const redirects = readSourceInventory().redirects.map(({ source }) => source);
-    expect(auditCandidates([...christmasCandidates, ...winterSeasonalCandidates, ...evergreenPilotCandidates, ...evergreenHardBatch, ...seasonalClassroomCandidates, ...teacherSubjectCandidates, ...calendarGapCandidates], routeInventory, redirects)).toEqual([]);
+    expect(auditArchivedCandidates([...christmasCandidates, ...winterSeasonalCandidates, ...evergreenPilotCandidates, ...evergreenHardBatch, ...seasonalClassroomCandidates, ...teacherSubjectCandidates, ...calendarGapCandidates], routeInventory, redirects)).toEqual([]);
     expect(validateStaged(calendarGapCandidates, redirects).issues).toEqual([]);
     for (const candidate of calendarGapCandidates) {
       expect(candidate.proposedPath).not.toContain("2027");

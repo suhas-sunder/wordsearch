@@ -40,7 +40,7 @@ describe("staged evergreen hard pilot", () => {
       runtimeImportAllowed: false,
       humanEditorialApprovalRequired: true
     });
-    expect(publishedPuzzleCount).toBe(150);
+    expect(publishedPuzzleCount).toBe(151);
 
     for (const candidate of evergreenPilotCandidates) {
       expect(candidate.status).toBe("drafted");
