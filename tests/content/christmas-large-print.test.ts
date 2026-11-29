@@ -8,7 +8,7 @@ import { christmasLargePrintArtifact } from "@/content/staged/christmas-large-pr
 import { allStagedCandidates } from "@/content/staged/catalog";
 import { routeInventory } from "@/content/registry";
 import { createChristmasLargePrintReviewPdf, resolveChristmasLargePrintArtifact } from "@/lib/content/staged-christmas-large-print";
-import { validateStaged } from "@/lib/content/staged-validation";
+import { validateArchivedStaged } from "@/lib/content/staged-validation";
 import { measurePdfBytes } from "@/lib/pdf/measure-pdf";
 
 describe("X03 source-only measured Christmas format", () => {
@@ -24,7 +24,7 @@ describe("X03 source-only measured Christmas format", () => {
   test("strictly maps to unchanged X02 without another puzzle or indexable URL", () => {
     const artifact = christmasLargePrintArtifact;
     const source = christmasCandidates.find(({ id }) => id === "X02")!;
-    const original = validateStaged([source]).freezes[0];
+    const original = validateArchivedStaged([source]).freezes[0];
     expect(resolveChristmasLargePrintArtifact()).toEqual(original);
     expect(artifact.source.id).toBe("X02");
     expect(artifact.source.canonicalPath).toBe(source.proposedPath);
@@ -38,7 +38,7 @@ describe("X03 source-only measured Christmas format", () => {
     expect(source.puzzle.largePrintSuitable).toBe(false); // Do not relabel ordinary canonical output.
     expect(allStagedCandidates).toHaveLength(61);
     expect(allStagedCandidates.some(({ id }) => id === artifact.id)).toBe(false);
-    expect(routeInventory.filter(record => record.contentType === "puzzle" && record.publicationStatus === "published")).toHaveLength(150);
+    expect(routeInventory.filter(record => record.contentType === "puzzle" && record.publicationStatus === "published")).toHaveLength(151);
   });
 
   test.each(["letter", "a4"] as const)("renders actual %s grid/bank/answer geometry at the measured minimum", async paperSize => {

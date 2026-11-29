@@ -6,7 +6,7 @@ import { christmasCollectionReviews } from "@/content/staged/christmas-collectio
 import { buildCollectionReview, collectionReviewHtml } from "@/lib/content/collection-review";
 import { seasonalClassroomCandidates } from "@/content/staged/seasonal-classroom";
 import { allStagedCandidates } from "@/content/staged/catalog";
-import { validateStaged } from "@/lib/content/staged-validation";
+import { validateArchivedStaged } from "@/lib/content/staged-validation";
 import { inspectCandidatePdfs } from "@/lib/content/staged-output";
 
 describe("source-only Christmas collection review", () => {
@@ -98,7 +98,7 @@ describe("source-only Christmas collection review", () => {
   test("preserves actual Letter/A4 source banks, complete grids and every answer endpoint for both easy selections", async () => {
     const report = buildCollectionReview(christmasCollectionReviews[1]);
     const selected = allStagedCandidates.filter(({ id }) => report.children.some(child => child.id === id));
-    const validation = validateStaged(selected);
+    const validation = validateArchivedStaged(selected);
     expect(validation.issues).toEqual([]);
     expect(validation.freezes).toHaveLength(2);
     for (const freeze of validation.freezes) {

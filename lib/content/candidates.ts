@@ -33,3 +33,22 @@ export function auditCandidates(candidates: StagedPuzzleCandidate[], records: Co
   }
   return issues;
 }
+
+/** Only the exact X02 source has been promoted; ordinary candidate audits remain strict.
+ * A historical archive check may compare the frozen source with its own public record,
+ * never exempt a different candidate or a changed puzzle.
+ */
+export function matchesPublishedX02(candidate: StagedPuzzleCandidate, records: ContentRecord[]) {
+  const canonical = "/word-searches/holidays/easy-christmas-word-search";
+  if (candidate.id !== "X02" || candidate.proposedPath !== canonical) return false;
+  const record = records.find(item => item.canonicalPath === canonical);
+  if (record?.contentType !== "puzzle" || !record.indexable || record.publicationStatus !== "published" || record.title !== candidate.title) return false;
+  const stable = (puzzle: typeof candidate.puzzle) => JSON.stringify(Object.entries(puzzle).sort(([a], [b]) => a.localeCompare(b)));
+  return stable(record.puzzle) === stable(candidate.puzzle);
+}
+
+export function auditArchivedCandidates(candidates: StagedPuzzleCandidate[], records: ContentRecord[], additionalPaths: string[] = []) {
+  const archived = candidates.find(candidate => matchesPublishedX02(candidate, records));
+  // Retain the source candidate itself in the audit, including collisions with all other candidates.
+  return auditCandidates(candidates, archived ? records.filter(record => record.canonicalPath !== archived.proposedPath) : records, additionalPaths);
+}

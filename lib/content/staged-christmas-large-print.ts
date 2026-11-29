@@ -1,7 +1,7 @@
 // Offline review tooling only; no public component or route imports this module.
 import { christmasCandidates } from "@/content/staged/christmas";
 import { christmasLargePrintArtifact } from "@/content/staged/christmas-large-print";
-import { validateStaged } from "@/lib/content/staged-validation";
+import { validateArchivedStaged } from "@/lib/content/staged-validation";
 import { createPuzzlePdf } from "@/lib/pdf/create-puzzle-pdf";
 import { measuredLargePrintOptions } from "@/lib/pdf/browser-download";
 import { defaultPuzzleOutputOptions, type PaperSize } from "@/lib/puzzle/output-options";
@@ -12,7 +12,7 @@ export function resolveChristmasLargePrintArtifact() {
   const reference = christmasLargePrintArtifact.source;
   const candidate = christmasCandidates.find(({ id }) => id === reference.id);
   if (!candidate || candidate.proposedPath !== reference.canonicalPath) throw new Error("X03 requires the reviewed X02 canonical source.");
-  const validation = validateStaged([candidate]);
+  const validation = validateArchivedStaged([candidate]);
   const freeze = validation.freezes[0];
   if (validation.issues.length || !freeze || freeze.requestSha256 !== reference.requestSha256 || freeze.gridSha256 !== reference.gridSha256 || freeze.answerSha256 !== reference.answerSha256) {
     throw new Error("X02 changed or failed validation. Review X03's exact source mapping before exporting.");

@@ -6,7 +6,7 @@ import { christmasCandidates, christmasDraftProposals, christmasSourceOnlyStatus
 import { curatedTopics } from "@/content/curated-topics";
 import { curatedTopicsPrompt6 } from "@/content/curated-topics-prompt6";
 import { generatedPuzzleFingerprints, normalizeText } from "@/lib/content/fingerprint";
-import { auditCandidates } from "@/lib/content/candidates";
+import { auditArchivedCandidates, matchesPublishedX02 } from "@/lib/content/candidates";
 import { readSourceInventory } from "@/lib/content/inventory";
 import { createPuzzlePdf, validatePuzzleForPdf } from "@/lib/pdf/create-puzzle-pdf";
 import { generatePuzzle } from "@/lib/puzzle/generate";
@@ -71,8 +71,8 @@ describe("staged Christmas source assets", () => {
     }
   });
 
-  test("keeps every candidate outside published routes, sitemap and the 150 existing puzzles", () => {
-    expect(publishedPuzzles).toHaveLength(150);
+  test("keeps the four remaining Christmas candidates outside published routes and verifies the exact X02 promotion", () => {
+    expect(publishedPuzzles).toHaveLength(151);
     expect(curatedTopics).toHaveLength(60);
     expect(curatedTopicsPrompt6).toHaveLength(90);
     expect(christmasSourceOnlyStatus).toEqual({
@@ -88,6 +88,10 @@ describe("staged Christmas source assets", () => {
     const existingFingerprints = new Set(publishedPuzzles.map((record) => generatedPuzzleFingerprints(record).complete));
 
     for (const candidate of christmasCandidates) {
+      if (candidate.id === "X02") {
+        expect(matchesPublishedX02(candidate, routeInventory)).toBe(true);
+        continue;
+      }
       expect(existingPaths.has(candidate.proposedPath), candidate.id).toBe(false);
       expect(existingSeeds.has(candidate.puzzle.seed), candidate.id).toBe(false);
       expect(existingWordLists.has([...answerTokens(candidate.puzzle.words)].sort().join("\u001f")), candidate.id).toBe(false);
@@ -101,7 +105,7 @@ describe("staged Christmas source assets", () => {
         expect(answerTokenJaccard(christmasCandidates[left].puzzle.words, christmasCandidates[right].puzzle.words), `${christmasCandidates[left].id} vs ${christmasCandidates[right].id}`).toBeLessThan(0.8);
       }
     }
-    expect(auditCandidates(christmasCandidates, routeInventory, readSourceInventory().redirects.map(({ source }) => source))).toEqual([]);
+    expect(auditArchivedCandidates(christmasCandidates, routeInventory, readSourceInventory().redirects.map(({ source }) => source))).toEqual([]);
 
     expect(christmasDraftProposals.map(({ id }) => id)).toEqual(["X03", "X05", "X06", "X07", "X08"]);
     expect(christmasDraftProposals.every(({ status }) => status === "draft")).toBe(true);
@@ -110,7 +114,7 @@ describe("staged Christmas source assets", () => {
     ]);
     expect(newYearDraftProposal.id).toBe("X14");
     expect(newYearDraftProposal.dependsOn).toEqual(["published:new-year-word-search"]);
-    expect(existingFingerprints.size).toBe(150);
+    expect(existingFingerprints.size).toBe(151);
   });
 
   test("generates stable complete grids, placements, answer keys and PDF-valid output", () => {
