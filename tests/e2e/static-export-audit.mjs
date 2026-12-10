@@ -87,6 +87,40 @@ for (const pathname of sitemapPaths) {
   if (!await exists(await staticHtmlFor(pathname))) fail(`sitemap path is missing static HTML: ${pathname}`);
 }
 
+const crawlableHrefs = new Map();
+async function internalLinks(pathname) {
+  const cached = crawlableHrefs.get(pathname);
+  if (cached) return cached;
+  const file = await staticHtmlFor(pathname);
+  if (!await exists(file)) {
+    crawlableHrefs.set(pathname, []);
+    return [];
+  }
+  const html = await readFile(file, "utf8");
+  const hrefs = [...html.matchAll(/<a\b[^>]*\shref="(\/[^"#?]*)/g)]
+    .map((match) => (match[1].length > 1 ? match[1].replace(/\/$/, "") : "/"))
+    .filter((href) => !href.startsWith("/_next/"));
+  const unique = [...new Set(hrefs)];
+  crawlableHrefs.set(pathname, unique);
+  return unique;
+}
+
+const sitemapSet = new Set(sitemapPaths);
+const reached = new Set(["/"]);
+const queue = ["/"];
+while (queue.length) {
+  const current = queue.shift();
+  for (const href of await internalLinks(current)) {
+    if (!sitemapSet.has(href) || reached.has(href)) continue;
+    reached.add(href);
+    queue.push(href);
+  }
+}
+const unreachable = sitemapPaths.filter((pathname) => !reached.has(pathname));
+if (unreachable.length) {
+  fail(`indexable sitemap routes have no crawl path from the home page: ${unreachable.join(", ")}`);
+}
+
 const searchIndex = JSON.parse(await readFile(resolve(out, "search-index.json"), "utf8"));
 if (!Array.isArray(searchIndex) || searchIndex.length < 200) fail("static search index is missing expected records");
 if (searchIndex.filter((item) => item.type === "Puzzle").length !== 151) fail("static search index does not contain all 151 published puzzles");
@@ -139,4 +173,5 @@ if (failures.length) {
 }
 
 console.log(`Static export audit passed ${sitemapPaths.length} sitemap pages, ${configuredRedirects.size} permanent redirects, and 6 browser-decoded utility shells.`);
+console.log(`Every one of the ${sitemapPaths.length} sitemap routes is reachable from the home page through crawlable links.`);
 console.log("Netlify publishes only out; no route handlers or Next/Netlify runtime plugin remain.");
