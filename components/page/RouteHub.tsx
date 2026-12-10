@@ -321,6 +321,11 @@ export function RouteHub({ page }: { page: SitePage }) {
           <p>{config.firstDescription}</p>
         </div>
         <DiscoveryCards items={config.firstItems} />
+        {page.slug === "free-printable-word-searches" && (
+          <p>
+            <Link className="section-link" href="/collections/hard-printable-word-searches">Browse hard printable word searches</Link>
+          </p>
+        )}
       </section>
 
       <section className="content-section site-shell soft-section">
