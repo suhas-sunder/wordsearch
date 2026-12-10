@@ -7,7 +7,7 @@
   Dec 17 / Dec 18 slot vacated by WS-W51-01 (released 2026-11-06 via Track A)
 - **Dependency:** none. Independent of WS-W50-01 ([PR #5](https://github.com/suhas-sunder/wordsearch/pull/5)), which is untouched and remains scheduled
 - **Starting SHA:** `7ba36888c6df34f2d3000514af26f0dcbbfa801b`
-- **Branch:** `recovery/2026-W50-search-performance`
+- **Branch / PR:** `recovery/2026-W50-search-performance`, [PR #122](https://github.com/suhas-sunder/wordsearch/pull/122) (draft; do not merge or enable auto-merge)
 - **Rollback target:** production `7ba36888c6df34f2d3000514af26f0dcbbfa801b`,
   Netlify deploy `6b1a456cb2ab90ea369762fd` (published 2026-12-10T06:24:34.814Z)
 

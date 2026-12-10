@@ -1,6 +1,7 @@
 # Search-performance recovery investigation — December 10, 2026
 
-Branch `recovery/2026-W50-search-performance`, cut from production `7ba3688`.
+Branch `recovery/2026-W50-search-performance`, cut from production `7ba3688`, under
+review as draft [PR #122](https://github.com/suhas-sunder/wordsearch/pull/122).
 **Not approved for production.** Owner review required before any merge.
 
 ## What this directory is
