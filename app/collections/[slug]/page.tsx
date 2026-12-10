@@ -77,7 +77,7 @@ export default async function CollectionPage({ params }: Props) {
           <aside className="intent-panel">
             <strong>Choose and use</strong>
             <p>{slug === "hard-printable-word-searches"
-              ? "Choose a topic below, then select Print or Download PDF on its puzzle page. Select Answer key page to include the matching solution."
+              ? "Choose a topic below, then select Print this puzzle or Download PDF on its puzzle page. Select Answer key page to include the matching solution."
               : "Open one puzzle page to play online, print, download a PDF, reveal answers, share, or make a QR link."}</p>
             {findingEnabled ? <div className="control-row">
               <a className="primary-button" href={`#${headingId}`}>Browse {puzzles.length} puzzles</a>
