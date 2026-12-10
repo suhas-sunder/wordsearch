@@ -602,6 +602,10 @@ exports[`direction validation > preserves every published seeded grid, placement
     "/word-searches/art/crafts-word-search",
     "cb60581168820e34ce788a8e120ef5e6527e59e140014d0b37c1916cf5f6408d",
   ],
+  [
+    "/word-searches/holidays/easy-christmas-word-search",
+    "1a9cd5c7baf1298b775819bc6584dab835b0bb8d394e0d68501cd19b2dfd6d1e",
+  ],
 ]
 `;
 

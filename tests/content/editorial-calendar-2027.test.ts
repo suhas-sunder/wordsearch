@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { editorialCalendarPolicy, editorialReviewWindows } from "@/content/staged/editorial-calendar-2027";
-import { allEditorialPuzzleCandidates, editorialAssetReferences } from "@/content/staged/editorial-assets";
+import { allEditorialPuzzleCandidates, editorialAssetReferences, releasedEditorialPuzzleCandidates } from "@/content/staged/editorial-assets";
 import { auditEditorialCalendar, createZeroPublicationLedger, prepareEditorialSelection } from "@/lib/content/editorial-calendar";
 import { routeInventory } from "@/content/registry";
 
@@ -8,7 +8,13 @@ describe("optional source-only 2027 editorial review calendar", () => {
   test("maps all 53 Fridays and 35 conditional opportunities to real source assets", () => {
     expect(auditEditorialCalendar()).toEqual([]);
     expect(editorialReviewWindows.map(({ slot, date, kind, referenceIds }) => ({ slot, date, kind, referenceIds }))).toMatchSnapshot();
-    expect(allEditorialPuzzleCandidates).toHaveLength(60);
+    // X02 was published through the separate W49 easy Christmas release, so it left the
+    // candidate pool. The 60 frozen source assets are unchanged: 59 pending + 1 released.
+    expect(allEditorialPuzzleCandidates).toHaveLength(59);
+    expect(releasedEditorialPuzzleCandidates.map(({ id, proposedPath }) => ({ id, proposedPath }))).toEqual([
+      { id: "X02", proposedPath: "/word-searches/holidays/easy-christmas-word-search" }
+    ]);
+    expect(allEditorialPuzzleCandidates.length + releasedEditorialPuzzleCandidates.length).toBe(60);
     expect(editorialAssetReferences.filter(({ kind }) => kind === "utility-selection")).toHaveLength(16);
     expect(editorialAssetReferences.filter(({ kind }) => kind === "existing-draft-enhancement")).toHaveLength(2);
     for (const id of ["OWNER-COUNTRIES", "OWNER-STATE-CAPITALS", "OWNER-AMERICAN-REVOLUTION", "OWNER-CIVIL-RIGHTS", "OWNER-PERIODIC-TABLE", "OWNER-GENETICS"]) {
@@ -17,6 +23,18 @@ describe("optional source-only 2027 editorial review calendar", () => {
     for (const candidate of allEditorialPuzzleCandidates) {
       expect(editorialAssetReferences.some(({ id, proposedPath }) => id === candidate.id && proposedPath === candidate.proposedPath)).toBe(true);
       expect(routeInventory.some(({ canonicalPath }) => canonicalPath === candidate.proposedPath)).toBe(false);
+    }
+    // A released asset keeps its provenance, is recorded as released, adds no new URL,
+    // and can no longer be proposed for publication.
+    for (const candidate of releasedEditorialPuzzleCandidates) {
+      const reference = editorialAssetReferences.find(({ id }) => id === candidate.id)!;
+      expect(reference.editorialStatus).toBe("released");
+      expect(reference.hypotheticalNewIndexableUrls).toBe(0);
+      expect(reference.publicationAuthorized).toBe(false);
+      expect(routeInventory.some(({ canonicalPath, publicationStatus, indexable }) =>
+        canonicalPath === candidate.proposedPath && publicationStatus === "published" && indexable)).toBe(true);
+      const window = editorialReviewWindows.find(({ referenceIds }) => referenceIds.includes(candidate.id));
+      if (window) expect(() => prepareEditorialSelection({ slot: window.slot, assetIds: [candidate.id], disposition: "propose-for-review" })).toThrow(/already published/i);
     }
   });
   test("defaults every window to zero with no inferred editorial or owner approval", () => {
