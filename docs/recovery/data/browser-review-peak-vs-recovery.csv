@@ -1,0 +1,26 @@
+# Chromium 154, Playwright, exact viewports. peak=1337c56 export, recovery=this branch export.
+version,viewport_width,route,http_status,horizontal_overflow_px,main_text_chars,first_card_top_px,ad_units,main_internal_links,console_or_page_errors
+peak,390,/collections/hard-printable-word-searches,200,0,3813,1046,5,28,none
+peak,390,/collections/classroom-word-search-worksheets,200,0,11707,1105,5,75,none
+peak,390,/guides/word-search-difficulty-guide,200,0,2645,2987,5,16,none
+peak,390,/hard-word-searches,200,0,2737,466,5,15,none
+peak,390,/collections/seasonal-word-searches,200,0,2938,1076,5,24,none
+peak,390,/,200,0,10043,1421,5,65,none
+peak,1280,/collections/hard-printable-word-searches,200,0,3813,872,5,28,none
+peak,1280,/collections/classroom-word-search-worksheets,200,0,11707,914,5,75,none
+peak,1280,/guides/word-search-difficulty-guide,200,0,2645,2022,5,16,none
+peak,1280,/hard-word-searches,200,0,2737,488,5,15,none
+peak,1280,/collections/seasonal-word-searches,200,0,2938,872,5,24,none
+peak,1280,/,200,0,10043,1029,5,65,none
+recovery,390,/collections/hard-printable-word-searches,200,0,3994,1529,5,29,none
+recovery,390,/collections/classroom-word-search-worksheets,200,0,12514,1105,5,80,none
+recovery,390,/guides/word-search-difficulty-guide,200,0,2714,3063,5,19,none
+recovery,390,/hard-word-searches,200,0,2856,466,5,20,none
+recovery,390,/collections/seasonal-word-searches,200,0,3340,1076,5,26,none
+recovery,390,/,200,0,10231,1421,5,65,none
+recovery,1280,/collections/hard-printable-word-searches,200,0,3994,1212,5,29,none
+recovery,1280,/collections/classroom-word-search-worksheets,200,0,12514,914,5,80,none
+recovery,1280,/guides/word-search-difficulty-guide,200,0,2714,2072,5,19,none
+recovery,1280,/hard-word-searches,200,0,2856,486,5,20,none
+recovery,1280,/collections/seasonal-word-searches,200,0,3340,872,5,26,none
+recovery,1280,/,200,0,10231,1029,5,65,none

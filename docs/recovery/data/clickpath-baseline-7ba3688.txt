@@ -1,0 +1,37 @@
+# Same click paths against unmodified production 7ba3688. 0/16 PASS - the link does not exist to click.
+
+### viewport 390px — base http://localhost:3010
+FAIL  /collections/animal-word-search-printables
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> !! no visible link to /collections/animal-word-search-printables
+FAIL  /collections/seasonal-word-searches
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> !! no visible link to /collections/seasonal-word-searches
+FAIL  /collections/math-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/math-word-search-worksheets
+FAIL  /collections/history-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/history-word-search-worksheets
+FAIL  /collections/geography-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/geography-word-search-worksheets
+FAIL  /collections/travel-word-search-printables
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/geography-word-search-worksheets
+FAIL  /easy-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> !! no visible link to /easy-word-searches
+FAIL  /hard-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> !! no visible link to /hard-word-searches
+
+### viewport 1280px — base http://localhost:3010
+FAIL  /collections/animal-word-search-printables
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> !! no visible link to /collections/animal-word-search-printables
+FAIL  /collections/seasonal-word-searches
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> !! no visible link to /collections/seasonal-word-searches
+FAIL  /collections/math-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/math-word-search-worksheets
+FAIL  /collections/history-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/history-word-search-worksheets
+FAIL  /collections/geography-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/geography-word-search-worksheets
+FAIL  /collections/travel-word-search-printables
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> !! no visible link to /collections/geography-word-search-worksheets
+FAIL  /easy-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> !! no visible link to /easy-word-searches
+FAIL  /hard-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> !! no visible link to /hard-word-searches

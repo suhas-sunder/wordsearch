@@ -1,0 +1,126 @@
+# WS-R01 — Crawl reachability for eight orphaned indexable routes
+
+- **Issue IDs:** WS-O12 (contextual internal links on existing pages), plus a new
+  reachability gate in `audit:static-host`
+- **Status:** implemented → validated → **awaiting owner review**
+- **Intended release:** Track B. **Not scheduled.** If released, it should take the
+  Dec 17 / Dec 18 slot vacated by WS-W51-01 (released 2026-11-06 via Track A)
+- **Dependency:** none. Independent of WS-W50-01 ([PR #5](https://github.com/suhas-sunder/wordsearch/pull/5)), which is untouched and remains scheduled
+- **Starting SHA:** `7ba36888c6df34f2d3000514af26f0dcbbfa801b`
+- **Branch:** `recovery/2026-W50-search-performance`
+- **Rollback target:** production `7ba36888c6df34f2d3000514af26f0dcbbfa801b`,
+  Netlify deploy `6b1a456cb2ab90ea369762fd` (published 2026-12-10T06:24:34.814Z)
+
+Full investigation, evidence and reasoning: [`docs/recovery/`](../recovery/README.md).
+
+## Why
+
+Eight `index, follow` sitemap URLs had **no crawl path from the home page**, identically
+on `1337c56`, `471a118`, `39cfb5e` and `7ba3688` — so throughout the site's successful
+August–November period. `AGENTS.md` requires "logical internal linking, breadcrumbs,
+sitemap coverage, and crawlable navigation"; nothing enforced it, and
+`lib/content/audit.ts:150` only checked orphaning for puzzle records.
+
+| Route | Inbound internal links | Lifetime clicks | Lifetime impressions |
+| --- | --- | --- | --- |
+| `/hard-word-searches` | 0 | 1 | 4 |
+| `/easy-word-searches` | 0 | 0 | 0 |
+| `/collections/animal-word-search-printables` | 0 | 0 | 12 |
+| `/collections/seasonal-word-searches` | 0 | 11 | 141 |
+| `/collections/math-word-search-worksheets` | 0 | 3 | 87 |
+| `/collections/history-word-search-worksheets` | 0 | 1 | 9 |
+| `/collections/geography-word-search-worksheets` | 2, both from orphans | 2 | 41 |
+| `/collections/travel-word-search-printables` | 1, from an orphan | 8 | 153 |
+
+This is **not** a fix for the November decline. That decline began 2026-11-13 with no
+production deploy between 2026-11-06 13:36 UTC and 2026-11-18 05:33 UTC, and coincides
+with the Google November 2026 core update (started 2026-11-10, ran 13 days 20 hours).
+77% of the loss is one page whose every search-facing field is identical to the peak
+build. See [`docs/recovery/02-search-console-analysis.md`](../recovery/02-search-console-analysis.md).
+
+## Changed files
+
+| File | Change |
+| --- | --- |
+| `tests/e2e/static-export-audit.mjs` | Reachability assertion: BFS from `/` over crawlable links between exported sitemap routes; fails for any unreachable sitemap URL |
+| `content/collections.ts` | Six **reciprocal** `relatedCollections` entries. `easy-printable-word-searches` += `animal-word-search-printables`, `seasonal-word-searches`. `classroom-word-search-worksheets` += `language-arts-word-search-worksheets`, `math-word-search-worksheets`, `geography-word-search-worksheets`, `history-word-search-worksheets`. Each destination already declared the source |
+| `content/guides.ts` | `word-search-difficulty-guide.relatedTools` += `/easy-word-searches`, `/hard-word-searches`. **Not reciprocal** — the hubs do not link back, and this package does not make them. Justified on topical grounds: the guide compares the Easy, Medium and Hard presets and already links both printable collections |
+| `docs/recovery/**` | Durable investigation record: timeline, Search Console analysis, rendered comparison, restoration matrix, evidence, validation, revised roadmap, monitoring and rollback, plus 21 raw data extracts |
+
+No title, H1, canonical URL, meta description, robots directive, structured data,
+puzzle membership, seed, print safeguard, ad slot, CMP behaviour, sitemap entry or
+scheduled release is changed.
+
+## Measured effect
+
+| Metric | `7ba3688` | this branch |
+| --- | --- | --- |
+| Sitemap URLs | 218 | 218 |
+| Unreachable from `/` | **8** | **0** |
+| Depth histogram | 0:1, 1:61, 2:146, 3:2, unreachable:8 | 0:1, 1:61, 2:146, 3:9, 4:1 |
+| Indexable → indexable link edges | 7,515 | 7,523 |
+| `/collections/hard-printable-word-searches` depth / inbound | 2 / 7 | **2 / 7** |
+| Real-browser click-through to the 8 routes, 390 px and 1280 px | **0 / 16** | **16 / 16** |
+
+## Test evidence
+
+Node 22.23.5, Chromium 154 (`/run/current-system/sw/bin/chromium`).
+
+| Command | Result |
+| --- | --- |
+| `npm ci` | pass, 498 packages |
+| `npm run audit:content` | pass |
+| `npm run lint` | pass |
+| `npm run typecheck` | pass |
+| `npm test` | **pass, 752/752 across 93 files** |
+| `npm run build` | pass, warning-free |
+| `npm run audit:static-host` | pass — 218 sitemap pages, 35 redirects, 6 utility shells, all 218 routes reachable |
+| `git diff --check` | pass |
+| `npm run audit:routes` | pass — 218 canonical URLs, 22+13 single-hop permanent redirects, 234 internal link targets |
+| `npm run test:preview` | pass |
+| `npm run test:a11y` | pass — 14 archetypes, mobile and desktop, no serious or critical axe violations |
+| `npm run test:navigation` | pass — 6 viewports, header axe, no ad-geometry overlap |
+| `npm run test:ads` | pass — 9 eligible routes at 5 viewports, 14 ad-free routes |
+| `npm run test:route-ad-contract` | pass |
+| `npm run test:directions` | pass |
+| `npm run audit:pdf` | pass — two A4 landscape pages, answer page, embedded QR |
+| `npm run audit:lighthouse` | exit 0 — mobile 88–96, desktop 100, a11y 100, SEO 100, CLS 0 on all 11 route/mode pairs |
+| Browser review, 24 page loads at 390 px and 1280 px | pass — all 200, zero horizontal overflow, no console errors |
+| Click-through validation, 8 routes × 2 viewports | **16/16 pass**; 0/16 on unmodified `7ba3688` |
+
+## Limitations
+
+- `npm run test:e2e` has two suites that **fail on this machine for environment
+  reasons**, both demonstrated to fail identically on unmodified `7ba3688`:
+  `request-validation.mjs:34` (Chromium 154 rejects the host's correct HTTP 431 at
+  `page.goto` instead of returning it) and `browser-smoke.mjs:435` (a programmatic
+  scroll assertion in headless Chromium with no GPU). **Not waived.** A reviewer on a
+  conventional host must re-run `npm run test:e2e` in full before release.
+- `best practices 77` on every route is the pre-existing "Ordinary Lighthouse 77"
+  blocker, caused by AdSense third-party cookies. Not resolved and not waived here.
+- No field Core Web Vitals, no real devices, printers, assistive technology or genuine
+  ad serving.
+- **Linking these pages is not predicted to earn traffic.** Low inbound linking is one
+  reason a page stays invisible; thin or overlapping intent is another. If any of the
+  eight is still "Discovered – currently not indexed" 28 days after release, the
+  constraint was not linking and the page needs an editorial decision, not another link.
+- **No ranking recovery is claimed or implied.**
+
+## Owner actions this package cannot take
+
+1. **Cloudflare.** Bot Fight Mode / JS Detections injects a hidden
+   `rel="nofollow noopener"` anchor to a unique, 404-returning `/cdn-cgi/content?id=…`
+   URL as the first `<body>` child of every page served to Googlebot. The static export
+   contains zero `cdn-cgi` references. The enable date cannot be read with the
+   available analytics-only token; if it lands on or just before 2026-11-13 the whole
+   diagnosis changes. Check the account audit log for zone
+   `7a5ac57115e4a2eda771100f3b554afb`.
+2. **Search Console.** Confirm the Manual Actions and Security Issues reports are clean;
+   neither is exposed by the available API scope.
+
+## Rollback
+
+Restore Netlify deploy `6b1a456cb2ab90ea369762fd` (`7ba3688`). The two behaviour
+commits must be reverted together — reverting the content links alone leaves the
+detector failing by design. Nothing persists, migrates or changes a URL, so the revert
+is six `relatedCollections` strings and two `relatedTools` strings.
