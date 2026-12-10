@@ -9,7 +9,11 @@ describe("shared search workload bound", () => {
   test("preserves the exact prior ranking and tie/limit behavior of normal real-catalog queries", () => {
     const queries = ["animals", "summer", "teachers worksheet", "PDF", " christmas ", "", "math", "astronomy", "zz"];
     const results = queries.map(q => ({ q, ids: rankSearchCatalog(searchCatalog, q).map(r => r.id), limited: rankSearchCatalog(searchCatalog, q, 7).map(r => r.id) }));
-    expect(createHash("sha256").update(JSON.stringify(results)).digest("hex")).toBe("ead3e49db98c0657a3a1e329cf7de136987d86e02f6c727c3297639ac611c4f4");
+    // Rebaselined for the W49 X02 easy Christmas release only. Verified additive: the
+    // pre-release result order is an exact subsequence of this one for all nine queries,
+    // with nothing reordered or dropped. Only " christmas " changes, gaining the new
+    // topic and the easy collection whose member terms now include it.
+    expect(createHash("sha256").update(JSON.stringify(results)).digest("hex")).toBe("55356c3a21cfe1aec01f9a09edd29c1c4f2cd2da1b650a6d543ced2d566ae8eb");
   });
 
   test("bounds helper entrypoints even when callers bypass input maxLength", () => {

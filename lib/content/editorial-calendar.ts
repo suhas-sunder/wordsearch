@@ -42,6 +42,7 @@ export function prepareEditorialSelection(input: unknown): EditorialSelectionLed
     carriedToReviewSlot = next.slot;
   } else if (request.carryToSlot !== undefined) throw new Error("A carry target is only valid for carry-forward review.");
   if (disposition === "propose-for-review" && !references.length) throw new Error("Choose an asset to propose for review, or hold the window with zero publication.");
+  if (disposition === "propose-for-review" && references.some((reference) => reference.editorialStatus === "released")) throw new Error("That asset is already published at its canonical path; proposing it again would duplicate a live URL.");
   const hypotheticalNewIndexableUrls = disposition === "propose-for-review" ? references.reduce((total, reference) => total + reference.hypotheticalNewIndexableUrls, 0) : 0;
   if (hypotheticalNewIndexableUrls > window.initialMaxNewIndexableUrls || hypotheticalNewIndexableUrls > editorialCalendarPolicy.initialMaximumNewIndexableUrls) throw new Error("This window exceeds the initial new-indexable-URL limit; use an existing-page enhancement or hold it.");
   if (request.reason !== undefined && (typeof request.reason !== "string" || !request.reason.trim() || request.reason.length > 1000)) throw new Error("Use a nonempty review reason of at most 1000 characters.");
@@ -75,7 +76,12 @@ export function auditEditorialCalendar(): string[] {
   if (new Set(editorialAssetReferences.map(({ id }) => id)).size !== editorialAssetReferences.length) issues.push("Duplicate asset IDs.");
   for (const reference of editorialAssetReferences) {
     if (!Number.isInteger(reference.pr) || reference.pr < 1 || !/^[a-f0-9]{40}$/.test(reference.contentCommit)) issues.push(`Invalid PR/commit provenance for ${reference.id}.`);
-    if (!reference.sourceFile || reference.editorialStatus !== "unreviewed" || reference.publicationAuthorized) issues.push(`Invalid source/review state for ${reference.id}.`);
+    const live = Boolean(reference.proposedPath && routeInventory.some(({ canonicalPath, publicationStatus, indexable }) => canonicalPath === reference.proposedPath && publicationStatus === "published" && indexable));
+    if (!reference.sourceFile || reference.publicationAuthorized) issues.push(`Invalid source/review state for ${reference.id}.`);
+    // A proposed path that is already live must be recorded as released, and nothing
+    // else may claim released status. This is what stops a duplicate publication.
+    if (reference.editorialStatus !== (live ? "released" : "unreviewed")) issues.push(`Review state does not match the published state of ${reference.id}.`);
+    if (live && reference.hypotheticalNewIndexableUrls !== 0) issues.push(`Released asset ${reference.id} still counts a new URL.`);
     if (reference.kind === "utility-selection" && reference.hypotheticalNewIndexableUrls !== 0) issues.push(`Utility format creates a new URL for ${reference.id}.`);
     if (reference.kind === "existing-draft-enhancement" && reference.hypotheticalNewIndexableUrls !== 1) issues.push(`Draft activation is not counted for ${reference.id}.`);
   }
