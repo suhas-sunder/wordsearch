@@ -174,6 +174,13 @@ split into bounded checkpoints before implementation.
 | Dec 10 / Dec 10, 2026 (owner-authorized, out of band) | WS-W50-02: hard printable discovery link, collection output copy and X02 fixture reconciliation | **Released** under explicit owner execution approval | Full gates green on Node 22 (752/752 tests, 93 files); 95/95 browser checks at 390px and 1280px; see [package record](WS-W50-02.md) | [PR #121](https://github.com/suhas-sunder/wordsearch/pull/121) | Already published: do not re-implement or re-release. Does not consume the WS-W50-01 slot |
 | Dec 17 / Dec 18 (candidate, unscheduled) | WS-R01: crawl reachability for eight orphaned indexable routes, plus a reachability gate in `audit:static-host` | Implemented and validated; **awaiting owner review**, not approved for production | Node 22 gates green, 752/752 tests, 218/218 routes reachable, 16/16 real-browser click-through (0/16 on `7ba3688`); two `test:e2e` suites fail for environment reasons on unmodified `main` too; see [package record](WS-R01.md) and [recovery investigation](../recovery/README.md) | Branch `recovery/2026-W50-search-performance`, [PR #122](https://github.com/suhas-sunder/wordsearch/pull/122) (draft) | Low inbound linking may not be the binding constraint on these eight pages; no ranking recovery is claimed. Could take the slot WS-W51-01 vacated |
 
+**Not scheduled, owner review only.** Draft [PR #123](https://github.com/suhas-sunder/wordsearch/pull/123),
+`prototype/hard-printable-intent`, carries three measured prototypes from the competitive
+investigation — static per-puzzle PDFs, an answer-key-by-default change, and a factual
+collection spec line. It is **not a release candidate** and `npm test` is 748/752 by
+design. See [PROTOTYPE-hard-printable-intent.md](PROTOTYPE-hard-printable-intent.md) and
+`docs/recovery/11-competitive-roadmap.md`. C1 corresponds to the existing WS-O18 row.
+
 These are the first six Track B technical/UI release candidates; clearly qualifying
 visual subsets may instead ship through Track A as soon as validated. Record
 completion and replace an already-satisfied candidate before scheduling more work. WS-A05 large-print
