@@ -1,7 +1,9 @@
 # Search Console performance analysis
 
 Source: the local verified archive of the `ilovewordsearch` Google Search Console
-property. Property totals cover 2025-07-23 → 2026-12-06; page, query, device and
+property. **The row-level exports are not in this public repository**; they are kept
+privately in `~/.config/pwa-private/reports/wordsearch-recovery-2026-W50/data/` and listed in [data/README.md](data/README.md). The aggregate
+tables below are the retained evidence. Property totals cover 2025-07-23 → 2026-12-06; page, query, device and
 country detail covers 2025-09-30 → 2026-12-06. 382 days carry data. Raw extracts are
 in [data/](data/).
 
@@ -12,7 +14,7 @@ traffic.
 
 ## Site-wide arc
 
-Full weekly series: [data/gsc-web-weekly-total.csv](data/gsc-web-weekly-total.csv).
+Full weekly series: private `gsc-web-weekly-total.csv`.
 
 | Week starting | Clicks | Impressions | CTR | Avg position |
 | --- | --- | --- | --- | --- |
@@ -37,7 +39,7 @@ successful period is August to early November 2026.
 
 ## The break is a single day
 
-Daily series: [data/gsc-web-daily-oct13-dec06.csv](data/gsc-web-daily-oct13-dec06.csv).
+Daily series: private `gsc-web-daily-oct13-dec06.csv`.
 
 | Date | Day | Clicks | Impressions | Avg position |
 | --- | --- | --- | --- | --- |
@@ -57,9 +59,8 @@ at a stable position, or lost clicks at stable impressions. This is a position m
 
 ## Concentration: one page
 
-Per-page weekly matrix:
-[data/gsc-page-weekly-matrix.csv](data/gsc-page-weekly-matrix.csv).
-Pre/post comparison: [data/gsc-page-change-prepost.csv](data/gsc-page-change-prepost.csv).
+Per-page weekly matrix and pre/post comparison: private
+`gsc-page-weekly-matrix.csv` and `gsc-page-change-prepost.csv`.
 
 Lifetime clicks by page, top five of 245 pages that have ever had a click:
 
@@ -96,8 +97,8 @@ the rendered comparison in [03-rendered-comparison.md](03-rendered-comparison.md
 
 ## Did different pages peak under different versions?
 
-[data/gsc-page-peak-by-version.csv](data/gsc-page-peak-by-version.csv) maps each top
-page's best week onto the version that was live that week. Every page with meaningful
+Private `gsc-page-peak-by-version.csv` maps each top page's best week onto the version
+that was live that week. Every page with meaningful
 volume peaked under `1337c56` or `471a118` — the pre-break code:
 
 | Page | Lifetime clicks | Peak week | Peak clicks | Version live |
@@ -115,31 +116,61 @@ page shows a version-specific peak that would justify a targeted restoration.**
 
 ## Query cluster
 
-[data/gsc-query-change-prepost.csv](data/gsc-query-change-prepost.csv).
+Row-level query data is private (`gsc-query-change-prepost.csv`). The aggregate
+distribution is the evidence, and it is stronger than any individual row.
 
-The twenty largest losses are all variants of the same intent:
+Comparing 2026-10-30…11-12 against 2026-11-16…11-29 across 1,357 distinct query rows
+present in either period:
 
-| Δ clicks | Before | After | Query |
+| Measure | Value |
+| --- | --- |
+| Query rows that lost clicks | 152 |
+| Query rows that gained clicks | 47 |
+| Query-attributed click loss | −342 (the site total is −566; the gap is Google's anonymized queries) |
+| Query-attributed click gain | +58 |
+| Largest single-query loss | 18 clicks, **5.3%** of the query-attributed loss |
+| Top 10 losing queries combined | **31%** of the query-attributed loss |
+| Median loss among losing rows | 1 click |
+| Rows losing ≥4 clicks | 22 |
+| Rows losing ≥2 clicks | 62 |
+| Losing rows whose query contains *hard*, *difficult*, *challenging* or *tough* | **112 of 152**, accounting for **86%** of the query-attributed loss |
+
+Token frequency across those 112 losing difficulty-intent variants:
+
+| Token | Rows | Token | Rows |
 | --- | --- | --- | --- |
-| −18 | 35 | 17 | difficult word search printable pdf |
-| −16 | 34 | 18 | hard word search printable |
-| −12 | 21 | 9 | word search printable hard |
-| −9 | 16 | 7 | word search hard printable |
-| −9 | 10 | 1 | hard printable word searches |
-| −9 | 10 | 1 | challenging word search printable |
-| −8 | 14 | 6 | hard word searches for adults printable |
+| word | 109 | difficult | 27 |
+| printable | 99 | pdf | 21 |
+| hard | 81 | adults | 20 |
+| search | 78 | puzzles | 15 |
+| searches | 29 | extremely | 5 |
+| free | 28 | challenging | 3 |
 
-There is no single collapsed head term. Roughly forty long-tail permutations each lost
-about half their clicks, which is what a site-level or page-level re-ranking looks
-like, not a snippet or indexing failure on a specific URL.
+Three things follow.
 
-Small gains exist on the same theme — `free printable word searches for adults pdf`
-+5, `hard printable word searches for adults` +2, `word search pdf` +2 — consistent
-with reshuffling rather than removal from the index.
+**There is no collapsed head term.** The worst single query is 5.3% of the loss and the
+top ten together are under a third of it. A snippet, title or indexing failure on one
+URL produces a concentrated loss; this is diffuse.
+
+**The loss is one intent, not the whole site.** 86% of the query-attributed loss sits
+on queries combining a difficulty word with *printable*, *word search* and often *pdf*
+or *adults* — the exact intent `/collections/hard-printable-word-searches` was built
+for. The other 40 losing rows are small and scattered.
+
+**It is reshuffling, not removal.** 47 rows gained, on the same theme — including an
+adults-plus-PDF phrasing that gained 5 clicks and a short `word search pdf` phrasing
+that gained 2. Queries the page still ranks for kept their CTR. Nothing disappeared
+from the index.
+
+For the competitive investigation, the affected cluster is defined as those 112 losing
+difficulty-intent rows, of which 22 lost four or more clicks. The owner's brief refers
+to "approximately 40 query variants"; that corresponds to the rows with a material
+loss plus their close permutations, and the 22-row and 62-row thresholds above bound
+it from either side.
 
 ## Device and country
 
-[data/gsc-device-country-change.csv](data/gsc-device-country-change.csv).
+Private `gsc-device-country-change.csv`.
 
 | Device | Clicks before → after | Impressions change |
 | --- | --- | --- |
@@ -170,7 +201,7 @@ dominates the site total.
 
 ## Other search surfaces
 
-**Bing** ([data/bing-weekly-total.csv](data/bing-weekly-total.csv)) declined on a
+**Bing** (private `bing-weekly-total.csv`) declined on a
 different schedule: impressions peaked in the week of 2026-10-12 at 3,529 and fell
 gradually — 2,606, 2,159, 2,886, 2,019, 1,813, 1,546, 1,333 by 2026-11-30. Clicks
 peaked earlier still, in the week of 2026-09-28 at 144. Bing's decline starts about
@@ -208,7 +239,17 @@ Plausible but not established:
    deploy timeline does — but Google does not confirm per-site impact, and this
    remains an inference.
 
-Not establishable from available evidence:
+Excluded:
 
-7. Competitor gains or US desktop SERP-layout changes on these queries.
-8. The date Cloudflare Bot Fight Mode / JS Detections was enabled.
+7. Cloudflare configuration. Owner-verified 2026-12-11: Bot Management was last changed
+   **2026-07-18**, with **no** changes between 2026-10-01 and 2026-12-09, and the
+   hidden-link injection is AI Labyrinth behaviour. It predates the successful period
+   and did not change during it.
+
+Not establishable from the data available to this pack:
+
+8. Competitor gains or US desktop SERP-layout changes on these queries. This is what
+   the competitive investigation in [10-competitive-analysis.md](10-competitive-analysis.md)
+   addresses directly, with its own separate evidence standard.
+9. What bytes verified Googlebot fetches, as distinct from what a spoofed user agent
+   receives.

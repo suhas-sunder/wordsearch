@@ -1,49 +1,63 @@
-# Raw extracts
+# Extracts
 
-Every figure in the recovery documents is taken from a file here.
+Every figure in the recovery documents is taken either from a file here or from an
+aggregate table quoted inline in the documents themselves.
 
-> **This repository is public.** These files contain the site's own Google Search
-> Console figures — daily and weekly clicks, impressions, average position, and in
-> `gsc-query-change-prepost.csv` the individual search queries the site ranks for.
-> Aggregate figures of this kind are already published in `main` (see
-> `docs/releases/WS-W50-02.md`), but the per-query export is new in kind. **Decide
-> whether to keep, trim or redact `gsc-query-change-prepost.csv` and
-> `gsc-page-change-prepost.csv` before merging.** The analysis documents quote the
-> rows that matter, so deleting the full exports costs little, and the complete data
-> stays available locally through the analytics archive.
+## Provider data is not in this repository
 
-## Search Console
+**This repository is public, so the raw Google Search Console and Bing Webmaster
+exports were removed from it.** They are row-level proprietary performance data —
+daily and weekly clicks, impressions and average position, per page, and the
+individual search queries the site ranks for.
 
-Local verified archive of the `ilovewordsearch` property. Property totals cover
-2025-07-23 → 2026-12-06; page, query, device and country detail covers 2025-09-30 →
-2026-12-06. Two limits apply to every file: Google omits anonymized queries from
-detail rows, so detail never sums to the property total; and the archive has a
-collection gap from 2026-05-12 to 2026-06-28 where missing rows are not zero traffic.
+They are preserved privately at:
 
-| File | Contents |
+```
+~/.config/pwa-private/reports/wordsearch-recovery-2026-W50/data/   (0700/0600)
+```
+
+| Private file | Contents |
 | --- | --- |
 | `gsc-web-weekly-total.csv` | Weekly property totals, full history |
 | `gsc-web-daily-oct13-dec06.csv` | Daily property totals across the break |
-| `gsc-hard-printable-daily.csv` | Daily figures for `/collections/hard-printable-word-searches` |
+| `gsc-hard-printable-daily.csv` | Daily figures for the top collection page |
 | `gsc-page-weekly-matrix.csv` | Weekly clicks for the top 22 pages |
-| `gsc-page-peak-by-version.csv` | Each top page's peak week mapped to the production version live that week |
+| `gsc-page-peak-by-version.csv` | Each top page's peak week mapped to the production version live then |
 | `gsc-page-change-prepost.csv` | Page click/impression change, 2026-10-30…11-12 vs 2026-11-16…11-29 |
 | `gsc-query-change-prepost.csv` | Query click/impression change over the same periods |
 | `gsc-device-country-change.csv` | Device and country change over the same periods |
 | `bing-weekly-total.csv` | Bing Webmaster weekly clicks and impressions |
+
+All of them can be regenerated from the local verified analytics archive; see
+`docs/recovery/02-search-console-analysis.md` for the exact periods and dimensions.
+
+**Earlier commits on this branch did contain these files.** See
+[the remediation note](../09-data-disclosure.md).
+
+The aggregate evidence the conclusions rest on is retained inline in
+[02-search-console-analysis.md](../02-search-console-analysis.md): weekly and daily
+site totals, the top collection page's weekly arc, the page-concentration figures, the
+device and country splits, and the query-cluster distribution statistics. Those are
+summaries, not exports.
+
+Two provider limits apply to every provider figure quoted anywhere in this pack:
+Google omits anonymized queries from detail rows, so detail never sums to the property
+total; and the archive has a collection gap from 2026-05-12 to 2026-06-28 where
+missing rows are not zero traffic.
 
 ## Deployment and external events
 
 | File | Contents |
 | --- | --- |
 | `production-deploys-netlify.csv` | Netlify production deploys, retrieved 2026-12-10. The API retains 35 deploys, so rows before 2026-11-06 are unavailable |
-| `google-ranking-updates.csv` | `status.search.google.com` ranking-update history, transcribed 2026-12-10 |
+| `google-ranking-updates.csv` | `status.search.google.com` ranking-update history, transcribed 2026-12-10. Public information |
 
 ## Rendered-build comparison
 
-Four production versions rebuilt in isolated worktrees with `npm ci` on Node 22.23.5
-and `npm run build`: `1337c56` (peak), `471a118`, `39cfb5e`, `7ba3688`. `<noscript>`
-content is excluded from body-text measurements.
+Our own measurements of our own builds — no provider data. Four production versions
+rebuilt in isolated worktrees with `npm ci` on Node 22.23.5 and `npm run build`:
+`1337c56` (peak), `471a118`, `39cfb5e`, `7ba3688`. `<noscript>` content is excluded
+from body-text measurements.
 
 | File | Contents |
 | --- | --- |

@@ -22,7 +22,8 @@ against 382 days of archived Search Console data.
 | [06-validation.md](06-validation.md) | Gate and browser results, including what failed and why |
 | [07-release-roadmap.md](07-release-roadmap.md) | Reassessment of every scheduled package |
 | [08-monitoring-and-rollback.md](08-monitoring-and-rollback.md) | Post-deployment monitoring and rollback plan |
-| [data/](data/README.md) | The raw extracts every number here is taken from |
+| [09-data-disclosure.md](09-data-disclosure.md) | Raw provider exports: what was exposed, what was done, what needs approval |
+| [data/](data/README.md) | The extracts every number here is taken from |
 
 ## The short version
 
@@ -45,8 +46,9 @@ The loss profile matches a ranking change, not a defect:
   `/collections/hard-printable-word-searches`.
 - That page's impression-weighted position moved 5.8 → 9.0 while its CTR stayed at
   10–12%. Rankings moved; the snippet did not stop working.
-- The loss is spread evenly across ~40 long-tail "hard word search printable"
-  variants rather than concentrated on one query.
+- The loss is diffuse across one intent: of 152 losing query rows, **112 carry a
+  difficulty word** and account for **86%** of the query-attributed loss, while the
+  worst single query is only **5.3%** of it and the top ten are **31%**.
 - It is concentrated in the **USA (−65% impressions)** and on **desktop (−50%)**,
   while mobile fell only 16% and the Philippines, Malaysia, New Zealand and Ireland
   grew.
@@ -77,13 +79,18 @@ phrasing in public body copy from 157 occurrences on 46 indexable pages to 30 on
 Restoring the peak build would put sentences like "must not promise literacy or
 academic improvement" back onto category pages.
 
-## Before merging
+## Provider data is not in this repository
 
-**This repository is public.** `data/` contains the site's own Search Console figures,
-including a per-query export in `gsc-query-change-prepost.csv`. Aggregate figures of
-this kind are already in `main` (`docs/releases/WS-W50-02.md`), but the per-query
-export is new in kind. The analysis documents quote the rows that matter, so trimming
-or deleting the two full exports costs little. See [data/README.md](data/README.md).
+The row-level Search Console and Bing exports this investigation used are **not** in
+this public repository. They live in
+`~/.config/pwa-private/reports/wordsearch-recovery-2026-W50/data/`. The aggregate
+tables the conclusions rest on are retained inline in
+[02-search-console-analysis.md](02-search-console-analysis.md).
+
+An earlier version of this branch did commit them, and that was pushed.
+[09-data-disclosure.md](09-data-disclosure.md) records exactly what was exposed, for
+how long, what has already been done, and the remediation options that need an owner
+decision. No history has been rewritten.
 
 ## Honest limits
 
@@ -92,10 +99,13 @@ or deleting the two full exports costs little. See [data/README.md](data/README.
   on push — close, but not provider-confirmed.
 - Search Console detail omits anonymized queries, so query tables never sum to the
   site total. The archive also has a collection gap from 2026-05-12 to 2026-06-28.
-- Cloudflare injects a hidden `rel="nofollow noopener"` link to a 404
-  `/cdn-cgi/content?id=…` URL as the first `<body>` child of every page served to
-  Googlebot. **When this was switched on cannot be established** with the available
-  read-only API token; it is the one unexcluded site-side suspect. See
-  [04-restoration-matrix.md](04-restoration-matrix.md#investigate).
+- Cloudflare's edge injects a hidden `rel="nofollow noopener"` link to a 404
+  `/cdn-cgi/content?id=…` URL for clients it classifies as unverified bots.
+  **This is now excluded as a cause**: the owner verified on 2026-12-11 that Bot
+  Management was last changed 2026-07-18, with no changes between 2026-10-01 and
+  2026-12-09, and that the injection is AI Labyrinth behaviour. The earlier claim that
+  the link is "served to Googlebot" also overstated the evidence — the test spoofed a
+  user agent from an ordinary IP, which Cloudflare correctly treats as an impostor. See
+  [04-restoration-matrix.md](04-restoration-matrix.md#i-2--cloudflare-edge-injection--closed-as-a-cause-2026-12-11).
 - Competitor movement and SERP-layout changes in the US desktop results cannot be
   observed from the available data at all.
