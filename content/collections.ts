@@ -38,7 +38,7 @@ const publishedCollections = [
     metaTitle: "Easy Printable Word Searches | Free PDFs and Answers",
     metaDescription: "Browse easy printable word searches with compact grids, familiar vocabulary, PDF downloads, and matching answer keys.",
     selectionGuidance: "The Easy preset uses a 12 × 12 grid, twelve terms, and forward horizontal, vertical, or diagonal paths. Print on Letter or A4 paper, or select large print when larger cells are more useful; no fixed age range is implied.",
-    relatedCollections: ["medium-word-searches", "word-searches-with-answer-keys"],
+    relatedCollections: ["medium-word-searches", "word-searches-with-answer-keys", "animal-word-search-printables", "seasonal-word-searches"],
     categorySlugs: ["animals-word-searches", "food-and-drink-word-searches", "classroom-and-values-word-searches"],
     reviewedOn
   },
@@ -100,7 +100,7 @@ const publishedCollections = [
     metaTitle: "Classroom Word Search Worksheets | Free Printables",
     metaDescription: "Find printable classroom word search worksheets for language arts, math, science, geography, school routines, and vocabulary review.",
     selectionGuidance: "Start with the subject that matches the current unit, then compare the visible difficulty labels. The puzzle, printable worksheet, PDF, and answer key all use the same reviewed definition.",
-    relatedCollections: ["science-word-search-worksheets", "word-searches-with-answer-keys"],
+    relatedCollections: ["science-word-search-worksheets", "word-searches-with-answer-keys", "language-arts-word-search-worksheets", "math-word-search-worksheets", "geography-word-search-worksheets", "history-word-search-worksheets"],
     categorySlugs: ["language-arts-word-searches", "math-word-searches", "science-word-searches", "geography-word-searches", "classroom-and-values-word-searches"],
     reviewedOn
   },
