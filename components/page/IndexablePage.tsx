@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { DeferredWordSearchBuilder } from "@/components/builder/DeferredWordSearchBuilder";
 import { EditorialModules, QuickLinks, SearchTools } from "@/components/page/PageSections";
 import type { PuzzleRequest } from "@/lib/puzzle/types";
+import { defaultPuzzleRequest } from "@/lib/puzzle/generate";
 import { breadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
 import styles from "./IndexablePage.module.css";
@@ -58,7 +59,10 @@ export function IndexablePage({
     hiddenMessage,
     nameDateLine: true,
     wordBankOrder: "alphabetical",
-    instructions: "Find each word in the grid. Words may run forward, backward, up, down, or diagonally.",
+    // The legacy default is the sentinel printableInstructions() compares against to decide
+    // whether to derive accurate direction text. Reference it rather than restating it: a
+    // one-character drift would silently turn derivation off on every indexable puzzle page.
+    instructions: defaultPuzzleRequest.instructions,
     ...requestOverride
   };
 

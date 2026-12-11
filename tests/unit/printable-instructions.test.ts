@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -28,6 +29,22 @@ describe("printable direction instructions", () => {
     expect(answer).toContain("Answer key. Keep this page separate");
     expect(answer).not.toContain(expected);
   });
+  test("names the clue task when the word bank is clue mode", () => {
+    const clues = generatePuzzle({ wordsText: "CAT | A small pet\nDOG | A friendly animal", wordBankMode: "clues", directions: ["E", "S"] });
+    expect(printableInstructions(clues.request)).toBe("Solve each numbered clue, then find its answer in the grid. Words may run: left to right, top to bottom.");
+    expect(renderToStaticMarkup(createElement(PrintablePuzzle, { puzzle: clues }))).toContain("Solve each numbered clue");
+    const words = generatePuzzle({ wordsText: "CAT\nDOG", directions: ["E", "S"] });
+    expect(printableInstructions(words.request)).toBe("Find each word in the grid. Words may run: left to right, top to bottom.");
+  });
+
+  test("the indexable page template passes the exact sentinel derivation depends on", () => {
+    const source = readFileSync(new URL("../../components/page/IndexablePage.tsx", import.meta.url), "utf8");
+    expect(source).toContain("instructions: defaultPuzzleRequest.instructions");
+    expect(source).not.toContain('instructions: "Find each word in the grid.');
+    const derived = generatePuzzle({ instructions: defaultPuzzleRequest.instructions, directions: ["E"] });
+    expect(printableInstructions(derived.request)).toBe("Find each word in the grid. Words may run: left to right.");
+  });
+
   test("preserves explicitly authored custom instructions", () => {
     const puzzle = generatePuzzle({ instructions: "Find each word left to right.", directions: ["E"] });
     expect(printableInstructions(puzzle.request)).toBe("Find each word left to right.");
