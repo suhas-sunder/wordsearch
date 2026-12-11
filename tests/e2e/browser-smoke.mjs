@@ -429,8 +429,11 @@ if (alignment.overflow > 2) failures.push(`solver causes horizontal overflow by 
 const solverTargets = await solverPage.locator(".online-solver [target]").count();
 if (solverTargets) failures.push(`${solverTargets} solver controls open a new tab`);
 
-const scrollBefore = await solverPage.evaluate(() => { window.scrollTo(0, 0); window.scrollBy(0, 180); return window.scrollY; });
-await solverPage.evaluate(() => window.scrollBy(0, 140));
+// html sets scroll-behavior: smooth outside prefers-reduced-motion, so a plain scrollBy
+// animates and window.scrollY still reads 0 in the same task. Ask for an instant scroll so this
+// measures whether the page can scroll at all rather than racing the animation.
+const scrollBefore = await solverPage.evaluate(() => { window.scrollTo({ top: 0, behavior: "instant" }); window.scrollBy({ top: 180, behavior: "instant" }); return window.scrollY; });
+await solverPage.evaluate(() => window.scrollBy({ top: 140, behavior: "instant" }));
 const scrollAfter = await solverPage.evaluate(() => window.scrollY);
 if (scrollBefore <= 0 || scrollAfter <= scrollBefore) failures.push("page scrolling did not work before and after a solver gesture");
 await solverPage.setViewportSize({ width: 850, height: 390 });

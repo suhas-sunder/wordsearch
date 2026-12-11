@@ -167,6 +167,25 @@ const server = createServer(async (request, response) => {
   }
 });
 
+// Node answers an over-long request line with a bodyless 431 and closes the socket, which
+// browsers surface as a failed navigation rather than a readable response. Real hosts send a
+// body, so send one here too: the request is still rejected, but a browser can render the
+// result and a test can read its status.
+server.on("clientError", (error, socket) => {
+  if (!socket.writable || socket.destroyed) return;
+  const status = error?.code === "HPE_HEADER_OVERFLOW" ? 431 : 400;
+  const reason = status === 431 ? "Request Header Fields Too Large" : "Bad Request";
+  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${status} ${reason}</title></head><body><h1>${status} ${reason}</h1><p>The request was rejected before it reached the application.</p></body></html>`;
+  socket.end(
+    `HTTP/1.1 ${status} ${reason}\r\n` +
+    "Content-Type: text/html; charset=utf-8\r\n" +
+    `Content-Length: ${Buffer.byteLength(body)}\r\n` +
+    "X-Robots-Tag: noindex\r\n" +
+    "Connection: close\r\n\r\n" +
+    body
+  );
+});
+
 server.listen(port, host, () => {
   console.log(`Static export available at http://${host}:${port} from ${outputRoot}`);
 });
