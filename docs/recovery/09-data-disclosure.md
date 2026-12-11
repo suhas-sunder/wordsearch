@@ -41,6 +41,9 @@ scale.
 | Pushed | 2026-12-10 15:57 UTC, commit `eaafdcd` on `recovery/2026-W50-search-performance` |
 | Removed from that branch's tip | 2026-12-11, commit `810da7d` |
 | Replacement branch published | 2026-12-11, `release/2026-W50-recovery-reachability`, no raw data in any commit |
+| Replacement merged and deployed | production `871ba58ac6077942a2c90270badbf1e436b45cae`, Netlify deploy `6b1c7244880abcea1b523303`, 2026-12-11T22:00:48.953Z |
+| Superseded PR #122 | **closed without merging**, 2026-12-11 |
+| Superseded remote branch | **deleted** 2026-12-11, reducing access from branch-browsable to SHA-only. A local copy is retained at `bdf83f3` |
 | Branches that ever contained the blobs | `recovery/2026-W50-search-performance` only |
 | Ever on `main` | **No** |
 | Ever deployed to production | **No** |
