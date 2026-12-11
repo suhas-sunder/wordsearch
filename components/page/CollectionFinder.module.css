@@ -9,7 +9,33 @@
 .hint { color: var(--muted); font-size: .88rem; }
 .empty { margin: 0 0 20px; }
 .empty[hidden], .cards > [hidden] { display: none; }
-@media (max-width: 520px) { .fields { flex-direction: column; align-items: stretch; } .fields label { flex-basis: auto; } }
+/* Narrow screens: keep the finder to about a third of its old height so the puzzle cards
+   start higher. The query field takes its own row; order and reset share the next one; the
+   live count sits beside reset; the hint stays available to screen readers through
+   aria-describedby rather than occupying two visible lines. */
+@media (max-width: 520px) {
+  .controls { margin: 0 0 12px; padding: 10px 12px; }
+  .controls legend { font-size: .92rem; }
+  .fields { gap: 8px; }
+  /* Two controls to a row, and the live count beside Reset, so the whole finder costs
+     about one card's height instead of four. Every control stays visible and focusable. */
+  .fields { align-items: end; }
+  .fields label { flex: 1 1 calc(50% - 4px); font-size: .9rem; }
+  .fields label:first-child { flex: 1 1 calc(50% - 4px); }
+  .fields input, .fields select { min-height: 40px; }
+  .fields button { flex: 0 0 auto; min-height: 40px; margin-inline-start: auto; }
+  .controls p { margin: 6px 0 0; }
+  .count { display: inline-block; margin: 0; font-size: .86rem; }
+  .hint {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media print { .controls { display: none; } }
 .jumpTarget {
   scroll-margin-top: 80px;

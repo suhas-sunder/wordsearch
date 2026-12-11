@@ -73,7 +73,7 @@ export function CollectionFinder({ items, cardsId }: { items: CollectionFinderIt
         </label>
         <button className="secondary-button" type="button" onClick={reset}>Reset filters</button>
       </div>
-      <p role="status" aria-live="polite" aria-atomic="true">{visible.length} of {items.length} puzzles</p>
+      <p className={styles.count} role="status" aria-live="polite" aria-atomic="true">{visible.length} of {items.length} puzzles</p>
       <p id={`${identity}-hint`} className={styles.hint}>Find words in a puzzle title or subject. These controls stay within this collection.</p>
     </fieldset>
     <noscript><p>Finding and sorting need JavaScript. All reviewed puzzles are listed below in editorial order.</p></noscript>

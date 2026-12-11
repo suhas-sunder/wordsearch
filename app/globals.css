@@ -3043,3 +3043,9 @@ input, textarea, select { color: inherit; }
   flex: 1 1 auto;
   margin: 0;
 }
+
+/* One factual line in a collection hero: grid, word count, directions. */
+.collection-facts { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* One quiet escape hatch to the generator, in place of a hero side panel. */
+.hero-aside-link { margin: 10px 0 0; font-size: .92rem; }
