@@ -76,7 +76,9 @@ seasonal route ships, record its exact deployment date so the monitoring windows
 
 | New item | Rationale | Owner |
 | --- | --- | --- |
-| **Cloudflare Bot Fight Mode review** | Bot Fight Mode / JS Detections injects a hidden `rel="nofollow"` link to a 404 `/cdn-cgi/content?id=…` URL as the first `<body>` child of every page served to Googlebot. Not fixable in this repository. The enable date cannot be read with the available token and is the one piece of missing evidence that could change the whole diagnosis | **Owner — Cloudflare dashboard.** No release slot; do it before the next review |
+| **Confirm what Googlebot fetches** | Closed as a cause: the owner verified on 2026-12-11 that Bot Management was last changed 2026-07-18 with no changes 2026-10-01 to 2026-12-09, and that the hidden-link injection is AI Labyrinth. The residual question is whether verified Googlebot receives the hidden `/cdn-cgi/content` link at all — a spoofed user agent cannot answer it | **Owner — Search Console → URL Inspection → View crawled page.** No release slot |
+| **Search Console manual actions** | Not exposed by the available API scope, and now the strongest unchecked possibility | **Owner — Search Console.** No release slot |
+| **Provider-data guard** | A test or hook that fails when a provider-export-shaped file is added under `docs/`, so the disclosure in [09-data-disclosure.md](09-data-disclosure.md) cannot recur | A small future package; out of WS-R01 scope |
 | **Leaf-page payload budget** | `/word-searches/*` gained 493 KB and 197 ms mobile TBT between peak and current | A future performance package, on its own merits |
 | **Reachability gate** | Shipped on this branch as part of `audit:static-host`; no separate slot needed | — |
 

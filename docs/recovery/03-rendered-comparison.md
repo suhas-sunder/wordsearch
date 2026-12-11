@@ -348,9 +348,10 @@ Checked directly against `https://www.ilovewordsearch.com`:
 - The page is served through Cloudflare (`server: cloudflare`, `cf-cache-status: DYNAMIC`).
 - Cloudflare injects a JS Detections script (`/cdn-cgi/challenge-platform/scripts/jsd/main.js`)
   into every page for all user agents.
-- For crawler-shaped user agents — plain `curl`, desktop Googlebot and smartphone
-  Googlebot were all tested — Cloudflare also injects, as the **first child of
-  `<body>`**, a hidden anchor:
+- For clients Cloudflare classifies as unverified bots — plain `curl`, and requests
+  carrying desktop or smartphone Googlebot **user-agent strings** from an ordinary
+  residential IP — it also injects, as the **first child of `<body>`**, a hidden
+  anchor:
 
   ```html
   <a href="https://www.ilovewordsearch.com/cdn-cgi/content?id=…"
@@ -363,7 +364,15 @@ Checked directly against `https://www.ilovewordsearch.com`:
 - The static export in this repository contains **zero** `cdn-cgi` references. This is
   entirely an edge injection and cannot be fixed in the codebase.
 
-Effect: every crawled page carries a unique hidden link to a 404 under the site's own
-host. That is crawl noise and a soft-404 discovery source. It is **not established** as
-a cause of anything, and the date it started cannot be determined — see
-[04-restoration-matrix.md](04-restoration-matrix.md#investigate).
+**Read this carefully, because the first version of this pack overstated it.**
+Cloudflare verifies crawlers by address and signature, not by user-agent string, so a
+spoofed Googlebot UA from a residential IP is correctly classified as an impostor —
+precisely what AI Labyrinth exists to trap. A desktop Chrome UA from the same address
+received a page 307 bytes smaller, without the anchor. **What real, verified Googlebot
+receives is unknown, and most likely does not include the anchor.**
+
+The owner verified on 2026-12-11 that Bot Management was last changed 2026-07-18 with
+no changes between 2026-10-01 and 2026-12-09, which excludes this on timing regardless.
+The one check that would settle what Google actually fetched is Search Console → URL
+Inspection → **View crawled page**. See
+[04-restoration-matrix.md](04-restoration-matrix.md#i-2--cloudflare-edge-injection--closed-as-a-cause-2026-12-11).

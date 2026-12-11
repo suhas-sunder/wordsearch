@@ -87,9 +87,10 @@ scripts used are described in [06-validation.md](06-validation.md).
 
 ## Known edge artifacts — do not mistake these for regressions
 
-`www.ilovewordsearch.com` is fronted by Cloudflare with Bot Fight Mode / JS Detections
-active. Two checks fail against the production host and pass against the Netlify
-origin for the same artifact:
+`www.ilovewordsearch.com` is fronted by Cloudflare with Bot Fight Mode, JavaScript
+detections and crawler protection enabled — owner-verified 2026-12-11, last configured
+2026-07-18, unchanged between 2026-10-01 and 2026-12-09. Two checks fail against the
+production host and pass against the Netlify origin for the same artifact:
 
 1. `BASE_URL=https://www.ilovewordsearch.com npm run audit:routes` fails with **218
    issues, one per page**, all "normal internal link is nofollow" pointing at
@@ -151,13 +152,16 @@ seed moves.
 
 ## What would change the diagnosis
 
-Three findings would reopen the investigation, in descending order of likelihood:
+Two findings would reopen the investigation. A third has been checked and closed.
 
-1. **Cloudflare Bot Fight Mode was enabled on or just before 2026-11-13.** Then the
-   hidden nofollow-to-404 injection becomes a leading explanation and the November core
-   update becomes a confound. Answerable from the Cloudflare account audit log.
-2. **A manual action or security issue appears in Search Console.** Not checked as part
+1. **A manual action or security issue appears in Search Console.** Not checked as part
    of this pack; the owner should confirm the Manual Actions and Security Issues reports
-   are clean.
-3. **The decline reverses without any deployment.** That would confirm the algorithmic
+   are clean. This is now the strongest remaining unchecked possibility.
+2. **The decline reverses without any deployment.** That would confirm the algorithmic
    reading, and nothing on this branch would deserve credit for it.
+
+**Closed.** Cloudflare configuration. The owner verified on 2026-12-11 that Bot
+Management was last changed 2026-07-18, with no changes between 2026-10-01 and
+2026-12-09, and that the hidden-link injection is AI Labyrinth rather than Bot Fight
+Mode itself. The configuration predates the successful period and did not change during
+it, so it cannot explain a step change on 2026-11-13.

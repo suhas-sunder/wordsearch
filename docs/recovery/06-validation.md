@@ -255,6 +255,7 @@ branch):
 | `http://www.ilovewordsearch.com/…` | 301 → `https://…`, one hop |
 | `robots.txt` | matches the exported file |
 | Cloudflare JS Detections script | present for all user agents |
+| Cloudflare Bot Management last configuration change | **2026-07-18**; none between 2026-10-01 and 2026-12-09 (owner-verified 2026-12-11) |
 | Hidden `rel="nofollow noopener"` anchor to `/cdn-cgi/content?id=…` | present as the first `<body>` child for `curl`, desktop Googlebot and smartphone Googlebot; absent for a desktop Chrome UA |
 | `/cdn-cgi/content?id=test` | **404** |
 
@@ -276,6 +277,10 @@ low-severity `canonical-different`. No material technical defect.
   page recorded on 2026-12-09 in the WS-W50-02 package record.
 - **Search Console Manual Actions and Security Issues.** Not exposed by the available
   API scope. The owner should confirm both reports are clean.
-- **The Cloudflare Bot Fight Mode enable date.** The available token is
-  analytics-read-only; `/zones/{id}/bot_management` and `/accounts/{id}/audit_logs`
-  both return `Authentication error`.
+- **What verified Googlebot actually fetches.** The available Cloudflare token is
+  analytics-read-only (`/zones/{id}/bot_management` and `/accounts/{id}/audit_logs`
+  both return `Authentication error`), and a spoofed user agent cannot stand in for a
+  verified crawler. The owner has since verified the configuration history
+  independently — Bot Management last changed 2026-07-18, no changes 2026-10-01 to
+  2026-12-09 — which closes the timing question. Confirming the fetched bytes needs
+  Search Console → URL Inspection → View crawled page.

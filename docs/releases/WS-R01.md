@@ -108,15 +108,20 @@ Node 22.23.5, Chromium 154 (`/run/current-system/sw/bin/chromium`).
 
 ## Owner actions this package cannot take
 
-1. **Cloudflare.** Bot Fight Mode / JS Detections injects a hidden
-   `rel="nofollow noopener"` anchor to a unique, 404-returning `/cdn-cgi/content?id=…`
-   URL as the first `<body>` child of every page served to Googlebot. The static export
-   contains zero `cdn-cgi` references. The enable date cannot be read with the
-   available analytics-only token; if it lands on or just before 2026-11-13 the whole
-   diagnosis changes. Check the account audit log for zone
-   `7a5ac57115e4a2eda771100f3b554afb`.
-2. **Search Console.** Confirm the Manual Actions and Security Issues reports are clean;
-   neither is exposed by the available API scope.
+1. **Search Console.** Confirm the Manual Actions and Security Issues reports are clean;
+   neither is exposed by the available API scope. This is the strongest remaining
+   unchecked possibility.
+2. **Search Console → URL Inspection → View crawled page** on the top collection page,
+   searching the HTML for `cdn-cgi`. Cloudflare's edge injects a hidden
+   `rel="nofollow noopener"` anchor to a 404 `/cdn-cgi/content?id=…` URL for clients it
+   classifies as unverified bots; a spoofed Googlebot user agent cannot show what
+   verified Googlebot receives. **Already closed as a cause** — owner-verified
+   2026-12-11 that Bot Management was last changed 2026-07-18 with no changes between
+   2026-10-01 and 2026-12-09, and that the injection is AI Labyrinth behaviour.
+3. **Raw provider data.** Nine row-level Search Console and Bing exports were pushed to
+   this public branch and have been removed from its tip; the blobs remain in branch
+   history. See [`docs/recovery/09-data-disclosure.md`](../recovery/09-data-disclosure.md)
+   for what was exposed and the remediation options. **No history has been rewritten.**
 
 ## Rollback
 

@@ -18,7 +18,7 @@ Nothing here claims a ranking effect.
 | RESTORE | 1 | 1 (crawl reachability — a standing defect, not a reversion) |
 | RETAIN | 9 | — |
 | HYBRID | 0 | — |
-| INVESTIGATE | 5 | 0 |
+| INVESTIGATE | 5, of which **1 is now closed** | 0 |
 
 **No historical implementation was found to be materially preferable to the current
 one on any search-facing dimension.** That is the central result. The one item filed
@@ -130,7 +130,9 @@ separable from a newer function.
 
 ## INVESTIGATE
 
-Recorded with measurements. **None is actioned on this branch.**
+Recorded with measurements. **None is actioned on this branch.** I-2 was closed on
+2026-12-11 by independent owner verification; it is kept here with its correction
+rather than deleted.
 
 ### I-1 — Finder push-down on the top page
 First puzzle card: 1,046 px → 1,529 px at 390 px wide; 872 px → 1,212 px at 1,280 px.
@@ -148,32 +150,56 @@ forces `flex-direction: column`) and putting the live-region count inline. Recov
 the full 480 px needs a disclosure pattern, which is a UX decision requiring owner
 review and fresh accessibility validation. **Owner call. Not made here.**
 
-### I-2 — Cloudflare Bot Fight Mode / JS Detections
-Confirmed live on 2026-12-10: Cloudflare injects a hidden `rel="nofollow noopener"`
-anchor to a unique, 404-returning `/cdn-cgi/content?id=…` URL as the first `<body>`
-child of every page served to Googlebot, plus a JS Detections script for all agents.
-`robots.txt` allows `/cdn-cgi/`. The static export contains zero `cdn-cgi` references.
+### I-2 — Cloudflare edge injection — **CLOSED as a cause, 2026-12-11**
 
-**This is the only unexcluded site-side suspect**, and the critical fact — when it was
-switched on — cannot be established. The available Cloudflare token is
-analytics-read-only; `/zones/{id}/bot_management` and `/accounts/{id}/audit_logs` both
-return `Authentication error`. Cloudflare's own analytics retention is 30 days and the
-archive's first row is 2026-11-07, which is the retention edge rather than an
-activation date, and it shows ~10,000 requests/day already flowing through the edge on
-that date.
+The owner verified the Cloudflare configuration independently. The findings close this
+item as an explanation of the November 13 break and correct an error in the first
+version of this pack.
 
-**Owner action, two steps, neither of which this branch can take:**
+**Verified by the owner:**
 
-1. Cloudflare dashboard → the account's audit log → find when **Bot Fight Mode** and
-   **JS Detections** were enabled on zone `7a5ac57115e4a2eda771100f3b554afb`. If either
-   date lands on or just before 2026-11-13, this moves from INVESTIGATE to a leading
-   explanation and the November core update becomes a confound rather than the answer.
-2. Regardless of date, consider turning Bot Fight Mode off, or excluding verified
-   search-engine crawlers. It serves a hidden nofollow link to a 404 on every crawled
-   page for no benefit on a static site with no login or form submission.
+- Bot Management configuration updates were recorded on **2026-07-18**.
+- **No** Bot Management configuration changes were recorded between **2026-10-01 and
+  2026-12-09**.
+- Bot Fight Mode, JavaScript detections and crawler protection are **currently
+  enabled**.
+- The injected invisible nofollow links are consistent with **AI Labyrinth**, not with
+  Bot Fight Mode itself.
+- No evidence connects any Cloudflare configuration change to the November 13 decline.
 
-Whether real browsers are affected is unverified. The nofollow link is served to
-crawlers, which is what matters on an SEO-sensitive site.
+**Consequence.** The configuration predates the successful August–November period by
+three and a half months and did not change during it, so it cannot explain a step
+change on 2026-11-13. This was the last unexcluded site-side suspect, and it is now
+excluded on timing. Nothing else on the deploy timeline or in the rendered comparison
+is left.
+
+**Correction to this pack's earlier claim.** The first version said the hidden
+`rel="nofollow noopener"` anchor to a 404 `/cdn-cgi/content?id=…` URL was "served to
+Googlebot". That overstated the evidence. The test sent a Googlebot **user-agent
+string** from an ordinary residential IP. Cloudflare verifies crawlers by address and
+signature, not by user agent, so that request was correctly classified as a bot
+impersonating Googlebot — exactly the case AI Labyrinth exists to trap. A desktop
+Chrome user agent from the same address received a page 307 bytes smaller, without the
+anchor, which is the behaviour one would expect.
+
+**So what real, verified Googlebot receives is unknown**, and the most likely answer is
+that it does not receive the anchor at all. The observation stands only as "Cloudflare
+serves a hidden link to a 404 under our own host to clients it classifies as
+unverified bots".
+
+**One owner check would settle it**, and it is the only way to see the bytes Google
+actually fetched: Search Console → URL Inspection on
+`https://www.ilovewordsearch.com/collections/hard-printable-word-searches` → **View
+crawled page** → search the HTML for `cdn-cgi`. If it is absent, the observation is
+fully resolved and no action is needed. If it is present, it becomes a crawl-hygiene
+item worth raising with Cloudflare — still not a cause of the November break, because
+the configuration did not change in the window.
+
+Two things remain true regardless and are recorded in
+[08-monitoring-and-rollback.md](08-monitoring-and-rollback.md): the production host
+makes `audit:routes` report 218 nofollow findings and collapses the headless PDF check,
+so **validate those two against the Netlify origin**, and the static export contains
+zero `cdn-cgi` references, so none of this is fixable in the codebase.
 
 ### I-3 — Bing's separate, earlier decline
 Bing impressions peaked in the week of 2026-10-12 (3,529) and fell steadily to 1,333
