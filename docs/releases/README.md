@@ -155,6 +155,22 @@ branch push plus draft PR only, with no merge or production deployment.
 
 ## Schedule and package ledger
 
+> **Rebuilt 2026-12-11 against actual `main` and production. Read
+> [ROADMAP-2026-W51-ONWARD.md](ROADMAP-2026-W51-ONWARD.md) first** — it carries the
+> per-package implementation status, dependencies, candidate branch and SHA, validation
+> evidence and publication window, and it records that **PRs #2, #3, #5 and #9 are
+> superseded and must not be merged**. The table below is kept for its historical detail.
+>
+> Prepared candidates, each cut from `main` `fa7853c` and verified to merge into it:
+> **[#126](https://github.com/suhas-sunder/wordsearch/pull/126)** static printables
+> (`release/2026-W51-static-printables` @ `8c77ed4`, Dec 18),
+> **[#127](https://github.com/suhas-sunder/wordsearch/pull/127)** PDF title fit
+> (`release/2026-W52-pdf-title-fit` @ `764b0ce`, Jan 8, independent),
+> **[#128](https://github.com/suhas-sunder/wordsearch/pull/128)** first screen
+> (`release/2027-W02-first-screen` @ `1dc75bc`, Jan 15, after #126).
+> **[#129](https://github.com/suhas-sunder/wordsearch/pull/129)** is documentation only
+> and consumes no Friday. The January 2028 final owner review is unchanged.
+
 All dates are America/New_York. Review Thursday; release Friday only after both
 gates pass. Dates are targets, never reasons to skip validation. November 27 and
 the December holidays require confirmed reviewer/operator availability; otherwise
