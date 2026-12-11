@@ -1,0 +1,9 @@
+# Internal editorial directive phrasing in indexable body text (noscript excluded)
+# Patterns: "must not", "should not be described/presented/treated",
+# "avoid presenting/implying/promising/describing", "should avoid", "does not imply",
+# "unfinished drafts", "reviewed, published records", "the count is derived"
+build,sha,indexable_pages_affected,total_occurrences
+peak,1337c56,46,157
+nov6,471a118,46,157
+nov18,39cfb5e,19,30
+current,7ba3688,19,30

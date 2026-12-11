@@ -1,0 +1,6 @@
+# /collections/hard-printable-word-searches measured in Chromium 154 at 390x844
+version,sha,h1_top_px,included_section_top_px,finder_top_px,first_puzzle_card_top_px,document_height_px
+peak,1337c56,256,889,,1046,6357
+nov6,471a118,256,889,,1046,6361
+nov18,39cfb5e,256,939,981,1504,7284
+current,7ba3688,256,964,1006,1529,7308

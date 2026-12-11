@@ -1,0 +1,6 @@
+# Pairwise 4-gram Jaccard similarity over indexable body text, noscript excluded
+build,sha,indexable_pages,avg_body_words,pairs_over_0.55,band_over_0.80,band_0.70_0.80,band_0.60_0.70,band_0.55_0.60
+peak,1337c56,217,399,172,0,0,71,101
+nov6,471a118,217,399,172,0,0,71,101
+nov18,39cfb5e,217,395,1043,0,2,135,906
+current,7ba3688,218,396,1042,0,2,135,905

@@ -1,5 +1,14 @@
 # Christmas draft assets X01–X08
 
+> **Publication status — reconciled against production, 2026-12-11.**
+> **X02 is published and live** at `/word-searches/holidays/easy-christmas-word-search`:
+> commit `32e06b2` (2026-11-28 EST), **deployed 2026-12-05 02:45 UTC**. Everything else
+> in this document — X01, X03, X04, X05, X06, X07, X08, X11, X14, X15 — remains an
+> unpublished candidate and creates no live URL. The code-level calendar agrees:
+> `editorialAssetReferences` marks X02 `released`, 59 candidates await review, and
+> `auditEditorialCalendar()` returns 0 issues. The tables below describe candidate
+> designs, not live content. See [X02-W49-PREPARATION.md](X02-W49-PREPARATION.md).
+
 Status: source-only draft inventory for review-branch implementation. These
 assets are not published, editorially approved, or eligible for site activation.
 The draft source may be visible in this public repository; it is kept out of the

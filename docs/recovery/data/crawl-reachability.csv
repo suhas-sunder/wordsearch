@@ -1,0 +1,7 @@
+# Strict BFS from / over links between exported sitemap routes only
+build,sha,sitemap_urls,unreachable,depth_0,depth_1,depth_2,depth_3,depth_4
+peak,1337c56,217,8,1,61,146,2,0
+nov6,471a118,217,8,1,61,146,2,0
+nov18,39cfb5e,217,8,1,61,146,2,0
+current,7ba3688,218,8,1,61,146,2,0
+recovery-branch,09d0ee8,218,0,1,61,146,9,1

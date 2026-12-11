@@ -1,0 +1,6 @@
+# Averages over indexable exported pages
+build,sha,indexable_pages,avg_html_bytes,avg_inline_script_bytes,avg_script_tags,avg_ad_units,avg_main_internal_links,avg_body_words
+peak,1337c56,217,44388,28679,9.0,3.85,24.3,398
+nov6,471a118,217,51340,32991,9.0,3.85,24.3,398
+nov18,39cfb5e,217,61717,37630,11.0,3.85,27.0,395
+current,7ba3688,218,61739,37646,11.0,3.85,27.0,396
