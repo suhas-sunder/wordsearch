@@ -1,0 +1,10 @@
+# Measured at 390x844 on the production collection page, 2026-12-11.
+# adsbygoogle-noablate is an AdSense Auto ads unit, not one of our six placements.
+element,document_top_px,height_px,padding_top,padding_bottom,note
+.ad-top-region,59,94,20px,24px,wrapper around the top banner
+.ad-slot top-banner,79,50,0px,0px,slot
+ins.adsbygoogle,80,48,0px,0px,the actual unit
+ins.adsbygoogle adsbygoogle-noablate,720,124,0px,0px,AdSense Auto ads unit injected at runtime
+.ad-below-header-region,850,114,30px,34px,wrapper around the below-header banner
+.ad-slot below-header-banner,880,50,0px,0px,slot
+ins.adsbygoogle,881,48,0px,0px,the actual unit
