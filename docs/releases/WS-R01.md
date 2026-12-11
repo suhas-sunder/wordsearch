@@ -9,11 +9,31 @@
   owner, together with the release-ledger reconciliation
 - **Dependency:** none. **Supersedes WS-W50-01's stacked [PR #5](https://github.com/suhas-sunder/wordsearch/pull/5)**, whose implementation is already on `main`; that PR must not be merged
 - **Starting SHA:** `7ba36888c6df34f2d3000514af26f0dcbbfa801b`
+- **Production SHA:** `871ba58ac6077942a2c90270badbf1e436b45cae` (merge of [PR #124](https://github.com/suhas-sunder/wordsearch/pull/124))
+- **Netlify deployment:** `6b1c7244880abcea1b523303`, production, state ready, published **2026-12-11T22:00:48.953Z**
 - **Branch / PR:** `release/2026-W50-recovery-reachability`, [PR #124](https://github.com/suhas-sunder/wordsearch/pull/124). Replaces the superseded `recovery/2026-W50-search-performance` and [PR #122](https://github.com/suhas-sunder/wordsearch/pull/122), whose history contained raw provider exports — see [`docs/recovery/09-data-disclosure.md`](../recovery/09-data-disclosure.md)
 - **Rollback target:** production `7ba36888c6df34f2d3000514af26f0dcbbfa801b`,
   Netlify deploy `6b1a456cb2ab90ea369762fd` (published 2026-12-10T06:24:34.814Z)
 
 Full investigation, evidence and reasoning: [`docs/recovery/`](../recovery/README.md).
+
+## Deployment verification — 2026-12-11T22:00:48.953Z
+
+| Check | Result |
+| --- | --- |
+| Production SHA | `871ba58ac6077942a2c90270badbf1e436b45cae` |
+| Netlify deploy ID | `6b1c7244880abcea1b523303`, context production, state ready |
+| The eight previously orphaned routes | **200** each on `https://www.ilovewordsearch.com` |
+| `/collections/hard-printable-word-searches` | 200, untouched |
+| Host normalization | `https://ilovewordsearch.com/...` → 301 → `https://www.ilovewordsearch.com/...`, one hop |
+| Live sitemap `<loc>` count | **218** |
+| Live `robots.txt` | byte-identical to the exported file |
+| `audit:routes` against the deployed Netlify origin | **pass** — 218 canonical URLs, 22 + 13 single-hop permanent redirects, 11 noindex states, 234 internal link targets |
+
+`audit:routes` was run against the Netlify origin rather than the Cloudflare host, which
+reports 218 false "nofollow internal link" findings from an edge injection. That is a
+known edge artifact, not a regression — see
+[`docs/recovery/08-monitoring-and-rollback.md`](../recovery/08-monitoring-and-rollback.md).
 
 ## Scope
 
