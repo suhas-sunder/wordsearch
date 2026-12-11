@@ -198,7 +198,16 @@ async function drawPuzzlePage(
   const titleWidth = usableWidth - (options.nameDateLine && !answerKey ? Math.min(140, usableWidth * 0.25) + 16 : 0);
   const titleLines = measured ? wrapText(title, fonts.bold, titleSize, titleWidth) : [title];
   if (titleLines.length > 4 || titleLines.some((line) => textWidth(fonts.bold, line, titleSize) > titleWidth)) {
-    throw new LayoutError("The title is too long to fit the printable page. Use a shorter title or turn off the name/date line.");
+    // Only suggest the remedy that would actually work on this page. The answer key
+    // reserves no room for a name/date line, so turning that off cannot widen it — and the
+    // answer title is longer than the student title by its " - Answer Key" suffix.
+    throw new LayoutError(
+      answerKey
+        ? "The title is too long to fit the answer key page, which adds \"- Answer Key\" to it. Use a shorter title."
+        : options.nameDateLine
+          ? "The title is too long to fit the printable page. Use a shorter title or turn off the name/date line."
+          : "The title is too long to fit the printable page. Use a shorter title."
+    );
   }
   titleLines.forEach((line, index) => page.drawText(line, { x: margin, y: height - margin - 24 - index * 22, size: titleSize, font: fonts.bold, color: ink }));
   let headerBottom = height - margin - 42 - (titleLines.length - 1) * 22;
