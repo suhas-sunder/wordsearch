@@ -1,0 +1,16 @@
+# Sitemap URL counts, fetched 2026-12-11. Sitemap-index totals sum the child sitemaps (first 25).
+# Counts marked undercount could not be fully enumerated.
+domain,sitemap_urls,note
+wordsearchzen.com,3107,index of 4 sitemaps
+101planners.com,1237,index of 4 sitemaps
+wordsearchprints.com,794,
+modernwordsearch.com,276,
+www.ilovewordsearch.com,218,
+thedigitalprinties.com,142,index of 2 sitemaps
+jigsawmake.com,119,
+printablegen.com,103,
+largeprintwordsearches.com,98,
+craftandsolve.com,39,no sitemap declared in robots.txt
+brightsprout.com,20,undercount - index of 15 sitemaps
+printpuzzlelab.com,,undercount - sitemap index returned no child locs
+armchairpuzzles.com,,HTTP 429 rate limited

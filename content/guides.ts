@@ -107,7 +107,7 @@ const publishedGuides: Guide[] = [
     authorId: "suhas-sunder",
     reviewedOn,
     relatedGuides: ["word-search-rules", "word-search-solving-tips", "how-to-make-a-word-search"],
-    relatedTools: ["/word-search-generator", "/collections/easy-printable-word-searches", "/collections/hard-printable-word-searches"],
+    relatedTools: ["/word-search-generator", "/easy-word-searches", "/hard-word-searches", "/collections/easy-printable-word-searches", "/collections/hard-printable-word-searches"],
     sections: [
       { heading: "What changes difficulty", body: "Grid dimensions, number of terms, word length, allowed directions, and overlap all affect the search. Familiarity with the vocabulary and the printed letter size also change how demanding a particular grid feels." },
       { heading: "Easy preset", body: "The reviewed Easy preset uses a 12 × 12 grid with twelve words. Paths run forward horizontally, vertically, or diagonally, with overlap allowed and no backwards spelling." },

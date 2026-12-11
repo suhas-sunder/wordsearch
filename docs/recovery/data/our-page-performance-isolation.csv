@@ -1,0 +1,8 @@
+# Lighthouse mobile (simulated mobileSlow4G, Chromium 154), /collections/hard-printable-word-searches, 2026-12-11.
+# Single runs. "ad+CMP blocked" blocks googlesyndication, doubleclick, fundingchoicesmessages,
+# adtrafficquality and googletagservices via Lighthouse blockedUrlPatterns. No code was changed.
+scenario,performance,fcp_ms,lcp_ms,speed_index_ms,tbt_ms,total_kb,requests
+production host as served,58,7237,9991,7237,69,1148,94
+production host with ad+CMP hosts blocked,91,1693,3314,1693,85,344,30
+netlify origin as served,97,1020,2307,1887,122,613,
+local static export,86,,3902,2754,94,1152,

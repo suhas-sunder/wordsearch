@@ -1,0 +1,7 @@
+# Netlify deploys API, site 66aedb4c-b210-45ca-b775-d338d4077dc6, retrieved 2026-12-10.
+# API retains 35 deploys; production rows before 2026-11-06 are no longer available.
+published_at_utc,deploy_id,state,commit_sha,commit_date_utc,title
+2026-11-06T13:36:09.398Z,,ready,471a118,2026-11-06T13:35:09Z,style: unify WordSearch footer branding and legal links (#1)
+2026-11-18T05:33:43.219Z,,ready,39cfb5e,2026-11-18T05:32:35Z,Merge pull request #118 from suhas-sunder/codex/owner-approved-quality-117
+2026-12-05T02:45:30.332Z,,ready,32e06b2,2026-11-29T00:01:45Z,Complete X02 release boundary and preview checks (#119)
+2026-12-10T06:24:34.814Z,6b1a456cb2ab90ea369762fd,ready,7ba3688,2026-12-10T06:23:38Z,Merge pull request #121 from suhas-sunder/release/2026-W50-hard-printable-discovery

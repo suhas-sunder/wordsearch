@@ -1,0 +1,71 @@
+# npm run audit:lighthouse on release/2026-W50-recovery-reachability, Node 22.23.5, system Chromium 154.
+# 3 runs per route, median. Exit code 0. The guardrail list at the end is the pre-existing
+# "Ordinary Lighthouse 77" AdSense third-party-cookie finding already recorded in docs/releases/README.md.
+
+> audit:lighthouse
+> node tests/e2e/lighthouse-audit.mjs
+
+Audit browser cleanup: {"pid":2351730,"method":"CDP Browser.close","exitCode":0,"signal":null,"profileCleanup":true}
+┌─────────┬───────────────┬───────────┬──────┬─────────────┬───────────────┬────────────────┬─────┬────────┬─────┬────────┬────────────────┬─────────────┬──────────────┬────────────────────┬───────────────┐
+│ (index) │ Route         │ Mode      │ Runs │ Performance │ Accessibility │ Best Practices │ SEO │ LCP ms │ CLS │ TBT ms │ Main thread ms │ Transfer KB │ Unused JS KB │ Render blocking ms │ Long tasks ms │
+├─────────┼───────────────┼───────────┼──────┼─────────────┼───────────────┼────────────────┼─────┼────────┼─────┼────────┼────────────────┼─────────────┼──────────────┼────────────────────┼───────────────┤
+│ 0       │ 'Home'        │ 'mobile'  │ 3    │ 96          │ 100           │ 77             │ 100 │ 2553   │ 0   │ 130    │ 1688           │ 627         │ 0            │ 0                  │ 0             │
+│ 1       │ 'Generator'   │ 'mobile'  │ 3    │ 92          │ 100           │ 77             │ 100 │ 2403   │ 0   │ 281    │ 2478           │ 676         │ 0            │ 0                  │ 0             │
+│ 2       │ 'Easy puzzle' │ 'mobile'  │ 3    │ 90          │ 100           │ 77             │ 100 │ 2402   │ 0   │ 337    │ 2340           │ 700         │ 0            │ 0                  │ 0             │
+│ 3       │ 'Hard puzzle' │ 'mobile'  │ 3    │ 88          │ 100           │ 77             │ 100 │ 2402   │ 0   │ 396    │ 2556           │ 698         │ 0            │ 0                  │ 0             │
+│ 4       │ 'Category'    │ 'mobile'  │ 3    │ 96          │ 100           │ 77             │ 100 │ 2402   │ 0   │ 161    │ 1400           │ 611         │ 0            │ 0                  │ 0             │
+│ 5       │ 'Collection'  │ 'mobile'  │ 3    │ 96          │ 100           │ 77             │ 100 │ 2552   │ 0   │ 110    │ 1227           │ 616         │ 0            │ 0                  │ 0             │
+│ 6       │ 'Guide'       │ 'mobile'  │ 3    │ 95          │ 100           │ 77             │ 100 │ 2820   │ 0   │ 106    │ 1304           │ 598         │ 0            │ 0                  │ 0             │
+│ 7       │ 'Topics'      │ 'mobile'  │ 3    │ 96          │ 100           │ 77             │ 100 │ 2552   │ 0   │ 113    │ 1382           │ 622         │ 0            │ 0                  │ 0             │
+│ 8       │ 'Home'        │ 'desktop' │ 3    │ 100         │ 100           │ 77             │ 100 │ 592    │ 0   │ 0      │ 388            │ 646         │ 0            │ 0                  │ 0             │
+│ 9       │ 'Generator'   │ 'desktop' │ 3    │ 100         │ 100           │ 77             │ 100 │ 568    │ 0   │ 0      │ 673            │ 686         │ 0            │ 0                  │ 0             │
+│ 10      │ 'Topics'      │ 'desktop' │ 3    │ 100         │ 100           │ 77             │ 100 │ 592    │ 0   │ 0      │ 398            │ 741         │ 0            │ 0                  │ 0             │
+└─────────┴───────────────┴───────────┴──────┴─────────────┴───────────────┴────────────────┴─────┴────────┴─────┴────────┴────────────────┴─────────────┴──────────────┴────────────────────┴───────────────┘
+Diagnostics for Home (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Generator (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Easy puzzle (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time; speed-index: Speed Index
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Hard puzzle (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Category (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Collection (mobile):
+  performance: first-contentful-paint: First Contentful Paint; largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Guide (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Topics (mobile):
+  performance: largest-contentful-paint: Largest Contentful Paint; total-blocking-time: Total Blocking Time
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Home (desktop):
+  performance: largest-contentful-paint: Largest Contentful Paint
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Generator (desktop):
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Diagnostics for Topics (desktop):
+  performance: largest-contentful-paint: Largest Contentful Paint
+  best-practices: third-party-cookies: Uses third-party cookies; inspector-issues: Issues were logged in the `Issues` panel in Chrome Devtools
+Lighthouse guardrails require investigation:
+Home mobile best practices 77
+Home mobile LCP 2553ms
+Generator mobile best practices 77
+Easy puzzle mobile best practices 77
+Hard puzzle mobile best practices 77
+Category mobile best practices 77
+Collection mobile best practices 77
+Collection mobile LCP 2552ms
+Guide mobile best practices 77
+Guide mobile LCP 2820ms
+Topics mobile best practices 77
+Topics mobile LCP 2552ms
+Home desktop best practices 77
+Generator desktop best practices 77
+Topics desktop best practices 77

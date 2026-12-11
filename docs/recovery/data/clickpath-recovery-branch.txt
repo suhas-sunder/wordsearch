@@ -1,0 +1,54 @@
+# Real Chromium 154 click-through from / to each previously orphaned route.
+# Branch release/2026-W50-recovery-reachability at 09d0ee8. 16/16 PASS (8 routes x 2 viewports).
+
+### viewport 390px — base http://localhost:3000
+PASS  /collections/animal-word-search-printables
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> /collections/animal-word-search-printables
+      H1: "Animal Word Search Printables"
+PASS  /collections/seasonal-word-searches
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> /collections/seasonal-word-searches
+      H1: "Seasonal Word Searches"
+PASS  /collections/math-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/math-word-search-worksheets
+      H1: "Math Word Search Worksheets"
+PASS  /collections/history-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/history-word-search-worksheets
+      H1: "History Word Search Worksheets"
+PASS  /collections/geography-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/geography-word-search-worksheets
+      H1: "Geography Word Search Worksheets"
+PASS  /collections/travel-word-search-printables
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/geography-word-search-worksheets -> /collections/travel-word-search-printables
+      H1: "Travel Word Search Printables"
+PASS  /easy-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> /easy-word-searches
+      H1: "Easy Word Searches"
+PASS  /hard-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> /hard-word-searches
+      H1: "Hard Word Searches"
+
+### viewport 1280px — base http://localhost:3000
+PASS  /collections/animal-word-search-printables
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> /collections/animal-word-search-printables
+      H1: "Animal Word Search Printables"
+PASS  /collections/seasonal-word-searches
+      clicks: / -> /collections/word-searches-with-answer-keys -> /collections/easy-printable-word-searches -> /collections/seasonal-word-searches
+      H1: "Seasonal Word Searches"
+PASS  /collections/math-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/math-word-search-worksheets
+      H1: "Math Word Search Worksheets"
+PASS  /collections/history-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/history-word-search-worksheets
+      H1: "History Word Search Worksheets"
+PASS  /collections/geography-word-search-worksheets
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/geography-word-search-worksheets
+      H1: "Geography Word Search Worksheets"
+PASS  /collections/travel-word-search-printables
+      clicks: / -> /word-searches-for-teachers -> /collections/classroom-word-search-worksheets -> /collections/geography-word-search-worksheets -> /collections/travel-word-search-printables
+      H1: "Travel Word Search Printables"
+PASS  /easy-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> /easy-word-searches
+      H1: "Easy Word Searches"
+PASS  /hard-word-searches
+      clicks: / -> /guides -> /guides/word-search-difficulty-guide -> /hard-word-searches
+      H1: "Hard Word Searches"

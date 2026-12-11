@@ -1,0 +1,12 @@
+# How a visitor reaches a printable PDF and an answer key, measured 2026-12-11.
+# "interactions" counts clicks after the collection/landing page has loaded.
+site,direct_pdf_links_on_landing_page,interactions_to_a_pdf,answer_key_default,answer_key_statement_above_fold
+ilovewordsearch,0,2 (puzzle card then Download PDF at y=1079px) plus client-side generation,opt-in checkbox "Answer key page" default false (lib/puzzle/output-options.ts:33),no
+wordsearchzen,26,1,bundled per page claim "PDF + answer key",yes
+thedigitalprinties,30,1,"each with its own answer key",yes
+jigsawmake,4,1,"answer key for every sheet",yes
+craftandsolve,3,1,"two-page PDF, page 2 is the answer key",yes
+modernwordsearch,0,1 (per-puzzle PDF link),"answer key on page 2",yes
+largeprintwordsearches,0,1 (per-puzzle PDF link),"every answer key included as page two of its PDF",yes
+armchairpuzzles,0,1 (Print this puzzle),"Answer key on page two",yes
+printablegen,0,1,included,yes
