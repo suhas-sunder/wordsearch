@@ -25,6 +25,27 @@ describe("single-PDF fit errors", () => {
     expect((await createPuzzlePdf({ puzzle: long, options: { ...options, nameDateLine: false }, shareUrl: "https://www.ilovewordsearch.com/" })).length).toBeGreaterThan(1000);
     expect(long).toEqual(before);
   });
+  test("names the remedy that would actually work for each page", async () => {
+    const title = Array.from({ length: 6 }, () => "Wide Title").join(" ");
+    const long = generatePuzzle({ ...puzzle.request, title });
+    const noNameDate = { ...options, nameDateLine: false };
+
+    // The answer key reserves no room for a name/date line and its title carries a
+    // " - Answer Key" suffix, so a title can clear the student page and fail the key.
+    expect((await createPuzzlePdf({ puzzle: long, options: { ...noNameDate, includeAnswerKey: false }, shareUrl: "https://www.ilovewordsearch.com/" })).length).toBeGreaterThan(1000);
+    await expect(createPuzzlePdf({ puzzle: long, options: { ...noNameDate, includeAnswerKey: true }, shareUrl: "https://www.ilovewordsearch.com/" }))
+      .rejects.toThrow("answer key page");
+
+    // With the name/date line already off, suggesting it be turned off is useless advice.
+    const longer = generatePuzzle({ ...puzzle.request, title: Array.from({ length: 14 }, () => "Wide Title").join(" ") });
+    await expect(createPuzzlePdf({ puzzle: longer, options: noNameDate, shareUrl: "https://www.ilovewordsearch.com/" }))
+      .rejects.toThrow(/shorter title\.$/);
+
+    // With it on, it is the binding constraint and the suggestion stands.
+    await expect(createPuzzlePdf({ puzzle: longer, options, shareUrl: "https://www.ilovewordsearch.com/" }))
+      .rejects.toThrow("turn off the name/date line");
+  });
+
   test("uses a meaningful footer instead of a truncated encoded link on measured worksheets", async () => {
     const bytes = await createPuzzlePdf({ puzzle, options, shareUrl: "https://www.ilovewordsearch.com/play/private-encoded-definition", layoutProfile: "pack" });
     const task = getDocument({ data: bytes.slice(), useSystemFonts: true });
