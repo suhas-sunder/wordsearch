@@ -85,17 +85,26 @@ Node 22.23.5, Chromium 154 (`/run/current-system/sw/bin/chromium`).
 | `npm run test:directions` | pass |
 | `npm run audit:pdf` | pass — two A4 landscape pages, answer page, embedded QR |
 | `npm run audit:lighthouse` | exit 0 — mobile 88–96, desktop 100, a11y 100, SEO 100, CLS 0 on all 11 route/mode pairs |
+| `npm run test:e2e` | **pass, rc=0** — all four suites (fixed 2026-12-11, see below) |
 | Browser review, 24 page loads at 390 px and 1280 px | pass — all 200, zero horizontal overflow, no console errors |
 | Click-through validation, 8 routes × 2 viewports | **16/16 pass**; 0/16 on unmodified `7ba3688` |
 
 ## Limitations
 
-- `npm run test:e2e` has two suites that **fail on this machine for environment
-  reasons**, both demonstrated to fail identically on unmodified `7ba3688`:
-  `request-validation.mjs:34` (Chromium 154 rejects the host's correct HTTP 431 at
-  `page.goto` instead of returning it) and `browser-smoke.mjs:435` (a programmatic
-  scroll assertion in headless Chromium with no GPU). **Not waived.** A reviewer on a
-  conventional host must re-run `npm run test:e2e` in full before release.
+- The two previously failing `test:e2e` suites are **fixed, not waived**, and the full
+  chain now exits 0. Neither fix weakened an assertion:
+  - `request-validation.mjs:34` — Node answered an over-long request line with a
+    bodyless 431, which Chromium cannot render, so `page.goto` threw and the test's own
+    `[400, 414, 431]` branch was unreachable dead code. `static-export-server.mjs` now
+    replies with the same status plus a minimal body and `X-Robots-Tag: noindex`, as
+    Netlify and Cloudflare do. The branch now executes and its assertion is checked for
+    the first time. The test file is unchanged.
+  - `browser-smoke.mjs:435` — `app/globals.css:28` sets `scroll-behavior: smooth`
+    outside `prefers-reduced-motion`, so `scrollBy` animates and the synchronous
+    `scrollY` read returned 0. Proven by probing three motion preferences; the page is
+    fully scrollable in all of them. The two scrolls now ask for `behavior: "instant"`.
+    Not a product defect, and not NixOS-specific — it would fail anywhere without
+    reduced motion.
 - `best practices 77` on every route is the pre-existing "Ordinary Lighthouse 77"
   blocker, caused by AdSense third-party cookies. Not resolved and not waived here.
 - No field Core Web Vitals, no real devices, printers, assistive technology or genuine

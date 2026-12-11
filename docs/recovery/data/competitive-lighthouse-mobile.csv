@@ -1,0 +1,11 @@
+# Lighthouse mobile, simulated mobileSlow4G, Chromium 154, single run per URL, 2026-12-11.
+# Live hosts including each sites real advertising. Single runs are noisy; treat as indicative.
+name,url,performance,accessibility,best_practices,seo,lcp_ms,cls,tbt_ms,total_kb,error
+ilovewordsearch,https://www.ilovewordsearch.com/collections/hard-printable-word-searches,57,100,58,100,10071,0.005,31,1142,
+modernwordsearch,https://www.modernwordsearch.com/hard/,86,100,77,100,2713,0.021,297,1808,
+wordsearchzen,https://wordsearchzen.com/free-hard-word-searches/,54,98,77,100,9879,0.034,508,1256,
+jigsawmake,https://jigsawmake.com/hard-word-search-puzzles,92,96,100,100,2280,0.156,20,487,
+armchairpuzzles,https://armchairpuzzles.com/hard-word-searches,97,96,100,100,2420,0,67,598,
+largeprintwordsearches,https://largeprintwordsearches.com/hard-large-print-word-search/,87,100,77,100,3801,0,110,876,
+101planners,https://www.101planners.com/hard-word-search/,56,91,54,100,2551,0.003,3205,7470,
+thedigitalprinties,https://www.thedigitalprinties.com/hard-word-search/,38,96,77,100,11418,0,1799,1205,

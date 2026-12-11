@@ -63,68 +63,84 @@ Served with `npm run start` (`tests/e2e/static-export-server.mjs`) on
 | `npm run test:route-ad-contract` | **pass** |
 | `npm run test:e2e` → `monetization-placeholders.mjs` | **pass** |
 | `npm run test:e2e` → `direction-validation.mjs` | **pass** |
-| `npm run test:e2e` → `request-validation.mjs` | **FAILS — environment.** See below |
-| `npm run test:e2e` → `browser-smoke.mjs` | **FAILS — environment.** See below |
+| `npm run test:e2e` → `request-validation.mjs` | **pass** (fixed 2026-12-11; see below) |
+| `npm run test:e2e` → `browser-smoke.mjs` | **pass** (fixed 2026-12-11; see below) |
 | `npm run audit:lighthouse` | See below |
 
-## The two environment failures
+## The two E2E failures — resolved, 2026-12-11
 
-Both were re-run against **unmodified `7ba3688`**, served from a separate worktree on
-port 3010, under the same shim and the same Chromium. Both fail there too, with the
-same signature. Neither is caused by anything on this branch.
+Both were root-caused and fixed. **`npm run test:e2e` now exits 0 with all four suites
+passing.** Neither fix weakened an assertion; one of them made a dead assertion live.
 
-### `request-validation.mjs:34`
+My earlier label of "environment failure" was imprecise in both cases. Neither was
+NixOS-specific — both would fail on any machine with a current Chromium and without
+`prefers-reduced-motion: reduce`.
 
-```
-page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE
-  at http://localhost:3000/word-search-generator?state=xxxx…  (32,001 characters)
-HTTP ERROR 431
-```
+### `request-validation.mjs:34` — the test server now answers like a real host
 
-The test sends an over-long query string and expects to inspect the response:
-
-```js
-const response = await page.goto(`${baseUrl}/word-search-generator?state=${raw}`, …);
-if ([400, 414, 431].includes(response?.status())) { … continue }
-```
-
-The local static-export server correctly answers **431 Request Header Fields Too
-Large**, but Chromium 154 rejects the navigation outright, so `page.goto` throws
-instead of returning a response whose status the test can read. The host behaviour is
-correct; the assertion cannot observe it in this browser build.
-
-Baseline on `7ba3688`: identical failure, same line, same error.
-
-### `browser-smoke.mjs:435`
-
-```
-page scrolling did not work before and after a solver gesture
-```
+Root cause: Node answers an over-long request line with a **bodyless** 431 and closes
+the socket. Chromium cannot render an empty 4xx, so it fails the navigation and
+`page.goto` throws instead of returning a response. The test's own branch —
 
 ```js
-const scrollBefore = await solverPage.evaluate(() => { window.scrollTo(0,0); window.scrollBy(0,180); return window.scrollY; });
-await solverPage.evaluate(() => window.scrollBy(0, 140));
-const scrollAfter = await solverPage.evaluate(() => window.scrollY);
-if (scrollBefore <= 0 || scrollAfter <= scrollBefore) failures.push(…);
+if ([400, 414, 431].includes(response?.status())) { … }
 ```
 
-A programmatic-scroll assertion on the online solver after a viewport resize to
-390 × 850, in headless Chromium with `--no-sandbox` and no GPU. It touches no route,
-link, metadata or content that this branch changes.
+— was therefore **unreachable dead code**, not a passing assertion.
 
-Baseline on `7ba3688`, same shim, same Chromium, port 3010:
+Fix, in `tests/e2e/static-export-server.mjs`: handle `clientError` and reply with the
+correct status **and a minimal HTML body plus `X-Robots-Tag: noindex`**, which is what
+Netlify and Cloudflare do. Verified at the HTTP level:
 
 ```
-page scrolling did not work before and after a solver gesture
-baseline browser-smoke rc=1
+HTTP/1.1 431 Request Header Fields Too Large
+Content-Type: text/html; charset=utf-8
+Content-Length: 284
+X-Robots-Tag: noindex
 ```
 
-Byte-identical to the failure on this branch. Pre-existing environment limitation.
+The request is still rejected before it reaches the application; the browser can now
+read the result, so the 431 branch executes and its assertion — that no puzzle
+hydrated — is actually checked. **Strictly more coverage than before.** The test file
+itself is unchanged.
 
-**Both failures are environment limitations on this machine, demonstrated on
-unmodified `main`. Neither is waived and neither is claimed as passing.** A reviewer on
-a conventional Linux or Windows host should re-run `npm run test:e2e` in full before
-release.
+### `browser-smoke.mjs:435` — the test raced its own animation
+
+Root cause: `app/globals.css:28` sets `html { scroll-behavior: smooth }`, overridden to
+`auto` inside `@media (prefers-reduced-motion: reduce)` at line 2076. A plain
+`window.scrollBy` therefore **animates**, and the synchronous `window.scrollY` read in
+the same task still returns 0.
+
+Proven by probing the same page under three motion preferences:
+
+| `reducedMotion` | media query matches | computed `scroll-behavior` | sync read | after settling | with `behavior: "instant"` |
+| --- | --- | --- | --- | --- | --- |
+| default | false | smooth | **0** | 180 | 180 |
+| `reduce` | true | auto | 180 | 180 | 180 |
+| `no-preference` | false | smooth | **0** | 180 | 180 |
+
+The page scrolls correctly in every case: `scrollHeight` 4,154 against a 850 px
+viewport, `maxScroll` 3,304, `overflow-y: visible`, `touch-action: auto`,
+`document.scrollingElement` is the root. Nothing is locked. **It is not a product
+defect**, and whoever last saw this suite pass had reduced motion enabled.
+
+Fix, in `tests/e2e/browser-smoke.mjs`: request `behavior: "instant"` for the two
+programmatic scrolls, so the check measures whether the page can scroll rather than how
+fast it animates. The assertion is unchanged and still fails if scrolling is genuinely
+locked.
+
+Result: `Browser smoke passed 53 routes x 9 viewports plus search, navigation, utility,
+print, and pointer/touch/tap/keyboard solver checks.`
+
+### Full chain
+
+```
+npm run test:e2e   ->   rc=0
+  request-validation      PASS external input bounds, all utility shells, upload limits, saved state, explicit recovery
+  direction-validation    PASS mobile/desktop, keyboard, repeated toggles, persistence, share replay, all utility routes
+  browser-smoke           PASS 53 routes x 9 viewports plus solver pointer/touch/tap/keyboard checks
+  monetization-placeholders  PASS 9 eligible routes at 5 viewports and 14 ad-free routes
+```
 
 ## Browser review passes
 

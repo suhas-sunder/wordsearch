@@ -23,6 +23,9 @@ against 382 days of archived Search Console data.
 | [07-release-roadmap.md](07-release-roadmap.md) | Reassessment of every scheduled package |
 | [08-monitoring-and-rollback.md](08-monitoring-and-rollback.md) | Post-deployment monitoring and rollback plan |
 | [09-data-disclosure.md](09-data-disclosure.md) | Raw provider exports: what was exposed, what was done, what needs approval |
+| [10-competitive-analysis.md](10-competitive-analysis.md) | Who ranks for the hard printable cluster, and where they serve the searcher better |
+| [11-competitive-roadmap.md](11-competitive-roadmap.md) | Evidence-backed improvement roadmap, reconciled with the release schedule |
+| [12-prototypes.md](12-prototypes.md) | What was prototyped, measured, and what it breaks |
 | [data/](data/README.md) | The extracts every number here is taken from |
 
 ## The short version
@@ -59,6 +62,28 @@ four ad slots and their DOM positions are identical between the peak build and
 production today. This is recorded as a finding, not papered over with a restoration.
 
 **No ranking recovery is claimed by anything on this branch.**
+
+## The competitive picture
+
+A separate investigation covers who currently ranks for this cluster and where they serve
+the searcher better — [10-competitive-analysis.md](10-competitive-analysis.md). All
+measured on 2026-12-11:
+
+- Our page appeared in **none** of six searches on the cluster's phrasings.
+- **Nine of the nineteen other domains in the result set are younger than ours**, one of
+  them four months old, so domain age cannot be the differentiator.
+- Our first screen on mobile is **34% site navigation** and carries an advertising label
+  before the H1. No competitor in the set does that.
+- We expose **zero** direct PDF links; two competitors expose 26 and 30. Reaching a PDF
+  here takes two interactions plus client-side generation.
+- The answer key is **off by default** for us and bundled as page 2 by every competitor.
+- Our production page scores **57** on mobile Lighthouse; blocking advertising and consent
+  hosts alone, with no code change, takes it to **91**.
+- Ruled out as discriminators by measurement: domain age, ad density, mobile performance,
+  accessibility and page word count.
+
+The roadmap that follows from it is [11-competitive-roadmap.md](11-competitive-roadmap.md),
+and three of its items were built and measured — [12-prototypes.md](12-prototypes.md).
 
 ## What this branch changes
 

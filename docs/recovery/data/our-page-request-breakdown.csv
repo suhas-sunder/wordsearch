@@ -1,0 +1,21 @@
+# Responses by host for one mobile page load (Pixel 7 UA, no throttling), 2026-12-11.
+# Declared Content-Length only; responses without the header count as 0 KB.
+host_under_test,response_host,responses,declared_kb,category
+www.ilovewordsearch.com,www.ilovewordsearch.com,31,260,first-party
+www.ilovewordsearch.com,pagead2.googlesyndication.com,20,593,advertising
+www.ilovewordsearch.com,fundingchoicesmessages.google.com,16,0,consent
+www.ilovewordsearch.com,googleads.g.doubleclick.net,13,152,advertising
+www.ilovewordsearch.com,tpc.googlesyndication.com,10,49,advertising
+www.ilovewordsearch.com,fonts.gstatic.com,6,162,fonts
+www.ilovewordsearch.com,fonts.googleapis.com,6,0,fonts
+www.ilovewordsearch.com,ep2.adtrafficquality.google,3,13,advertising
+www.ilovewordsearch.com,ep1.adtrafficquality.google,2,14,advertising
+www.ilovewordsearch.com,www.gstatic.com,2,36,advertising
+www.ilovewordsearch.com,www.google.com,2,0,advertising
+www.ilovewordsearch.com,static.cloudflareinsights.com,1,0,edge analytics
+main--ilovewordsearch.netlify.app,main--ilovewordsearch.netlify.app,27,136,first-party
+main--ilovewordsearch.netlify.app,pagead2.googlesyndication.com,6,255,advertising
+main--ilovewordsearch.netlify.app,googleads.g.doubleclick.net,6,9,advertising
+main--ilovewordsearch.netlify.app,ep2.adtrafficquality.google,3,13,advertising
+main--ilovewordsearch.netlify.app,ep1.adtrafficquality.google,2,14,advertising
+main--ilovewordsearch.netlify.app,www.google.com,1,0,advertising
