@@ -30,7 +30,9 @@ export const defaultPuzzleOutputOptions: PuzzleOutputOptions = {
   paperSize: "letter",
   orientation: "portrait",
   printScale: "standard",
-  includeAnswerKey: false,
+  // Competitors in this niche all bundle the key as page 2 and say so; the pack and staged
+  // exporters already pass true. A saved state that recorded false still keeps false.
+  includeAnswerKey: true,
   nameDateLine: true,
   instructions: true,
   wordBankPlacement: "below",

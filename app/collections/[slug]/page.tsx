@@ -12,6 +12,7 @@ import { editorialAdTemplate } from "@/lib/monetization/editorial-template";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
+import { collectionSpec } from "@/lib/content/collection-spec";
 import { CollectionFinder } from "@/components/page/CollectionFinder";
 import { collectionFinderSlugs } from "@/lib/content/collection-finder";
 import finderStyles from "@/components/page/CollectionFinder.module.css";
@@ -57,6 +58,7 @@ export default async function CollectionPage({ params }: Props) {
     .filter((item) => item?.publicationStatus === "published");
   const breadcrumbs = [{ label: "Categories", href: "/categories" }, { label: collection.title }];
   const findingEnabled = collectionFinderSlugs.some((candidate) => candidate === slug);
+  const spec = collectionSpec(puzzles);
   const cardsId = `collection-${slug}-cards`;
   const headingId = `collection-${slug}-puzzles`;
 
@@ -73,6 +75,10 @@ export default async function CollectionPage({ params }: Props) {
             <h1>{collection.title}</h1>
             <p className="value-prop">{collection.angle}</p>
             <p>{collection.description}</p>
+            {spec && <p className="collection-spec">
+              {[`${spec.puzzles} puzzles`, spec.gridLabel, spec.wordLabel, spec.directionLabel].filter(Boolean).join(" · ")}
+              {" · "}Free PDF for US Letter or A4, answer key on page 2{" · "}No sign-up
+            </p>}
           </div>
           <aside className="intent-panel">
             <strong>Choose and use</strong>
