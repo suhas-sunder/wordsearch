@@ -3030,3 +3030,20 @@ input, textarea, select { color: inherit; }
 .local-puzzle-library li span {
   overflow-wrap: anywhere;
 }
+
+/* An optional harder variant, offered quietly beside the puzzle's usage notes.
+   Unobtrusive by design: it must not compete with the reviewed puzzle it sits under. */
+.direction-variant-offer {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: #4a5160;
+}
+
+.direction-variant-offer a {
+  /* Inline links in a paragraph are only as tall as their text, which left this one at
+     20px. Padding plus inline-block brings the tap target to the 24px minimum without
+     making it look like a button. */
+  display: inline-block;
+  padding: 3px 0;
+  font-weight: 600;
+}

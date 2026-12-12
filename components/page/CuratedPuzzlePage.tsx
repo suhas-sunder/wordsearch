@@ -1,6 +1,7 @@
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import Link from "next/link";
 import type { PuzzleContentRecord } from "@/content/model";
+import { DirectionVariantLink } from "@/components/page/DirectionVariantLink";
 import { IndexablePage } from "@/components/page/IndexablePage";
 
 export interface RelatedContentLink {
@@ -51,6 +52,7 @@ export function CuratedPuzzlePage({ record, category, related = [] }: { record: 
           {showPuzzleNote ? <p>{editorial.puzzleNote}</p> : null}
           {editorial.difficultyExplanation ? <p><strong>Difficulty:</strong> {editorial.difficultyExplanation}</p> : null}
           {showWordListContext ? <p>{editorial.wordListContext}</p> : null}
+          <DirectionVariantLink record={record} />
         </div>
         <div>
           <h2>Using this puzzle</h2>
