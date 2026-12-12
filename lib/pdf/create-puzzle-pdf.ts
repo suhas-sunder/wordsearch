@@ -67,6 +67,8 @@ function textWidth(font: PDFFont, text: string, size: number) {
   return font.widthOfTextAtSize(text, size);
 }
 
+const MIN_TITLE_SIZE = 12;
+
 function wrapText(text: string, font: PDFFont, size: number, maxWidth: number) {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
@@ -194,23 +196,47 @@ async function drawPuzzlePage(
   });
 
   const title = pdfSafeText(`${puzzle.request.title}${answerKey ? " - Answer Key" : ""}`, fonts.bold);
-  const titleSize = large ? 20 : 18;
+  const baseTitleSize = large ? 20 : 18;
   const titleWidth = usableWidth - (options.nameDateLine && !answerKey ? Math.min(140, usableWidth * 0.25) + 16 : 0);
-  const titleLines = measured ? wrapText(title, fonts.bold, titleSize, titleWidth) : [title];
-  if (titleLines.length > 4 || titleLines.some((line) => textWidth(fonts.bold, line, titleSize) > titleWidth)) {
+  // A title that does not fit at the preferred size is stepped down one point at a time to
+  // MIN_TITLE_SIZE before being rejected. The floor is deliberate: body text on this page is
+  // 9.5pt, so 12pt still reads as a heading. Below that a "fit" would be a worse outcome than
+  // telling the author the title is too long.
+  //
+  // The preferred size is tried first and, when it fits, nothing about the layout changes --
+  // same line height, same header offsets -- so every title that already fitted produces a
+  // byte-identical PDF.
+  const fitTitle = (size: number) => {
+    const lines = measured ? wrapText(title, fonts.bold, size, titleWidth) : [title];
+    return { size, lines, fits: lines.length <= 4 && lines.every((line) => textWidth(fonts.bold, line, size) <= titleWidth) };
+  };
+  let fitted = fitTitle(baseTitleSize);
+  for (let size = baseTitleSize - 1; !fitted.fits && size >= MIN_TITLE_SIZE; size -= 1) {
+    const candidate = fitTitle(size);
+    if (candidate.fits) fitted = candidate;
+  }
+  const titleSize = fitted.size;
+  const titleLines = fitted.lines;
+  // Unreduced titles keep the historical 22pt leading exactly. The reduced branch is
+  // defensive: titles only wrap on the measured profiles, and there four lines at the
+  // preferred size already cover every title the 256-character input cap allows, so a
+  // reduced title is single-line today. It is kept so that a future change to wrapping or
+  // page geometry cannot silently overlap title lines.
+  const titleLeading = titleSize === baseTitleSize ? 22 : titleSize + 4;
+  if (!fitted.fits) {
     // Only suggest the remedy that would actually work on this page. The answer key
     // reserves no room for a name/date line, so turning that off cannot widen it — and the
     // answer title is longer than the student title by its " - Answer Key" suffix.
     throw new LayoutError(
       answerKey
-        ? "The title is too long to fit the answer key page, which adds \"- Answer Key\" to it. Use a shorter title."
+        ? `The title is too long to fit the answer key page, which adds "- Answer Key" to it, even at the smallest readable heading size (${MIN_TITLE_SIZE}pt). Use a shorter title.`
         : options.nameDateLine
-          ? "The title is too long to fit the printable page. Use a shorter title or turn off the name/date line."
-          : "The title is too long to fit the printable page. Use a shorter title."
+          ? `The title is too long to fit the printable page, even at the smallest readable heading size (${MIN_TITLE_SIZE}pt). Use a shorter title or turn off the name/date line.`
+          : `The title is too long to fit the printable page, even at the smallest readable heading size (${MIN_TITLE_SIZE}pt). Use a shorter title.`
     );
   }
-  titleLines.forEach((line, index) => page.drawText(line, { x: margin, y: height - margin - 24 - index * 22, size: titleSize, font: fonts.bold, color: ink }));
-  let headerBottom = height - margin - 42 - (titleLines.length - 1) * 22;
+  titleLines.forEach((line, index) => page.drawText(line, { x: margin, y: height - margin - 24 - index * titleLeading, size: titleSize, font: fonts.bold, color: ink }));
+  let headerBottom = height - margin - 42 - (titleLines.length - 1) * titleLeading;
 
   if (!answerKey && puzzle.request.subtitle) {
     const subtitle = pdfSafeText(puzzle.request.subtitle, fonts.regular);
