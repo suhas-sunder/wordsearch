@@ -65,6 +65,7 @@ from body-text measurements.
 | `crawl-reachability.csv` | Strict BFS depth histograms and unreachable counts per build, including this branch |
 | `editorial-directive-occurrences.csv` | Internal editorial directive phrasing in indexable body copy per build |
 | `duplication-similarity.csv` | Pairwise 4-gram Jaccard bands over indexable body text per build |
+| `pdf-title-fit-corpus-hashes.csv` | 980 deterministic PDF outputs — all 227 curated puzzle records in four shapes, plus a 72-case option sweep — with byte length and SHA-256 prefix. Identical before and after the WS-W52-01 title-fit change, which is how "existing successful outputs are unchanged" is established rather than assumed. |
 | `payload-by-version.csv` | Per-build averages: HTML bytes, inline script bytes, script tags, ad units, links, body words |
 | `layout-stack-390px.csv` | Vertical layout of the top collection page at 390 × 844 per build |
 
@@ -77,4 +78,3 @@ from body-text measurements.
 | `browser-review-peak-vs-recovery.csv` | 24 page loads at 390 px and 1280 px: status, overflow, main text, first-card position, ad units, links, errors |
 | `clickpath-recovery-branch.txt` | Real Chromium click-through from `/` to each previously orphaned route — 16/16 pass |
 | `clickpath-baseline-7ba3688.txt` | The same paths on unmodified production — 0/16 pass |
-| `pdf-title-fit-corpus-hashes.csv` | 980 deterministic PDF outputs — all 227 curated puzzle records in four shapes, plus a 72-case option sweep — with byte length and SHA-256 prefix. Identical before and after the WS-W52-01 title-fit change, which is how "existing successful outputs are unchanged" is established rather than assumed. |
