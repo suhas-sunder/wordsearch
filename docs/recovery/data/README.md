@@ -77,3 +77,4 @@ from body-text measurements.
 | `browser-review-peak-vs-recovery.csv` | 24 page loads at 390 px and 1280 px: status, overflow, main text, first-card position, ad units, links, errors |
 | `clickpath-recovery-branch.txt` | Real Chromium click-through from `/` to each previously orphaned route — 16/16 pass |
 | `clickpath-baseline-7ba3688.txt` | The same paths on unmodified production — 0/16 pass |
+| `page-link-and-similarity.csv` | All 218 submitted sitemap routes measured on this branch's own build: inbound internal link count and maximum 4-gram similarity against any other indexable page, with the nearest page named. First-party measurements only. This is the table behind both rejected hypotheses in `15-indexing-remediation.md` §2; the per-URL Search Console index status it was joined against is preserved privately, with aggregates published in that document. |
