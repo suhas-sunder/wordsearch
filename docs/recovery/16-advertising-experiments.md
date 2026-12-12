@@ -1,9 +1,20 @@
 # 16 — Advertising experiments P-1 and P-2: implementation and measured results
 
 Two candidates from [`13-advertising-performance.md`](https://github.com/suhas-sunder/wordsearch/blob/investigation/advertising-performance/docs/recovery/13-advertising-performance.md) (on `investigation/advertising-performance`), each
-implemented on its own experimental branch and measured. **Neither is proposed for
-deployment in this document** — the owner's instruction was to build and measure them and
-review the results first.
+implemented on its own experimental branch and measured.
+
+> **Owner decision, 2026-12-11: both are deferred indefinitely, pending stronger evidence.**
+> Neither is scheduled and no pull request is open for either. These branches are retained
+> so the implementations and their measurements are not lost.
+>
+> The deferral is consistent with what the measurements actually support. P-1 buys 36 px at
+> no measured cost but no measured benefit either. P-2 shows a repeatable Speed Index gain
+> on one route only, and its two most important questions — consent behaviour and fill
+> rate — **cannot be answered without production serving.** Revisit only if that evidence
+> becomes available.
+>
+> **Current Auto ads settings are retained**, also by owner decision. The console steps in
+> the final section stay recorded for reference only; no change is requested.
 
 - **P-1** — `experiment/ads-p1-wrapper-padding`
 - **P-2** — `experiment/ads-p2-deferred-initiation`
