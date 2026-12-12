@@ -9,8 +9,8 @@
 - **Dependency:** none. Branches from `main` directly and touches no file that
   WS-W51-01, WS-W52-01 or WS-W02-01 touch, so it integrates with any of them in any order
 - **Starting SHA:** `160bb44` (current `main`)
-- **Candidate SHA:** see the branch head recorded at the bottom of this file
-- **Branch:** `release/2026-W51-indexing-remediation`
+- **Candidate SHA:** `92ee4001e3ec58784c51d8581c6faa66321fb08a` (three commits: `82c87c6` fix, `d7bbd68` guard, `92ee400` records)
+- **Branch / PR:** `release/2026-W51-indexing-remediation`, [PR #131](https://github.com/suhas-sunder/wordsearch/pull/131) — **draft**, reported MERGEABLE against current `main`
 - **Rollback target:** `160bb44`
 
 ## What this fixes
@@ -110,3 +110,16 @@ The decision is the owner's; nothing is published until it is made.
 
 Full reasoning, including two hypotheses measured and rejected:
 [`docs/recovery/15-indexing-remediation.md`](../recovery/15-indexing-remediation.md).
+
+## Integration
+
+Verified against current `main` (`160bb44`), not the earlier `fa7853c` baseline.
+
+| Target | Result |
+| --- | --- |
+| `main` (`160bb44`) | branches directly from it; GitHub reports PR #131 **MERGEABLE** |
+| `release/2026-W51-static-printables` (Dec 18) | merges clean; full unit suite **762/762** on the integrated tree |
+| `release/2026-W52-pdf-title-fit` (Jan 8) | merges clean |
+| `release/2027-W02-first-screen` (Jan 15) | merges clean |
+
+No shared file with any of the three, so integration order does not matter.
