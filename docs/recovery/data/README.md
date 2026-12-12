@@ -77,3 +77,4 @@ from body-text measurements.
 | `browser-review-peak-vs-recovery.csv` | 24 page loads at 390 px and 1280 px: status, overflow, main text, first-card position, ad units, links, errors |
 | `clickpath-recovery-branch.txt` | Real Chromium click-through from `/` to each previously orphaned route — 16/16 pass |
 | `clickpath-baseline-7ba3688.txt` | The same paths on unmodified production — 0/16 pass |
+| `first-screen-three-builds.csv` | `main` `160bb44`, + WS-W51-01, and + C3 served simultaneously on separate ports and measured in one Chromium 154 session at 390 × 844 and 1280 × 900: H1 top, first puzzle card top, first download top, document height, above-fold and navigation character counts, horizontal overflow and runtime errors. |
