@@ -161,15 +161,21 @@ branch push plus draft PR only, with no merge or production deployment.
 > evidence and publication window, and it records that **PRs #2, #3, #5 and #9 are
 > superseded and must not be merged**. The table below is kept for its historical detail.
 >
-> Prepared candidates, each cut from `main` `fa7853c` and verified to merge into it:
+> Prepared candidates, all reconciled against current `main` `160bb44` — not the
+> earlier `fa7853c` baseline — and verified to stack cleanly in release order:
+> **[#131](https://github.com/suhas-sunder/wordsearch/pull/131)** indexing remediation
+> (`release/2026-W51-indexing-remediation` @ `91716cf`, **unscheduled**),
 > **[#126](https://github.com/suhas-sunder/wordsearch/pull/126)** static printables
-> (`release/2026-W51-static-printables` @ `8c77ed4`, Dec 18),
+> (`release/2026-W51-static-printables` @ `a173a7a`, Dec 18),
 > **[#127](https://github.com/suhas-sunder/wordsearch/pull/127)** PDF title fit
-> (`release/2026-W52-pdf-title-fit` @ `764b0ce`, Jan 8, independent),
+> (`release/2026-W52-pdf-title-fit` @ `d6850ee`, Jan 8, independent),
 > **[#128](https://github.com/suhas-sunder/wordsearch/pull/128)** first screen
-> (`release/2027-W02-first-screen` @ `1dc75bc`, Jan 15, after #126).
+> (`release/2027-W02-first-screen` @ `16306ee`, Jan 15, after #126), and
+> `release/2027-W03-direction-variants` @ `82b8341` (**no PR yet, awaiting review**).
 > **[#129](https://github.com/suhas-sunder/wordsearch/pull/129)** is documentation only
-> and consumes no Friday. The January 2028 final owner review is unchanged.
+> and should be merged **alongside a code publication** rather than taking its own Friday.
+> **WS-A02 is resolved**: control fix delivered, semantic redesign deferred, and it is no
+> longer a dependency of #126. The January 2028 final owner review is unchanged.
 
 All dates are America/New_York. Review Thursday; release Friday only after both
 gates pass. Dates are targets, never reasons to skip validation. November 27 and
