@@ -12,6 +12,9 @@ import { editorialAdTemplate } from "@/lib/monetization/editorial-template";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
+import { PrintableDownloads } from "@/components/page/PrintableDownloads";
+import { curatedPrintablesFor, isPrintableCollection } from "@/lib/printables/curated-printables";
+import { collectionFacts } from "@/lib/printables/collection-facts";
 import { CollectionFinder } from "@/components/page/CollectionFinder";
 import { collectionFinderSlugs } from "@/lib/content/collection-finder";
 import finderStyles from "@/components/page/CollectionFinder.module.css";
@@ -57,6 +60,10 @@ export default async function CollectionPage({ params }: Props) {
     .filter((item) => item?.publicationStatus === "published");
   const breadcrumbs = [{ label: "Categories", href: "/categories" }, { label: collection.title }];
   const findingEnabled = collectionFinderSlugs.some((candidate) => candidate === slug);
+  const facts = collectionFacts(puzzles);
+  const printables = new Map(
+    (isPrintableCollection(slug) ? curatedPrintablesFor(puzzles.map((puzzle) => puzzle.id)) : []).map((printable) => [printable.id, printable])
+  );
   const cardsId = `collection-${slug}-cards`;
   const headingId = `collection-${slug}-puzzles`;
 
@@ -73,17 +80,14 @@ export default async function CollectionPage({ params }: Props) {
             <h1>{collection.title}</h1>
             <p className="value-prop">{collection.angle}</p>
             <p>{collection.description}</p>
+            {facts && <p className="collection-facts">{facts}{printables.size > 0 ? " · Free PDF with the answer key on page 2 · No sign-up" : ""}</p>}
+            {printables.size > 0 && <p className="hero-aside-link"><Link href="/word-search-generator">Create a custom puzzle instead</Link></p>}
           </div>
-          <aside className="intent-panel">
+          {printables.size === 0 && <aside className="intent-panel">
             <strong>Choose and use</strong>
-            <p>{slug === "hard-printable-word-searches"
-              ? "Choose a topic below, then select Print this puzzle or Download PDF on its puzzle page. Select Answer key page to include the matching solution."
-              : "Open one puzzle page to play online, print, download a PDF, reveal answers, share, or make a QR link."}</p>
-            {findingEnabled ? <div className="control-row">
-              <a className="primary-button" href={`#${headingId}`}>Browse {puzzles.length} puzzles</a>
-              <Link className="secondary-button" href="/word-search-generator">Create a custom puzzle</Link>
-            </div> : <Link className="primary-button" href="/word-search-generator">Create a custom puzzle</Link>}
-          </aside>
+            <p>Open one puzzle page to play online, print, download a PDF, reveal answers, share, or make a QR link.</p>
+            <Link className="secondary-button" href="/word-search-generator">Create a custom puzzle</Link>
+          </aside>}
         </section>
 
         <BelowHeaderAd template={adTemplate} />
@@ -91,17 +95,35 @@ export default async function CollectionPage({ params }: Props) {
         <section className="content-section site-shell">
           <div className="section-heading">
             <h2 id={findingEnabled ? headingId : undefined} tabIndex={findingEnabled ? -1 : undefined} className={findingEnabled ? finderStyles.jumpTarget : undefined}>Included word searches</h2>
-            {puzzles.length > 0 && <p>Check the difficulty on each card to find a puzzle that suits you.</p>}
+            {puzzles.length > 0 && printables.size === 0 && <p>Check the difficulty on each card to find a puzzle that suits you.</p>}
           </div>
           {findingEnabled && <CollectionFinder cardsId={cardsId} items={puzzles.map((puzzle) => ({ id: puzzle.id, title: puzzle.title, subject: categories.find(({ slug }) => slug === puzzle.taxonomy.primaryCategory)?.title ?? puzzle.taxonomy.primaryCategory, difficulty: puzzle.puzzle.difficulty }))} />}
           <div id={findingEnabled ? cardsId : undefined} className={`link-grid${findingEnabled ? ` ${finderStyles.cards}` : ""}`}>
-            {puzzles.map((puzzle) => (
-              <Link key={puzzle.id} href={puzzle.canonicalPath} data-collection-id={findingEnabled ? puzzle.id : undefined}>
-                <strong>{puzzle.title}</strong>
-                <span>{puzzle.description}</span>
-                <small>{puzzle.puzzle.difficulty} · Online · Print · PDF · Answers</small>
-              </Link>
-            ))}
+            {puzzles.map((puzzle) => {
+              const printable = printables.get(puzzle.id);
+              const card = (
+                <Link href={puzzle.canonicalPath}>
+                  <strong>{puzzle.title}</strong>
+                  <span>{puzzle.description}</span>
+                  <small>{puzzle.puzzle.difficulty} · Online · Print · PDF · Answers</small>
+                </Link>
+              );
+              // Cards in a printable collection wrap, because a download anchor cannot sit
+              // inside the card anchor. The wrapper carries data-collection-id so the
+              // finder keeps working on exactly one element per puzzle.
+              return printable ? (
+                <div key={puzzle.id} className="card-with-download" data-collection-id={findingEnabled ? puzzle.id : undefined}>
+                  {card}
+                  <PrintableDownloads title={puzzle.title} files={printable.files} />
+                </div>
+              ) : (
+                <Link key={puzzle.id} href={puzzle.canonicalPath} data-collection-id={findingEnabled ? puzzle.id : undefined}>
+                  <strong>{puzzle.title}</strong>
+                  <span>{puzzle.description}</span>
+                  <small>{puzzle.puzzle.difficulty} · Online · Print · PDF · Answers</small>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

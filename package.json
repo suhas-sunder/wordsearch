@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "generate:search-index": "tsx scripts/generate-search-index.ts",
-    "build": "npm run generate:search-index && next build",
+    "build": "npm run generate:search-index && next build && npm run generate:printables",
     "start": "node tests/e2e/static-export-server.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -40,7 +40,9 @@
     "audit:preserved-owner-export": "tsx scripts/audit-preserved-owner-export.ts",
     "audit:product-acceptance": "tsx scripts/audit-product-acceptance.ts",
     "audit:published-pdf-fit": "tsx scripts/audit-published-pdf-fit.ts",
-    "test:solver-progress": "tsx tests/e2e/solver-progress.ts"
+    "test:solver-progress": "tsx tests/e2e/solver-progress.ts",
+    "generate:printables": "tsx scripts/generate-printables.ts",
+    "audit:printables": "tsx tests/e2e/exported-printables.ts"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
