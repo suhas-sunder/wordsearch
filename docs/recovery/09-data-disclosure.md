@@ -85,22 +85,24 @@ Deleting a branch does not delete its objects. The following remain retrievable 
 who knows the SHA, until GitHub garbage-collects unreachable objects, which is not on a
 published schedule:
 
-```
-b96d3e7  docs/recovery/data/bing-weekly-total.csv
-101c03f  docs/recovery/data/gsc-device-country-change.csv
-89f7c9e  docs/recovery/data/gsc-hard-printable-daily.csv
-64fce12  docs/recovery/data/gsc-page-change-prepost.csv
-bf632b2  docs/recovery/data/gsc-page-peak-by-version.csv
-ce0d670  docs/recovery/data/gsc-page-weekly-matrix.csv
-390ee0e  docs/recovery/data/gsc-query-change-prepost.csv
-75b6572  docs/recovery/data/gsc-web-daily-oct13-dec06.csv
-6f6f643  docs/recovery/data/gsc-web-weekly-total.csv
-```
+Nine blob objects, one per export. **Their SHAs are no longer listed here.**
+
+Listing them was a mistake in the first version of this document: it turned
+"retrievable by anyone who knows the SHA" into "retrievable by anyone who reads our
+public documentation", which made the disclosure note an index to the data it was
+disclosing. The list now lives only at
+`~/.config/pwa-private/reports/wordsearch-recovery-2026-W50/exposed-object-shas.txt`
+(0600), alongside the Support request that needs it.
+
+Removing the list from this file does not remove it from this repository's history, and
+rewriting shared history is out of scope. It does stop the current documentation from
+publishing it.
+
 
 They are reachable through commits `eaafdcd` and `044562f`, and PR #122's "Files changed"
 view renders them for those commits even after the PR is closed.
 
-**To remove that, the owner must ask GitHub Support** to expire unreachable objects and
+**The exact request is drafted and ready — see [`github-support-request.md`](github-support-request.md).** To remove that, the owner must ask GitHub Support to expire unreachable objects and
 purge cached PR views for `suhas-sunder/wordsearch`, naming those commits. That is the
 only step that removes SHA-addressable access; nothing done in the repository can achieve
 it. Deleting the `recovery/2026-W50-search-performance` branch reduces discoverability but

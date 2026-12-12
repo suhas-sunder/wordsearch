@@ -182,13 +182,15 @@ export const topicRedirects: Record<string, string> = {
   "nature-and-weather/gardening-word-search": "nature-and-weather/garden-word-search",
   "science/plants-word-search": "nature-and-weather/plants-word-search",
   "holidays/earth-day-word-search": "nature-and-weather/earth-day-word-search",
+  "holidays/back-to-school-word-search": "classroom-values/back-to-school-word-search",
   "travel/camping-word-search": "nature-and-weather/camping-word-search",
   "travel/mountains-word-search": "nature-and-weather/mountains-word-search",
   "science/flowers-word-search": "nature-and-weather/flowers-word-search",
   "science/weather-word-search": "nature-and-weather/weather-word-search",
   "travel/beach-word-search": "nature-and-weather/beach-word-search",
   "wellness/friendship-word-search": "classroom-values/friendship-word-search",
-  "wellness/kindness-word-search": "classroom-values/kindness-word-search"
+  "wellness/kindness-word-search": "classroom-values/kindness-word-search",
+  "wellness/gratitude-word-search": "classroom-values/gratitude-word-search"
 };
 
 export function getTopic(categorySegment: string, topicSlug: string) {

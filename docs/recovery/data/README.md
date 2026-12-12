@@ -63,6 +63,7 @@ from body-text measurements.
 | --- | --- |
 | `rendered-route-comparison.csv` | All 331 routes: title/description/canonical/robots/H1/JSON-LD changed flags, ad units, body words, internal links, bytes, peak vs current |
 | `crawl-reachability.csv` | Strict BFS depth histograms and unreachable counts per build, including this branch |
+| `page-link-and-similarity.csv` | All 218 submitted sitemap routes measured on this branch's own build: inbound internal link count and maximum 4-gram similarity against any other indexable page, with the nearest page named. First-party measurements only. This is the table behind both rejected hypotheses in `15-indexing-remediation.md` §2; the per-URL Search Console index status it was joined against is preserved privately, with aggregates published in that document. |
 | `editorial-directive-occurrences.csv` | Internal editorial directive phrasing in indexable body copy per build |
 | `duplication-similarity.csv` | Pairwise 4-gram Jaccard bands over indexable body text per build |
 | `payload-by-version.csv` | Per-build averages: HTML bytes, inline script bytes, script tags, ad units, links, body words |
