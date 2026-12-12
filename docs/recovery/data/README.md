@@ -62,6 +62,7 @@ from body-text measurements.
 | File | Contents |
 | --- | --- |
 | `rendered-route-comparison.csv` | All 331 routes: title/description/canonical/robots/H1/JSON-LD changed flags, ad units, body words, internal links, bytes, peak vs current |
+| `direction-variant-measurements.csv` | All 151 reviewed puzzle topics: grid, word count, whether a harder directional variant is offered, distinct-cell density as published and as a variant, words placed and excluded in the variant, and how many words run backwards or upwards in each. Generated from the registry and the real generator. |
 | `crawl-reachability.csv` | Strict BFS depth histograms and unreachable counts per build, including this branch |
 | `editorial-directive-occurrences.csv` | Internal editorial directive phrasing in indexable body copy per build |
 | `duplication-similarity.csv` | Pairwise 4-gram Jaccard bands over indexable body text per build |

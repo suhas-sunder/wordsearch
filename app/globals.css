@@ -918,6 +918,23 @@ input[type="checkbox"] {
   font-size: 0.9rem;
 }
 
+/* An optional harder variant, offered quietly beside the puzzle's usage notes.
+   Unobtrusive by design: it must not compete with the reviewed puzzle it sits under. */
+.direction-variant-offer {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.direction-variant-offer a {
+  /* Inline links in a paragraph are only as tall as their text, which left this one at
+     20px. Padding plus inline-block brings the tap target to the 24px minimum without
+     making it look like a button. */
+  display: inline-block;
+  padding: 3px 0;
+  font-weight: 600;
+}
+
 .topic-list {
   display: flex;
   gap: 8px;
