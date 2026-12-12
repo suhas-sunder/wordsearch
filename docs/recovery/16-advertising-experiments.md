@@ -1,6 +1,6 @@
 # 16 — Advertising experiments P-1 and P-2: implementation and measured results
 
-Two candidates from [`13-advertising-performance.md`](13-advertising-performance.md), each
+Two candidates from [`13-advertising-performance.md`](https://github.com/suhas-sunder/wordsearch/blob/investigation/advertising-performance/docs/recovery/13-advertising-performance.md) (on `investigation/advertising-performance`), each
 implemented on its own experimental branch and measured. **Neither is proposed for
 deployment in this document** — the owner's instruction was to build and measure them and
 review the results first.
