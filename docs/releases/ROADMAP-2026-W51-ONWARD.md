@@ -54,7 +54,7 @@ publication is scheduled.**
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2026-W51-indexing-remediation` @ **`91716cf`** |
+| Branch / SHA | `release/2026-W51-indexing-remediation`, implementation `82c87c6` (branch head moves with its own documentation commits; [PR #131](https://github.com/suhas-sunder/wordsearch/pull/131) is authoritative) |
 | PR | [#131](https://github.com/suhas-sunder/wordsearch/pull/131) (draft, MERGEABLE) |
 | Record | [WS-R02.md](https://github.com/suhas-sunder/wordsearch/blob/release/2026-W51-indexing-remediation/docs/releases/WS-R02.md) |
 | Dependency | **none** |
@@ -221,7 +221,7 @@ documentation-only changes:
 | Review / Friday | Package | Notes |
 | --- | --- | --- |
 | **Dec 11 — done** | WS-R01 | Released, `871ba58`, deploy `6b1c7244880abcea1b523303` |
-| Dec 17 / **Dec 18** | **WS-W51-01** static printables, `a173a7a` | Owner-approved. **Recommended to carry WS-R02 `91716cf` and documentation PR #129** |
+| Dec 17 / **Dec 18** | **WS-W51-01** static printables, `a173a7a` | Owner-approved. **Recommended to carry WS-R02 and documentation PR #129** |
 | Dec 24, Dec 31 | — | **Holds.** Unchanged |
 | Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit, `d6850ee` | Owner-approved, independent |
 | Jan 14 / **Jan 15** | **WS-W02-01** first screen, `16306ee` | Owner-approved, after WS-W51-01 |

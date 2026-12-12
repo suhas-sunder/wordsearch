@@ -164,7 +164,7 @@ branch push plus draft PR only, with no merge or production deployment.
 > Prepared candidates, all reconciled against current `main` `160bb44` — not the
 > earlier `fa7853c` baseline — and verified to stack cleanly in release order:
 > **[#131](https://github.com/suhas-sunder/wordsearch/pull/131)** indexing remediation
-> (`release/2026-W51-indexing-remediation` @ `91716cf`, **unscheduled**),
+> (`release/2026-W51-indexing-remediation`, implementation `82c87c6`, **unscheduled**),
 > **[#126](https://github.com/suhas-sunder/wordsearch/pull/126)** static printables
 > (`release/2026-W51-static-printables` @ `a173a7a`, Dec 18),
 > **[#127](https://github.com/suhas-sunder/wordsearch/pull/127)** PDF title fit
