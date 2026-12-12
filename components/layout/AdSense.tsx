@@ -131,6 +131,48 @@ function readUnitStatus(unit: HTMLElement | null): AdUnitStatus {
   return "pending";
 }
 
+/**
+ * P-2 scheduling helpers.
+ *
+ * The AdSense script is the only thing on the page that loads Google's consent
+ * message, so it must NOT wait for a user interaction: a visitor who reads and
+ * leaves would never be offered a consent choice. These helpers therefore only
+ * yield the work past first paint — they never gate it on interaction.
+ */
+const LOADER_IDLE_TIMEOUT_MS = 1500;
+
+function scheduleAfterFirstPaint(run: () => void): () => void {
+  let cancelled = false;
+  const fire = () => { if (!cancelled) { cancelled = true; run(); } };
+  const idle = (window as typeof window & { requestIdleCallback?: (cb: IdleRequestCallback, options?: IdleRequestOptions) => number }).requestIdleCallback;
+  if (typeof idle === "function") {
+    const handle = idle(fire, { timeout: LOADER_IDLE_TIMEOUT_MS });
+    const cancelIdle = (window as typeof window & { cancelIdleCallback?: (handle: number) => void }).cancelIdleCallback;
+    return () => { cancelled = true; if (typeof cancelIdle === "function") cancelIdle(handle); };
+  }
+  // Safari has no requestIdleCallback. A plain timeout keeps the same upper bound.
+  const timer = window.setTimeout(fire, LOADER_IDLE_TIMEOUT_MS);
+  return () => { cancelled = true; window.clearTimeout(timer); };
+}
+
+/**
+ * Below-fold units wait until they are close to the viewport before requesting.
+ * Units already on the first screen request immediately, so the first screen is
+ * unaffected for a visitor who never scrolls.
+ */
+const UNIT_PREFETCH_MARGIN_PX = 600;
+
+function scheduleWhenNearViewport(unit: HTMLElement, run: () => void): () => void {
+  const rect = unit.getBoundingClientRect();
+  const alreadyNear = rect.top < window.innerHeight + UNIT_PREFETCH_MARGIN_PX;
+  if (alreadyNear || typeof IntersectionObserver !== "function") { run(); return () => {}; }
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); run(); }
+  }, { rootMargin: `${UNIT_PREFETCH_MARGIN_PX}px 0px` });
+  observer.observe(unit);
+  return () => observer.disconnect();
+}
+
 export function AdSenseLoader() {
   const { reportLoaderError } = useAdPageCoordinator();
 
@@ -152,15 +194,22 @@ export function AdSenseLoader() {
 
     script.addEventListener("load", handleLoad);
     script.addEventListener("error", handleError);
-    if (!existing) {
+
+    // P-2: yield the request past first paint instead of starting it the moment
+    // React hydrates, where it competed with the page's own CSS, JS and fonts.
+    // fetchPriority keeps it out of the way of those critical resources without
+    // changing whether or when it ultimately loads.
+    const cancel = existing ? () => {} : scheduleAfterFirstPaint(() => {
       script.async = true;
+      script.fetchPriority = "low";
       script.src = ADSENSE_SCRIPT_SRC;
       script.crossOrigin = "anonymous";
       script.dataset.ilwsAdsenseLoader = "true";
       document.head.appendChild(script);
-    }
+    });
 
     return () => {
+      cancel();
       script.removeEventListener("load", handleLoad);
       script.removeEventListener("error", handleError);
     };
@@ -211,13 +260,16 @@ export function AdSenseUnit({ placement }: { placement: AdPlacement }) {
     const unit = unitRef.current;
     if (!eligible || !unit || unit.dataset.ilwsAdRequested === "true") return;
 
-    unit.dataset.ilwsAdRequested = "true";
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (error) {
-      reportLoaderError();
-      console.warn(`AdSense request failed for ${placement}.`, error);
-    }
+    return scheduleWhenNearViewport(unit, () => {
+      if (unit.dataset.ilwsAdRequested === "true") return;
+      unit.dataset.ilwsAdRequested = "true";
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        reportLoaderError();
+        console.warn(`AdSense request failed for ${placement}.`, error);
+      }
+    });
   }, [eligible, placement, reportLoaderError]);
 
   if (!eligible) return null;

@@ -62,11 +62,30 @@ function expectedLivePlacements(width, square) {
   return placements.sort();
 }
 
+function requestedUnitCount(page) {
+  return page.evaluate(() => document.querySelectorAll("ins.adsbygoogle[data-ilws-ad-unit='true'][data-ilws-ad-requested='true']").length);
+}
+
 async function waitForRequestedUnits(page, count) {
   await page.waitForFunction(
     (expected) => document.querySelectorAll("ins.adsbygoogle[data-ilws-ad-unit='true'][data-ilws-ad-requested='true']").length === expected,
     count
   );
+}
+
+/**
+ * Below-fold units request when they come near the viewport, so bring every unit
+ * into range before asserting the full count. Scrolling here is what proves
+ * deferral is a delay and not a permanent drop.
+ */
+async function scrollThroughPage(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
 }
 
 async function waitForFallbackCount(page, count) {
@@ -123,6 +142,16 @@ for (const viewport of viewports) {
 
     if (adsenseEnabled) {
       const expectedPlacements = expectedLivePlacements(viewport.width, square);
+
+      // Nothing may wait for a user interaction: the AdSense script is what loads
+      // Google's consent message, so a visitor who never interacts must still get
+      // both the script and the units that are already on screen.
+      const requestedBeforeScrolling = await requestedUnitCount(page);
+      check(requestedBeforeScrolling > 0, `${viewport.name} ${route}: no ad unit requested without user interaction`);
+      check(pageAdRequests.some((url) => /adsbygoogle\.js/.test(url)), `${viewport.name} ${route}: the AdSense loader did not start without user interaction`);
+
+      // Then every eligible unit must request once it is reachable.
+      await scrollThroughPage(page);
       await waitForRequestedUnits(page, expectedPlacements.length);
       const units = page.locator("ins.adsbygoogle[data-ilws-ad-unit='true']");
       check(await units.count() === expectedPlacements.length, `${viewport.name} ${route}: unexpected live-unit count`);
@@ -213,6 +242,9 @@ if (adsenseEnabled) {
     });
     const page = await context.newPage();
     await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+    // These state scenarios are about what each unit shows once requested, so bring
+    // the below-fold units into range first.
+    await scrollThroughPage(page);
     await waitForRequestedUnits(page, expectedLivePlacements(width, square).length);
     return { context, page };
   }

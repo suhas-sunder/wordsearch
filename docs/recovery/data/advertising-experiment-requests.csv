@@ -1,0 +1,5 @@
+build,scenario,ad_requests,ad_kb,other_requests,other_kb,first_ad_ms,loader_ms,units_pushed,ins_total,consent_requests
+main,no-scroll,11,264,34,341,197,197,4,5,0
+main,scroll-to-bottom,11,264,67,568,226,226,4,5,0
+P-2,no-scroll,9,262,34,341,160,160,2,5,0
+P-2,scroll-to-bottom,13,264,67,568,168,168,4,5,0

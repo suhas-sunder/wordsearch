@@ -66,6 +66,9 @@ from body-text measurements.
 | `editorial-directive-occurrences.csv` | Internal editorial directive phrasing in indexable body copy per build |
 | `duplication-similarity.csv` | Pairwise 4-gram Jaccard bands over indexable body text per build |
 | `payload-by-version.csv` | Per-build averages: HTML bytes, inline script bytes, script tags, ad units, links, body words |
+| `advertising-experiment-geometry.csv` | P-1 against `main`: ad wrapper region heights, all six slot heights, minimum vertical gap from any ad slot to the nearest text-bearing element outside its wrapper, first card position and overflow, across 3 routes at 390 px and 1280 px. |
+| `advertising-experiment-requests.csv` | Real Chromium request traces for `main` and P-2 at 390 px, for a visitor who never scrolls and one who scrolls to the bottom: ad request count and bytes, first ad request time, loader start time, units requested, consent requests. |
+| `advertising-experiment-lighthouse.csv` | `main`, P-1 and P-2 across 2 routes, 3 runs each, identical mobileSlow4G simulated configuration: performance score, FCP, LCP, CLS, TBT, Speed Index, request count, ad request count, total bytes, time to first advertising request. |
 | `layout-stack-390px.csv` | Vertical layout of the top collection page at 390 × 844 per build |
 
 ## Validation
