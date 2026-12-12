@@ -1954,7 +1954,12 @@ input[type="checkbox"] {
 }
 
 .ad-top-region {
-  padding: 20px 16px 24px;
+  /* P-1: trimmed from 20px/24px. A live ad slot has a transparent border
+     (.ad-slot-live), so this padding is the only thing separating the unit from
+     page content. 16px top / 20px bottom keeps that separation unambiguous and
+     keeps the unit clear of adjacent controls, while recovering vertical space
+     above the puzzle cards. The slot size, count and position are unchanged. */
+  padding: 16px 16px 20px;
 }
 
 .ad-placement-top-banner {
@@ -1975,7 +1980,10 @@ input[type="checkbox"] {
 }
 
 .ad-below-header-region {
-  padding: 30px 16px 34px;
+  /* P-1: trimmed from 30px/34px to match .ad-top-region. This wrapper sat between
+     the header and the hero carrying 64px of padding for a 50px unit, which was
+     the larger of the two excesses. */
+  padding: 16px 16px 20px;
 }
 
 .ad-seo-region {
@@ -2018,6 +2026,12 @@ input[type="checkbox"] {
 @media (min-width: 640px) {
   .ad-top-region {
     padding: 24px 16px 32px;
+  }
+
+  /* P-1 is a mobile-only experiment: the 390px measurement is the evidence for it,
+     so desktop keeps its original padding exactly. */
+  .ad-below-header-region {
+    padding: 30px 16px 34px;
   }
 }
 
