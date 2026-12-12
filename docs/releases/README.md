@@ -161,21 +161,25 @@ branch push plus draft PR only, with no merge or production deployment.
 > evidence and publication window, and it records that **PRs #2, #3, #5 and #9 are
 > superseded and must not be merged**. The table below is kept for its historical detail.
 >
-> Prepared candidates, all reconciled against current `main` `160bb44` — not the
-> earlier `fa7853c` baseline — and verified to stack cleanly in release order:
-> **[#131](https://github.com/suhas-sunder/wordsearch/pull/131)** indexing remediation
-> (`release/2026-W51-indexing-remediation`, implementation `82c87c6`, **unscheduled**),
-> **[#126](https://github.com/suhas-sunder/wordsearch/pull/126)** static printables
-> (`release/2026-W51-static-printables` @ `28367aa`, Dec 18),
-> **[#127](https://github.com/suhas-sunder/wordsearch/pull/127)** PDF title fit
-> (`release/2026-W52-pdf-title-fit` @ `d6850ee`, Jan 8, independent),
-> **[#128](https://github.com/suhas-sunder/wordsearch/pull/128)** first screen
-> (`release/2027-W02-first-screen` @ `68f708a`, Jan 15, after #126), and
-> `release/2027-W03-direction-variants` @ `c5746df` (**no PR yet, awaiting review**).
-> **[#129](https://github.com/suhas-sunder/wordsearch/pull/129)** is documentation only
-> and should be merged **alongside a code publication** rather than taking its own Friday.
-> **WS-A02 is resolved**: control fix delivered, semantic redesign deferred, and it is no
-> longer a dependency of #126. The January 2028 final owner review is unchanged.
+> **Schedule finalized 2026-12-11.** Every scheduled package is owner-approved and needs
+> **no further approval**:
+> **Dec 18** — [#131](https://github.com/suhas-sunder/wordsearch/pull/131), one release
+> containing WS-R02 (impl. `82c87c6`) **and** WS-W51-01 **and** the investigation docs.
+> Merge **#131 only**; #126 and #129 stay open as review surfaces and must not be merged.
+> **Dec 25 and Jan 1 — holds, preserved.**
+> **Jan 8** — [#127](https://github.com/suhas-sunder/wordsearch/pull/127) WS-W52-01 `92febf0`.
+> **Jan 15** — [#128](https://github.com/suhas-sunder/wordsearch/pull/128) WS-W02-01 `048ea7c`.
+> **Jan 22** — [#132](https://github.com/suhas-sunder/wordsearch/pull/132) WS-W03-01 `177c549`.
+>
+> **Deferred indefinitely:** advertising experiments P-1 and P-2 (branches retained, no PRs).
+> **Retained:** current Auto ads settings. **Preserved:** all existing reviewed puzzle
+> definitions; WS-A02's semantic redesign stays deferred. **Clear:** Search Console manual
+> actions and security issues. **PRs #2, #3, #5 and #9 remain superseded and must not be
+> merged.** The January 2028 final owner review is unchanged.
+>
+> Full detail, per-package SHAs, dependencies and validation evidence:
+> [ROADMAP-2026-W51-ONWARD.md](ROADMAP-2026-W51-ONWARD.md). The table below is kept for its
+> historical detail.
 
 All dates are America/New_York. Review Thursday; release Friday only after both
 gates pass. Dates are targets, never reasons to skip validation. November 27 and

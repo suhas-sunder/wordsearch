@@ -2,10 +2,10 @@
 
 - **Issue IDs:** WS-O13 (lost canonical consolidation redirects), plus the indexing
   investigation recorded in [`docs/recovery/15-indexing-remediation.md`](../recovery/15-indexing-remediation.md)
-- **Status:** implemented → validated → **awaiting owner scheduling decision** (see below)
-- **Intended release:** Track B. **Not yet scheduled** — the owner has an open choice
-  between folding this into the approved December 18 publication or giving it the
-  December 25 hold slot. See "Scheduling" below. **Not to be published early.**
+- **Status:** implemented → validated → **owner-approved for December 18** (2026-12-11). No further approval required
+- **Intended release:** Track B, **December 18**, published **together with WS-W51-01 in a
+  single production release**. The two are merged on one branch so one merge produces one
+  deployment. **Not to be published early.**
 - **Dependency:** none. Branches from `main` directly and touches no file that
   WS-W51-01, WS-W52-01 or WS-W02-01 touch, so it integrates with any of them in any order
 - **Starting SHA:** `160bb44` (current `main`)
@@ -86,19 +86,23 @@ Run against this branch built locally and served from the static export.
 Both fixed URLs verified on the served export as **single-hop 301** to the correct
 canonical, and both canonicals verified **200** in production on 2026-12-11.
 
-## Scheduling — open decision for the owner
+## Scheduling — decided
 
-This is a 7-line source change with no overlap against any scheduled package. Two options:
+**December 18, in a single production release with WS-W51-01.** Decided by the owner on
+2026-12-11.
 
-1. **Fold into the approved December 18 publication (WS-W51-01).** One deployment instead
-   of two, and the broken URLs are fixed a week sooner. Costs a change to the content of
-   an already-approved package.
-2. **Take the December 25 hold slot.** Keeps package boundaries exactly as approved.
-   Leaves two URLs returning 404 for an extra week.
+The two packages share no file, so the combination needed no reconciliation beyond the
+merge. Package boundaries are preserved where they matter — separate commits, separate
+records, independent revert — while publication is one merge and therefore one Netlify
+deployment.
 
-Recommendation: **option 1.** The change cannot interact with the static-PDF package — it
-touches no shared file — and a live 404 on an internally-generated URL is worth a week.
-The decision is the owner's; nothing is published until it is made.
+The documentation-only investigation branch
+([PR #129](https://github.com/suhas-sunder/wordsearch/pull/129)) is merged into this same
+branch rather than deployed on its own, so no documentation-only production deployment is
+triggered.
+
+**Revert granularity is unchanged:** `82c87c6` reverts the redirects alone, `d7bbd68` the
+guard alone. Reverting the whole December 18 release returns to `160bb44`.
 
 ## Owner-side follow-up with no code component
 
