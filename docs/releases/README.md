@@ -166,12 +166,12 @@ branch push plus draft PR only, with no merge or production deployment.
 > **[#131](https://github.com/suhas-sunder/wordsearch/pull/131)** indexing remediation
 > (`release/2026-W51-indexing-remediation`, implementation `82c87c6`, **unscheduled**),
 > **[#126](https://github.com/suhas-sunder/wordsearch/pull/126)** static printables
-> (`release/2026-W51-static-printables` @ `a173a7a`, Dec 18),
+> (`release/2026-W51-static-printables` @ `28367aa`, Dec 18),
 > **[#127](https://github.com/suhas-sunder/wordsearch/pull/127)** PDF title fit
 > (`release/2026-W52-pdf-title-fit` @ `d6850ee`, Jan 8, independent),
 > **[#128](https://github.com/suhas-sunder/wordsearch/pull/128)** first screen
-> (`release/2027-W02-first-screen` @ `16306ee`, Jan 15, after #126), and
-> `release/2027-W03-direction-variants` @ `82b8341` (**no PR yet, awaiting review**).
+> (`release/2027-W02-first-screen` @ `68f708a`, Jan 15, after #126), and
+> `release/2027-W03-direction-variants` @ `c5746df` (**no PR yet, awaiting review**).
 > **[#129](https://github.com/suhas-sunder/wordsearch/pull/129)** is documentation only
 > and should be merged **alongside a code publication** rather than taking its own Friday.
 > **WS-A02 is resolved**: control fix delivered, semantic redesign deferred, and it is no

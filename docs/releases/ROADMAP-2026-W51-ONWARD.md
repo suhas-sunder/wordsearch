@@ -15,6 +15,10 @@ what is on `main`.
 - **Holds:** 2026-12-25 and 2027-01-01. Unchanged.
 - **The January 2028 final owner review is unchanged** (see [FINAL-READINESS.md](FINAL-READINESS.md)).
 
+Candidate SHAs below are branch heads at the time of writing. Where a branch gains a
+further documentation commit, **its pull request is authoritative** — the SHAs are given so
+the owner can verify exactly what was validated, not as merge instructions.
+
 ## The two rules this rebuild enforces
 
 1. **No package depends on merging an outdated stacked branch.** Every candidate is cut
@@ -76,7 +80,7 @@ package and a live 404 is worth a week.
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2026-W51-static-printables` @ **`a173a7a`** |
+| Branch / SHA | `release/2026-W51-static-printables` @ **`28367aa`** |
 | PR | [#126](https://github.com/suhas-sunder/wordsearch/pull/126) (draft, MERGEABLE) |
 | Record | [WS-W51-01.md](https://github.com/suhas-sunder/wordsearch/blob/release/2026-W51-static-printables/docs/releases/WS-W51-01.md) |
 | Dependency | **none.** WS-A02 removed as a dependency on 2026-12-11 |
@@ -117,10 +121,10 @@ without the change.
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2027-W02-first-screen` @ **`16306ee`** |
+| Branch / SHA | `release/2027-W02-first-screen` @ **`68f708a`** |
 | PR | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) (draft) |
 | Record | [WS-W02-01.md](https://github.com/suhas-sunder/wordsearch/blob/release/2027-W02-first-screen/docs/releases/WS-W02-01.md) |
-| Dependency | **WS-W51-01** — a real one, not an artefact: the hero's download promise is only true once #126 ships. **Restacked 2026-12-11 onto the current W51 head `a173a7a`**, so it never depends on an outdated stacked branch |
+| Dependency | **WS-W51-01** — a real one, not an artefact: the hero's download promise is only true once #126 ships. **Restacked 2026-12-11 onto the current W51 head `28367aa`**, so it never depends on an outdated stacked branch |
 | Independently releasable | **no** — one dependency, one deep |
 | Validation | 758/758 tests on the integrated tree · `audit:routes` 298 targets · `test:a11y` 14 archetypes · full browser gate set |
 
@@ -134,7 +138,7 @@ all 6 JSON-LD blocks are identical across all three builds.
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2027-W03-direction-variants` @ **`82b8341`** |
+| Branch / SHA | `release/2027-W03-direction-variants` @ **`c5746df`** |
 | PR | none yet — open as draft when the owner wants it reviewed |
 | Record | [WS-W03-01.md](https://github.com/suhas-sunder/wordsearch/blob/release/2027-W03-direction-variants/docs/releases/WS-W03-01.md) |
 | Dependency | **none** |
@@ -221,11 +225,11 @@ documentation-only changes:
 | Review / Friday | Package | Notes |
 | --- | --- | --- |
 | **Dec 11 — done** | WS-R01 | Released, `871ba58`, deploy `6b1c7244880abcea1b523303` |
-| Dec 17 / **Dec 18** | **WS-W51-01** static printables, `a173a7a` | Owner-approved. **Recommended to carry WS-R02 and documentation PR #129** |
+| Dec 17 / **Dec 18** | **WS-W51-01** static printables, `28367aa` | Owner-approved. **Recommended to carry WS-R02 and documentation PR #129** |
 | Dec 24, Dec 31 | — | **Holds.** Unchanged |
 | Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit, `d6850ee` | Owner-approved, independent |
-| Jan 14 / **Jan 15** | **WS-W02-01** first screen, `16306ee` | Owner-approved, after WS-W51-01 |
-| Jan 21 onward | WS-W03-01 direction variants `82b8341`, then WS-O05 header, WS-O09 attribution, WS-O03 residual copy, WS-O10 dark mode… | WS-W03-01 needs review first; the owner queue is otherwise unchanged |
+| Jan 14 / **Jan 15** | **WS-W02-01** first screen, `68f708a` | Owner-approved, after WS-W51-01 |
+| Jan 21 onward | WS-W03-01 direction variants `c5746df`, then WS-O05 header, WS-O09 attribution, WS-O03 residual copy, WS-O10 dark mode… | WS-W03-01 needs review first; the owner queue is otherwise unchanged |
 | **January 2028** | **Final owner review** | **Unchanged** |
 
 ### A foreseeable integration conflict, already resolved
