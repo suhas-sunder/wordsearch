@@ -1,5 +1,22 @@
 # Hard puzzle inventory — design
 
+> **Corrected 2026-12-11, during implementation.** Two figures in this document are wrong.
+> It assumed the 86 published medium topics use a four-direction set. They do not:
+> `content/registry.ts:170-174` gives **every published non-easy topic all eight
+> directions**, so medium and hard are already identical in direction terms. Only the
+> **49 easy topics** are eligible for a harder directional variant — not 135 — and the
+> "16 → 151" and "16 → 102" claims below do not hold. What actually separates the hard
+> collection from the medium catalogue is grid size and word count (18 × 18 / 20 words
+> against 15 × 15 / 16 words), which a directional variant cannot replicate.
+>
+> The sentence this document proposed for the hard collection was **dropped** rather than
+> reworded: it would have told visitors that every other reviewed topic can be set to
+> Hard, which is untrue.
+>
+> The corrected measurement and what shipped are in
+> [`docs/releases/WS-W03-01.md`](https://github.com/suhas-sunder/wordsearch/blob/release/2027-W03-direction-variants/docs/releases/WS-W03-01.md)
+> on `release/2027-W03-direction-variants`.
+
 Measured 2026-12-11 against the published content on `main`. **Design only; no code
 changed.** The question: how to offer more genuinely useful hard puzzles from the
 existing 151 published topics, without new indexable URLs, keyword-variant pages,
