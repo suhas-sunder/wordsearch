@@ -261,6 +261,10 @@ if (!(await printDialog.isVisible())) failures.push("Print button did not open t
 await printDialog.getByLabel("Paper size").selectOption("a4");
 await printDialog.getByLabel("Orientation").selectOption("landscape");
 await printDialog.getByText("Answer key page").click();
+await utilityPage.waitForFunction(() => {
+  const sheets = [...document.querySelectorAll(".utility-print-portal .print-fit-status")];
+  return sheets.length === 2 && sheets.every((sheet) => sheet.dataset.fitState === "ready");
+});
 await printDialog.getByRole("button", { name: "Open print dialog" }).click();
 await utilityPage.waitForFunction(() => window.__printCalled === true);
 if (await printDialog.isVisible()) failures.push("Print dialog remained open while print was invoked");
