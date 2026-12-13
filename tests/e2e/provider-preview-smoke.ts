@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { allStagedCandidates } from "@/content/staged/catalog";
 
@@ -15,9 +16,9 @@ await mkdir(destination, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const report: { preview: string; expectedCommit: string; checks: string[]; artifacts: string[]; failures: string[] } = { preview: base, expectedCommit, checks: [], artifacts: [], failures: [] };
 try {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, serviceWorkers: "block" });
   // Do not generate artificial advertising impressions during automated preview smoke.
-  await context.route("https://pagead2.googlesyndication.com/**", (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
+  const adRequests = await guardLocalRequests(context, base);
   const page = await context.newPage();
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   const home = await page.goto(base, { waitUntil: "networkidle" });
@@ -40,8 +41,10 @@ try {
   }
   report.checks.push(`Preview noindex; production canonical;218 sitemap URLs; X02 present; ${remaining.length} draft paths absent from sitemap/search/HTTP routes.`);
   const theme = page.getByRole("button", { name: /^Theme:/ });
-  await theme.click(); await theme.click();
+  if (await page.locator("html").getAttribute("data-theme") !== "dark") await theme.click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  assert.deepEqual(adRequests, [], "preview must not attempt ad or consent requests");
+  assert.equal(await page.locator("ins.adsbygoogle").count(), 0);
   const homeShot = join(destination, "provider-home-dark.png"); await page.screenshot({ path: homeShot }); report.artifacts.push(homeShot);
   await page.goto(`${base}/search?q=animals`, { waitUntil: "networkidle" });
   await page.locator(".search-results .search-result-list a").first().waitFor();
@@ -72,12 +75,15 @@ try {
   const packShot = join(destination, "provider-pack-mobile.png"); await page.screenshot({ path: packShot, fullPage: true }); report.artifacts.push(packShot);
   assert.deepEqual(errors, []);
   report.checks.push("Actual hosted search/theme and five-page distinct student PDF download; no ads on pack utility; mobile overflow and runtime checks.");
-  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const noJs = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: "block" });
+  const noJsAdRequests = await guardLocalRequests(noJs, base);
   const staticPage = await noJs.newPage();
   await staticPage.goto(`${base}/guides/how-to-print-a-word-search`);
   assert.equal(await staticPage.locator("h1").count(), 1);
   assert.ok((await staticPage.locator("main").innerText()).length > 500);
   report.checks.push("Editorial guide content remains useful without JavaScript.");
+  assert.deepEqual(adRequests, []);
+  assert.deepEqual(noJsAdRequests, []);
   await noJs.close();
 } catch (error) {
   report.failures.push(error instanceof Error ? error.message : String(error)); process.exitCode = 1;

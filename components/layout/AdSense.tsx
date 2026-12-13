@@ -12,10 +12,12 @@ import {
   useState,
   type ReactNode
 } from "react";
+import { AdSlotFrame, type AdSlotFrameProps } from "./AdSlotFrame";
 import {
   ADSENSE_CLIENT,
   ADSENSE_SCRIPT_SRC,
   ADSENSE_UNITS,
+  isApprovedAdSenseOrigin,
   placementMediaQuery,
   type AdPlacement
 } from "@/lib/monetization/adsense";
@@ -42,6 +44,7 @@ type AdPageAction =
   | { type: "loader-error" };
 
 interface AdPageCoordinatorValue {
+  live: boolean;
   mode: AdPageMode;
   register: (placement: AdPlacement) => void;
   unregister: (placement: AdPlacement) => void;
@@ -97,6 +100,9 @@ function resolvePageMode(state: AdPageState): AdPageMode {
 }
 
 export function AdSensePageCoordinator({ children }: { children: ReactNode }) {
+  // One production export can be served on a permalink, preview, or local host.
+  const [live, setLive] = useState(false);
+  useEffect(() => setLive(isApprovedAdSenseOrigin(window.location.origin)), []);
   const [state, dispatch] = useReducer(adPageReducer, initialAdPageState);
   const register = useCallback((placement: AdPlacement) => dispatch({ type: "register", placement }), []);
   const unregister = useCallback((placement: AdPlacement) => dispatch({ type: "unregister", placement }), []);
@@ -107,12 +113,13 @@ export function AdSensePageCoordinator({ children }: { children: ReactNode }) {
   const reportLoaderError = useCallback(() => dispatch({ type: "loader-error" }), []);
   const mode = resolvePageMode(state);
   const value = useMemo(
-    () => ({ mode, register, unregister, reportStatus, reportLoaderError }),
-    [mode, register, unregister, reportStatus, reportLoaderError]
+    () => ({ live, mode, register, unregister, reportStatus, reportLoaderError }),
+    [live, mode, register, unregister, reportStatus, reportLoaderError]
   );
 
   return (
     <AdPageCoordinatorContext.Provider value={value}>
+      {live && <AdSenseLoader />}
       {children}
     </AdPageCoordinatorContext.Provider>
   );
@@ -131,7 +138,7 @@ function readUnitStatus(unit: HTMLElement | null): AdUnitStatus {
   return "pending";
 }
 
-export function AdSenseLoader() {
+function AdSenseLoader() {
   const { reportLoaderError } = useAdPageCoordinator();
 
   useEffect(() => {
@@ -185,7 +192,12 @@ function usePlacementEligibility(placement: AdPlacement) {
   return eligible;
 }
 
-export function AdSenseUnit({ placement }: { placement: AdPlacement }) {
+export function AdSenseSlot(props: AdSlotFrameProps) {
+  const { live } = useAdPageCoordinator();
+  return <AdSlotFrame {...props}>{live ? <AdSenseUnit placement={props.placement} /> : undefined}</AdSlotFrame>;
+}
+
+function AdSenseUnit({ placement }: { placement: AdPlacement }) {
   const eligible = usePlacementEligibility(placement);
   const unitRef = useRef<HTMLModElement>(null);
   const { mode, register, unregister, reportStatus, reportLoaderError } = useAdPageCoordinator();

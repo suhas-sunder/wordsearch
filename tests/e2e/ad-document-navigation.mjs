@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 
-const base = new URL(process.env.BASE_URL ?? "http://127.0.0.1:3520").origin;
+const localExport = new URL(process.env.BASE_URL ?? "http://127.0.0.1:3520").origin;
+const base = "https://www.ilovewordsearch.com";
 const output = process.env.OUTPUT;
 if (output) {
   const relativeOutput = relative(process.cwd(), resolve(output));
@@ -69,9 +71,8 @@ async function trigger(page, scenario) {
 
 try {
   for (const scenario of cases) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-    await context.route("https://pagead2.googlesyndication.com/**", (route) =>
-      route.fulfill({ contentType: "application/javascript", body: "" }));
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    await guardLocalRequests(context, localExport, { replayOrigin: base, adScript: "" });
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     const result = { name: scenario.name, source: scenario.source, destination: scenario.href, expectedSameDocument: Boolean(scenario.sameDocument) };

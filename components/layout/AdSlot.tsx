@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
-import { AdSenseLoader, AdSensePageCoordinator, AdSenseUnit } from "@/components/layout/AdSense";
-import { ADSENSE_ENABLED, AD_PLACEMENTS, type AdPlacement } from "@/lib/monetization/adsense";
+import { AdSensePageCoordinator, AdSenseSlot } from "@/components/layout/AdSense";
+import { AdSlotFrame } from "@/components/layout/AdSlotFrame";
+import { AD_PLACEMENTS, type AdPlacement } from "@/lib/monetization/adsense";
+import { isAdSenseProductionBuild } from "@/lib/monetization/adsense-build";
+
+const ADSENSE_PRODUCTION_BUILD = isAdSenseProductionBuild(process.env);
 
 export { AD_PLACEMENTS } from "@/lib/monetization/adsense";
 export type { AdPlacement } from "@/lib/monetization/adsense";
@@ -63,21 +67,11 @@ export function templateAllowsPlacement(template: AdTemplate | undefined, placem
   return getAdTemplatePolicy(template).placements.includes(placement);
 }
 
-export function AdSlot({ placement, template, adsenseEnabled = ADSENSE_ENABLED }: { placement: AdPlacement; template?: AdTemplate; adsenseEnabled?: boolean }) {
+export function AdSlot({ placement, template, adsenseEnabled = ADSENSE_PRODUCTION_BUILD }: { placement: AdPlacement; template?: AdTemplate; adsenseEnabled?: boolean }) {
   if (!templateAllowsPlacement(template, placement)) return null;
 
-  return (
-    <aside
-      className={`ad-slot ad-placement-${placement}${adsenseEnabled ? " ad-slot-live" : ""}`}
-      data-ad-placeholder={adsenseEnabled ? undefined : "true"}
-      data-ad-placement={placement}
-      data-ad-template={template}
-      data-ad-mode={adsenseEnabled ? "live" : "placeholder"}
-      aria-label={AD_PLACEMENT_ACCESSIBLE_LABELS[placement]}
-    >
-      {adsenseEnabled ? <AdSenseUnit placement={placement} /> : <span>Advertisements</span>}
-    </aside>
-  );
+  const props = { placement, template, label: AD_PLACEMENT_ACCESSIBLE_LABELS[placement] };
+  return adsenseEnabled ? <AdSenseSlot {...props} /> : <AdSlotFrame {...props} />;
 }
 
 export function BelowHeaderAd({ template }: { template: AdTemplate }) {
@@ -94,9 +88,8 @@ export function MonetizedPageShell({ template, children }: { template: AdTemplat
   const policy = getAdTemplatePolicy(template);
   if (policy.eligibility === "ad-free") return <>{children}</>;
 
-  return (
-    <AdSensePageCoordinator>
-      {ADSENSE_ENABLED ? <AdSenseLoader /> : null}
+  const page = (
+    <>
       <div className="ad-top-region"><AdSlot placement="top-banner" template={template} /></div>
       <div className="ad-page-frame">
         <div className="ad-sidebar-region ad-sidebar-region-left"><AdSlot placement="sidebar-left" template={template} /></div>
@@ -104,6 +97,7 @@ export function MonetizedPageShell({ template, children }: { template: AdTemplat
         <div className="ad-sidebar-region ad-sidebar-region-right"><AdSlot placement="sidebar-right" template={template} /></div>
       </div>
       <div className="ad-above-footer-region"><AdSlot placement="above-footer-banner" template={template} /></div>
-    </AdSensePageCoordinator>
+    </>
   );
+  return ADSENSE_PRODUCTION_BUILD ? <AdSensePageCoordinator>{page}</AdSensePageCoordinator> : page;
 }

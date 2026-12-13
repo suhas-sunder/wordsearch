@@ -14,8 +14,9 @@ import {
   ADSENSE_SCRIPT_SRC,
   ADSENSE_UNITS,
   placementMediaQuery,
-  resolveAdSenseEnabled
+  isApprovedAdSenseOrigin
 } from "@/lib/monetization/adsense";
+import { isAdSenseProductionBuild } from "@/lib/monetization/adsense-build";
 import { AdSensePageCoordinator } from "@/components/layout/AdSense";
 
 const root = process.cwd();
@@ -58,13 +59,27 @@ describe("AdSense monetization architecture", () => {
     expect(renderToStaticMarkup(createElement(AdSlot, { placement: "top-banner" }))).toBe("");
   });
 
-  test("production enables AdSense by default with explicit on/off overrides", () => {
-    expect(resolveAdSenseEnabled(undefined, false)).toBe(false);
-    expect(resolveAdSenseEnabled(undefined, true)).toBe(true);
-    expect(resolveAdSenseEnabled("off", true)).toBe(false);
-    expect(resolveAdSenseEnabled("off", false)).toBe(false);
-    expect(resolveAdSenseEnabled("on", true)).toBe(true);
-    expect(resolveAdSenseEnabled("on", false)).toBe(true);
+  test("requires the approved Netlify production build even when advertising is explicitly enabled", () => {
+    const production = {
+      NODE_ENV: "production",
+      NETLIFY: "true",
+      CONTEXT: "production",
+      SITE_ID: "66aedb4c-b210-45ca-b775-d338d4077dc6",
+      BRANCH: "main",
+      URL: "https://www.ilovewordsearch.com"
+    };
+    expect(isAdSenseProductionBuild(production)).toBe(true);
+    expect(isAdSenseProductionBuild({ ...production, URL: production.URL + "/", NEXT_PUBLIC_ADSENSE_ENABLED: "on" })).toBe(true);
+    expect(isAdSenseProductionBuild({ NODE_ENV: "production", NEXT_PUBLIC_ADSENSE_ENABLED: "on" })).toBe(false);
+    for (const excluded of [
+      { NODE_ENV: "development" }, { NETLIFY: "false" }, { CONTEXT: undefined }, { CONTEXT: "deploy-preview" },
+      { CONTEXT: "branch-deploy" }, { CONTEXT: "dev" }, { BRANCH: "staging" }, { SITE_ID: "another-site" },
+      { URL: "https://ilovewordsearch.netlify.app" }, { URL: "https://ilovewordsearch.com" },
+      { URL: "https://www.ilovewordsearch.com.example.test" }, { PULL_REQUEST: "true" }, { NETLIFY_PREVIEW_SERVER: "true" }
+    ]) {
+      expect(isAdSenseProductionBuild({ ...production, NEXT_PUBLIC_ADSENSE_ENABLED: "on", ...excluded }), JSON.stringify(excluded)).toBe(false);
+    }
+    expect(isAdSenseProductionBuild({ ...production, NEXT_PUBLIC_ADSENSE_ENABLED: "off" })).toBe(false);
 
     const disabled = renderToStaticMarkup(createElement(AdSlot, { placement: "below-header-banner", template: "home", adsenseEnabled: false }));
     expect(disabled).toContain('data-ad-mode="placeholder"');
@@ -89,7 +104,16 @@ describe("AdSense monetization architecture", () => {
     expect(placementMediaQuery("below-header-banner")).toBeNull();
   });
 
-  test("enabled units use modified responsive markup without auto-size attributes", () => {
+  test("only the exact HTTPS production origin can activate ads", () => {
+    expect(isApprovedAdSenseOrigin("https://www.ilovewordsearch.com")).toBe(true);
+    for (const origin of ["http://www.ilovewordsearch.com", "https://ilovewordsearch.com",
+      "https://main--ilovewordsearch.netlify.app", "https://deploy-preview-131--ilovewordsearch.netlify.app",
+      "https://6b1c80365ee56b543cc4fb15--ilovewordsearch.netlify.app", "https://staging.ilovewordsearch.com",
+      "https://www.ilovewordsearch.com.evil.test", "http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000", "null"
+    ]) expect(isApprovedAdSenseOrigin(origin), origin).toBe(false);
+  });
+
+  test("even the production export starts with a reserved placeholder and no ad tags or resource hints", () => {
     const enabled = renderToStaticMarkup(createElement(AdSensePageCoordinator, {
       children: createElement(AdSlot, {
         placement: "below-header-banner",
@@ -97,11 +121,10 @@ describe("AdSense monetization architecture", () => {
         adsenseEnabled: true
       })
     }));
-    expect(enabled).toContain('class="adsbygoogle"');
-    expect(enabled).toContain(`data-ad-client="${ADSENSE_CLIENT}"`);
-    expect(enabled).toContain(`data-ad-slot="${ADSENSE_UNITS["below-header-banner"].slot}"`);
-    expect(enabled).not.toContain("data-ad-format");
-    expect(enabled).not.toContain("data-full-width-responsive");
+    expect(enabled).toContain('data-ad-placement="below-header-banner"');
+    expect(enabled).toContain('data-ad-mode="placeholder"');
+    expect(enabled).toContain('data-ad-placeholder="true"');
+    expect(enabled).not.toMatch(/adsbygoogle|data-ad-client|data-ad-slot|rel="(?:preconnect|dns-prefetch|preload)"/);
   });
 
   test("below-header and SEO placements stay outside puzzle controls", () => {
@@ -138,7 +161,9 @@ describe("AdSense monetization architecture", () => {
   test("uses one coordinated page state, one head loader, and guards duplicate pushes", () => {
     const client = source("components/layout/AdSense.tsx");
     const shell = source("components/layout/AdSlot.tsx");
-    expect(shell.match(/<AdSenseLoader/g)).toHaveLength(1);
+    expect(client.match(/<AdSenseLoader/g)).toHaveLength(1);
+    expect(client).toContain("{live && <AdSenseLoader />}");
+    expect(client).toContain("isApprovedAdSenseOrigin(window.location.origin)");
     expect(shell.match(/<AdSensePageCoordinator/g)).toHaveLength(1);
     expect(client).toContain('type AdPageMode = "pending" | "empty" | "filled"');
     expect(client).toContain("state.hasEverFilled");

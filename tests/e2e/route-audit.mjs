@@ -223,7 +223,12 @@ await mapLimited(sitemapUrls, 12, async (sitemapUrl) => {
   const slots = tags(html, "aside").map(({ attrs }) => attrs).filter((attrs) => Object.hasOwn(attrs, "data-ad-placement"));
   const units = tags(html, "ins").map(({ attrs }) => attrs).filter((attrs) => attrs["data-ilws-ad-unit"] === "true");
   const placeholders = [...tags(html, "aside"), ...tags(html, "span")].map(({ attrs }) => attrs).filter((attrs) => attrs["data-ad-placeholder"] === "true");
-  for (const issue of indexedAdMarkupIssues({ slots, units, placeholders, enabled: process.env.EXPECT_ADSENSE_ENABLED !== "off" })) fail(path, issue);
+  for (const { attrs } of [...tags(html, "script"), ...tags(html, "link")]) {
+    if (/googlesyndication|doubleclick|fundingchoices|googleadservices/i.test(attrs.src ?? attrs.href ?? "")) {
+      fail(path, "static markup may contact an ad or consent endpoint");
+    }
+  }
+  for (const issue of indexedAdMarkupIssues({ slots, units, placeholders, enabled: false })) fail(path, issue);
 
   const ogUrl = metaContent(html, "property", "og:url");
   const ogTitle = metaContent(html, "property", "og:title");

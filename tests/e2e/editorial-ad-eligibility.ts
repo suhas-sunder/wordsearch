@@ -3,19 +3,21 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 import { SITE_URL, getRouteRecord, routeInventory } from "@/content/registry";
 import { AD_PLACEMENTS, ADSENSE_CLIENT, ADSENSE_SCRIPT_SRC, ADSENSE_UNITS } from "@/lib/monetization/adsense";
 import { draftEditorialRoutes, publishedEditorialExamples } from "../fixtures/editorial-ad-routes";
 
-const baseUrl = process.env.BASE_URL ?? "http://localhost:3000";
+const localExport = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const exportDir = process.env.EXPORT_DIR ?? "out";
-const enabled = process.env.EXPECT_ADSENSE_ENABLED !== "off";
+const enabled = process.env.EXPECT_ADSENSE_ENABLED === "on";
+const baseUrl = enabled ? SITE_URL : localExport;
 const adNetwork = /googlesyndication|doubleclick|googleadservices|pagead2|adsbygoogle/i;
 const adMarkup = /data-ad-(placement|placeholder|client|slot)=|data-ilws-ad[\w-]*=|adsbygoogle\.js|ad-page-frame|ad-below-header-region|ad-seo-region/;
+const nonSidebarPlacements = AD_PLACEMENTS.filter((placement) => !placement.startsWith("sidebar-"));
 const families = ["categories", "collections", "guides"];
 const viewports = [{ width: 390, height: 844 }, { width: 1600, height: 1000 }];
 const sitemap = await readFile(join(exportDir, "sitemap.xml"), "utf8");
-const nonSidebarPlacements = AD_PLACEMENTS.filter((placement) => !placement.startsWith("sidebar-"));
 
 const staticRoutes = await Promise.all(families.map(async (family) => {
   const files = await readdir(join(exportDir, family), { withFileTypes: true });
@@ -33,7 +35,7 @@ const staticRoutes = await Promise.all(families.map(async (family) => {
     assert.equal(canonical, `${SITE_URL}${path}`, `${path}: canonical`);
     assert.equal(sitemap.includes(`<loc>${canonical}</loc>`), !draft, `${path}: sitemap inclusion`);
     assert.deepEqual(placements, draft ? [] : [...AD_PLACEMENTS].sort(), `${path}: static placements`);
-    assert.deepEqual(unitSlots, enabled && !draft ? nonSidebarPlacements.map((placement) => ADSENSE_UNITS[placement].slot).sort() : [], `${path}: static unit IDs`);
+    assert.deepEqual(unitSlots, [], `${path}: static unit IDs`);
     if (draft) assert.doesNotMatch(html, adMarkup, `${path}: static ad markup`);
     return {
       path, publicationStatus: record.publicationStatus, indexable: record.indexable, robots, canonical, placements, unitSlots,
@@ -53,14 +55,8 @@ const browser = await chromium.launch();
 const boundaries = [];
 try {
   for (const viewport of viewports) {
-    const context = await browser.newContext({ viewport });
-    await context.route(adNetwork, async (route) => {
-      if (route.request().url() === ADSENSE_SCRIPT_SRC && enabled) {
-        await route.fulfill({ contentType: "application/javascript", body: "" });
-      } else {
-        await route.abort();
-      }
-    });
+    const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+    await guardLocalRequests(context, localExport, enabled ? { replayOrigin: SITE_URL, adScript: "" } : undefined);
     for (const path of [...draftEditorialRoutes, ...publishedEditorialExamples]) {
       const draft = draftEditorialRoutes.some((candidate) => candidate === path);
       const label = `${viewport.width}px ${path}`;

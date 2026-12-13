@@ -1,7 +1,14 @@
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 
-const baseUrl = process.env.BASE_URL ?? "http://localhost:3000";
-const adsenseEnabled = process.env.EXPECT_ADSENSE_ENABLED !== "off";
+const localExport = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+const adsenseEnabled = process.env.EXPECT_ADSENSE_ENABLED === "on";
+const approvedOrigin = "https://www.ilovewordsearch.com";
+const baseUrl = adsenseEnabled ? approvedOrigin : localExport;
+
+async function protect(context, adScript = "") {
+  return guardLocalRequests(context, localExport, adsenseEnabled ? { adScript, replayOrigin: approvedOrigin } : undefined);
+}
 const adsenseClient = "ca-pub-4810616735714570";
 const adsenseLoader = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`;
 const placementSlots = {
@@ -92,15 +99,8 @@ async function setAllUnitStatuses(page, status) {
 }
 
 for (const viewport of viewports) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
-  if (adsenseEnabled) {
-    await context.route("https://pagead2.googlesyndication.com/**", async (route) => {
-      await route.fulfill({
-        contentType: "application/javascript",
-        body: "window.__ilwsMockAdSenseLoaderLoads = (window.__ilwsMockAdSenseLoaderLoads || 0) + 1;"
-      });
-    });
-  }
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, serviceWorkers: "block" });
+  await protect(context, "window.__ilwsMockAdSenseLoaderLoads = (window.__ilwsMockAdSenseLoaderLoads || 0) + 1;");
   context.on("request", (request) => {
     if (/googlesyndication|doubleclick|googleadservices|pagead2|adsbygoogle/i.test(request.url())) {
       externalAdRequests.add(request.url());
@@ -207,10 +207,8 @@ for (const viewport of viewports) {
 
 if (adsenseEnabled) {
   async function openStatePage(width, route = "/", square = true) {
-    const context = await browser.newContext({ viewport: { width, height: 1000 } });
-    await context.route("https://pagead2.googlesyndication.com/**", async (requestRoute) => {
-      await requestRoute.fulfill({ contentType: "application/javascript", body: "" });
-    });
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, serviceWorkers: "block" });
+    await protect(context);
     const page = await context.newPage();
     await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
     await waitForRequestedUnits(page, expectedLivePlacements(width, square).length);
@@ -327,12 +325,8 @@ check(Math.abs((contentWidths.get(1280) ?? 0) - (contentWidths.get(1600) ?? -100
 check(Math.abs((contentWidths.get(1280) ?? 0) - (contentWidths.get(1920) ?? -100)) <= 2, "ultra-wide sidebars changed the generator content width");
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1600, height: 1000 }]) {
-  const context = await browser.newContext({ viewport });
-  if (adsenseEnabled) {
-    await context.route("https://pagead2.googlesyndication.com/**", async (route) => {
-      await route.fulfill({ contentType: "application/javascript", body: "" });
-    });
-  }
+  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+  await protect(context);
   context.on("request", (request) => {
     if (/googlesyndication|doubleclick|googleadservices|pagead2|adsbygoogle/i.test(request.url())) externalAdRequests.add(request.url());
   });
@@ -352,12 +346,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1600, height: 1000
   await context.close();
 }
 
-const printContext = await browser.newContext({ viewport: { width: 1280, height: 960 } });
-if (adsenseEnabled) {
-  await printContext.route("https://pagead2.googlesyndication.com/**", async (route) => {
-    await route.fulfill({ contentType: "application/javascript", body: "" });
-  });
-}
+const printContext = await browser.newContext({ viewport: { width: 1280, height: 960 }, serviceWorkers: "block" });
+await protect(printContext);
 const printPage = await printContext.newPage();
 await printPage.goto(`${baseUrl}/word-search-generator`, { waitUntil: "networkidle" });
 await printPage.emulateMedia({ media: "print" });
