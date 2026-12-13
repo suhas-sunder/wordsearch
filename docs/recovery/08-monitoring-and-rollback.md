@@ -154,9 +154,7 @@ seed moves.
 
 Two findings would reopen the investigation. A third has been checked and closed.
 
-1. **A manual action or security issue appears in Search Console.** Not checked as part
-   of this pack; the owner should confirm the Manual Actions and Security Issues reports
-   are clean. This is now the strongest remaining unchecked possibility.
+1. **A manual action or security issue appears in Search Console.** The owner confirmed both reports were clear on 2026-12-11. Reopen the diagnosis if either report changes.
 2. **The decline reverses without any deployment.** That would confirm the algorithmic
    reading, and nothing on this branch would deserve credit for it.
 
@@ -165,3 +163,22 @@ Management was last changed 2026-07-18, with no changes between 2026-10-01 and
 2026-12-09, and that the hidden-link injection is AI Labyrinth rather than Bot Fight
 Mode itself. The configuration predates the successful period and did not change during
 it, so it cannot explain a step change on 2026-11-13.
+
+
+## Expedited UI baseline · December 13, 2026
+
+Netlify identifies `160bb44c28198bf64ef65ab109ef048f1417d734`, deploy `6b1c80365ee56b543cc4fb15`, as the currently published commit. Use it as the immediate rollback reference for the expedited release. For each later weekly package, capture the deploy immediately preceding that package and keep the UI and advertising isolation fixes when reverting unrelated features.
+
+The owner's Personal Web Analytics MCP verified the December 1–10 pre-release baseline from its Google Search Console archive. Cohort CTR uses clicks divided by impressions and position is impression weighted. The other-site-pages row is a residual estimate from the property total and the collection's exact-URL report. Google may aggregate property and page impressions differently.
+
+| Google Web cohort | Clicks | Impressions | CTR | Avg. position |
+| --- | ---: | ---: | ---: | ---: |
+| Entire property | 297 | 5,922 | 5.02% | 19.98 |
+| Hard Printable Word Searches | 235 | 2,405 | 9.77% | 9.06 |
+| Other site pages, residual estimate | 62 | 3,517 | 1.76% | 27.45 |
+
+The collection was submitted and indexed on the December 9 inspection in the recovery archive. The December 13 rolling sweep observed 249 of 256 inspectable URLs, of which 198 were indexed, 51 excluded, and 7 inspectable URLs had unknown status. Of the exclusions, 21 were intentional and 30 actionable in the archive's classification. The sitemap contained 218 entries. Use the exact canonical URL to monitor the collection and preserve the inspectable inventory denominator for the rest of the site.
+
+AdSense archive data is hostname-level. Track actual impressions and page RPM for the approved production hostname and review preview-host observations alongside it. Keep collection-specific revenue and ad impressions marked unavailable until a separate page-level report supplies them. Store the private hostname revenue baseline outside Git. Collection traffic share cannot establish its revenue share.
+
+Use the exact live deployment timestamp to start post-release observations at the existing 7- and 28-day checkpoints. Compare complete periods over matched weekdays and report device and query mix, seasonal demand and overlapping Google search updates before attributing movement to a release. Keep automated browsing intercepted at the context level and use passive AdSense data from real visits. The maintainers share a weekly maximum of five intentional ad checks for this site.
