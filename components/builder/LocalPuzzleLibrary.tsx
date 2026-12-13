@@ -1,5 +1,7 @@
 "use client";
 
+import { FolderOpen, LibraryBig, Save, Trash2 } from "lucide-react";
+
 import { useEffect, useId, useState } from "react";
 import type { PuzzleRequest } from "@/lib/puzzle/types";
 import { decodePuzzleShareState } from "@/lib/share-state/state";
@@ -49,17 +51,17 @@ export function LocalPuzzleLibrary({ request, onOpen }: { request: Partial<Puzzl
     refresh();
   }
   return <details className="local-puzzle-library">
-    <summary>Saved puzzles on this device</summary>
+    <summary><LibraryBig size={17} aria-hidden="true" />Saved puzzles on this device</summary>
     <p>Save up to {puzzleLibraryLimit} named puzzle definitions, then reopen the exact seed and word list. This is separate from found-word progress and classroom presets.</p>
     <p className="control-help">Names, titles, words and seeds are stored unencrypted in this browser when you choose Save. Other people using this browser can read them. Nothing is uploaded or synchronized. Avoid saving sensitive classroom information on shared devices.</p>
     <label htmlFor={nameId}>Saved puzzle name</label>
     <input id={nameId} value={name} maxLength={80} onChange={(event) => setName(event.target.value)} />
-    <button type="button" className="secondary-button" disabled={!request || !name.trim() || library.kind !== "ready"} onClick={save}>Save puzzle on this device</button>
+    <button type="button" className="secondary-button" disabled={!request || !name.trim() || library.kind !== "ready"} onClick={save}><Save size={17} aria-hidden="true" />Save puzzle on this device</button>
     {library.kind === "loading" && <p>Checking saved puzzles…</p>}
     {library.kind === "unavailable" && <p>Device storage is unavailable. Puzzle creation still works.</p>}
     {library.kind === "invalid" && <p>The saved library is invalid or from an unsupported version. It will not be opened or overwritten. You can explicitly clear it below.</p>}
-    {library.kind === "ready" && (library.entries.length ? <ul>{library.entries.map((entry) => <li key={entry.id}><span>{entry.name}</span> <button type="button" className="secondary-button" aria-label={`Open saved puzzle ${entry.name}`} onClick={() => open(entry.id)}>Open</button> <button type="button" className="secondary-button" aria-label={`Delete saved puzzle ${entry.name}`} onClick={() => remove(entry.id)}>Delete</button></li>)}</ul> : <p>No named puzzles saved yet.</p>)}
-    {(library.kind === "invalid" || (library.kind === "ready" && library.entries.length > 0)) && <button type="button" className="secondary-button" onClick={clear}>Clear saved puzzle library</button>}
+    {library.kind === "ready" && (library.entries.length ? <ul>{library.entries.map((entry) => <li key={entry.id}><span>{entry.name}</span> <button type="button" className="secondary-button" aria-label={`Open saved puzzle ${entry.name}`} onClick={() => open(entry.id)}><FolderOpen size={17} aria-hidden="true" />Open</button> <button type="button" className="secondary-button" aria-label={`Delete saved puzzle ${entry.name}`} onClick={() => remove(entry.id)}><Trash2 size={17} aria-hidden="true" />Delete</button></li>)}</ul> : <p>No named puzzles saved yet.</p>)}
+    {(library.kind === "invalid" || (library.kind === "ready" && library.entries.length > 0)) && <button type="button" className="secondary-button" onClick={clear}><Trash2 size={17} aria-hidden="true" />Clear saved puzzle library</button>}
     {message && <p role="status">{message}</p>}
   </details>;
 }

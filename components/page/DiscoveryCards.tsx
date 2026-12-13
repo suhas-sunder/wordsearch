@@ -1,19 +1,26 @@
 import Link from "next/link";
 import type { DiscoveryLink } from "@/content/discovery";
-import { CategoryIcon } from "@/components/page/CategoryIcon";
+import { SiteIcon } from "@/components/layout/SiteIcon";
+
+export function DiscoveryCardContent({ href, title, description, meta }: DiscoveryLink) {
+  return (
+    <>
+      <SiteIcon href={href} size={20} />
+      <span className="catalog-card-copy">
+        <strong>{title}</strong>
+        <span>{description}</span>
+        {meta && <small>{meta}</small>}
+      </span>
+    </>
+  );
+}
 
 export function DiscoveryCards({ items, className = "" }: { items: DiscoveryLink[]; className?: string }) {
   return (
     <div className={`discovery-grid ${className}`.trim()}>
       {items.map((item) => (
-        <Link className="discovery-card" key={item.href} href={item.href}>
-          {item.meta && <span className="card-meta">{item.meta}</span>}
-          <strong className={item.categorySlug ? "category-title" : undefined}>
-            {item.categorySlug && <CategoryIcon slug={item.categorySlug} />}
-            {item.title}
-          </strong>
-          <span>{item.description}</span>
-          <small>Explore <span aria-hidden="true">→</span></small>
+        <Link className="discovery-card catalog-card" key={item.href} href={item.href}>
+          <DiscoveryCardContent {...item} />
         </Link>
       ))}
     </div>

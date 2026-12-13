@@ -1,5 +1,7 @@
+import { puzzleDisplayDescription } from "@/content/puzzle-display-copy";
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import type { PuzzleContentRecord } from "@/content/model";
 import { IndexablePage } from "@/components/page/IndexablePage";
 
@@ -25,7 +27,7 @@ export function CuratedPuzzlePage({ record, category, related = [] }: { record: 
     <IndexablePage
       title={record.title}
       h1={record.h1}
-      description={record.description}
+      description={puzzleDisplayDescription(record.slug, record.description)}
       intro={record.introduction}
       path={record.canonicalPath}
       words={puzzle.words}
@@ -62,9 +64,9 @@ export function CuratedPuzzlePage({ record, category, related = [] }: { record: 
       <section className="content-section site-shell">
         <h2>More puzzles and tools</h2>
         <div className="topic-list">
-          <Link href={category.path}>{category.title}</Link>
-          {related.map((item) => <Link key={item.id} href={item.path}>{item.title}</Link>)}
-          <Link href="/word-search-generator">Create a custom word search</Link>
+          <Link href={category.path}><SiteIcon href={category.path} />{category.title}</Link>
+          {related.map((item) => <Link key={item.id} href={item.path}><SiteIcon href={item.path} />{item.title}</Link>)}
+          <Link href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom word search</Link>
         </div>
       </section>
     </IndexablePage>

@@ -1,12 +1,13 @@
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { categories } from "@/content/categories";
 import { collections } from "@/content/collections";
 import { guides } from "@/content/guides";
 import { specialtyPresentation, specialtyRoutes } from "@/content/specialty";
 import { topics } from "@/content/topics";
 import { SeoSectionAd, type AdTemplate } from "@/components/layout/AdSlot";
-import { CategoryIcon } from "@/components/page/CategoryIcon";
+import { DiscoveryCardContent } from "@/components/page/DiscoveryCards";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
 import { generalPuzzleFaq } from "@/content/routes";
 
@@ -21,9 +22,9 @@ export function QuickLinks() {
     ["/word-search-generator", "Generator"]
   ];
   return (
-    <div className="quick-links" aria-label="Quick intent links">
-      {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
-    </div>
+    <nav className="quick-links" aria-label="Puzzle formats and audiences">
+      {links.map(([href, label]) => <Link key={href} href={href}><SiteIcon href={href} />{label}</Link>)}
+    </nav>
   );
 }
 
@@ -36,9 +37,8 @@ export function CategoryGrid() {
       </div>
       <div className="link-grid">
         {categories.filter((category) => category.publicationStatus === "published").map((category) => (
-          <Link key={category.slug} href={`/categories/${category.slug}`}>
-            <strong className="category-title"><CategoryIcon slug={category.slug} />{category.title}</strong>
-            <span>{category.description}</span>
+          <Link className="catalog-card" key={category.slug} href={`/categories/${category.slug}`}>
+            <DiscoveryCardContent href={`/categories/${category.slug}`} title={category.title} description={category.description} />
           </Link>
         ))}
       </div>
@@ -57,7 +57,7 @@ export function TopicStrip({ categorySegment }: { categorySegment?: string }) {
       </div>
       <div className="topic-list">
         {source.slice(0, 24).map((topic) => (
-          <Link key={topic.slug} href={`/word-searches/${topic.slug}`}>{topic.title}</Link>
+          <Link key={topic.slug} href={`/word-searches/${topic.slug}`}><SiteIcon href={`/word-searches/${topic.slug}`} />{topic.title}</Link>
         ))}
       </div>
     </section>
@@ -73,9 +73,8 @@ export function CollectionGrid() {
       </div>
       <div className="link-grid compact">
         {collections.filter((collection) => collection.publicationStatus === "published").map((collection) => (
-          <Link key={collection.slug} href={`/collections/${collection.slug}`}>
-            <strong>{collection.title}</strong>
-            <span>{collection.description}</span>
+          <Link className="catalog-card" key={collection.slug} href={`/collections/${collection.slug}`}>
+            <DiscoveryCardContent href={`/collections/${collection.slug}`} title={collection.title} description={collection.description} meta={`${collection.relatedTopics.length} puzzles`} />
           </Link>
         ))}
       </div>
@@ -92,10 +91,10 @@ export function SpecialtyGrid() {
       </div>
       <div className="link-grid compact">
         {specialtyRoutes.map((route) => (
-          <DocumentLink key={route.slug} href={`/specialty/${route.slug}`} data-specialty-readiness={route.implementation}>
-            <strong>{specialtyPresentation(route).title}</strong>
-            <span>{route.implementation === "scaffold" ? "Format not available yet" : "Experimental — review limitations"}</span>
-            <span>{route.status.replace("This scaffold", "This preview")}</span>
+          <DocumentLink className="catalog-card" key={route.slug} href={`/specialty/${route.slug}`} data-specialty-readiness={route.implementation}>
+            <DiscoveryCardContent href={`/specialty/${route.slug}`} title={specialtyPresentation(route).title}
+              description={route.implementation === "scaffold" ? "Format not available yet" : "Experimental — review limitations"}
+              meta={route.status.replace("This scaffold", "This preview")} />
           </DocumentLink>
         ))}
       </div>
@@ -112,9 +111,8 @@ export function GuideGrid() {
       </div>
       <div className="link-grid compact">
         {guides.filter((guide) => guide.publicationStatus === "published").map((guide) => (
-          <Link key={guide.slug} href={`/guides/${guide.slug}`}>
-            <strong>{guide.title}</strong>
-            <span>{guide.description}</span>
+          <Link className="catalog-card" key={guide.slug} href={`/guides/${guide.slug}`}>
+            <DiscoveryCardContent href={`/guides/${guide.slug}`} title={guide.title} description={guide.description} />
           </Link>
         ))}
       </div>
@@ -162,11 +160,11 @@ export function SearchTools() {
     <PuzzleSearch label="Search the puzzle catalog" />
     <div className="section-heading"><h2>All tools</h2></div>
     <div className="topic-list">
-      <Link href="/word-search-generator">Word Search Generator</Link>
-      <Link href="/free-printable-word-searches">Printable Word Searches</Link>
-      <Link href="/online-word-search">Online Word Search</Link>
-      <Link href="/word-search-pdf">Word Search PDFs</Link>
-      <DocumentLink href="/pack-builder">Worksheet pack builder</DocumentLink>
+      <Link href="/word-search-generator"><SiteIcon href="/word-search-generator" />Word Search Generator</Link>
+      <Link href="/free-printable-word-searches"><SiteIcon href="/free-printable-word-searches" />Printable Word Searches</Link>
+      <Link href="/online-word-search"><SiteIcon href="/online-word-search" />Online Word Search</Link>
+      <Link href="/word-search-pdf"><SiteIcon href="/word-search-pdf" />Word Search PDFs</Link>
+      <DocumentLink href="/pack-builder"><SiteIcon href="/pack-builder" />Worksheet pack builder</DocumentLink>
     </div>
   </section>;
 }

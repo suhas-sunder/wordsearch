@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const baseUrl = process.env.BASE_URL ?? "http://localhost:3000";
@@ -35,6 +36,7 @@ try {
       revokeObjectURL(url);
     };
   });
+  await guardLocalRequests(page.context(), baseUrl);
   await page.goto(`${baseUrl}/word-search-generator`, { waitUntil: "networkidle" });
   const toolbar = page.locator(".output-preview-toolbar");
   const actionGroup = toolbar.locator(".preview-toolbar-actions");
@@ -186,6 +188,7 @@ try {
     { width: 667, height: 320 }
   ]) {
     const responsivePage = await browser.newPage({ viewport });
+    await guardLocalRequests(responsivePage.context(), baseUrl);
     await responsivePage.goto(`${baseUrl}/word-search-generator`, { waitUntil: "networkidle" });
     const metrics = await responsivePage.evaluate(() => {
       const toolbar = document.querySelector(".output-preview-toolbar");
@@ -203,6 +206,32 @@ try {
     if (metrics.clippedLabels) failures.push(`${viewport.width}x${viewport.height} clips ${metrics.clippedLabels} preview labels`);
     await responsivePage.close();
   }
+  for (const width of [390, 1440]) {
+    const curatedPage = await browser.newPage({ viewport: { width, height: 900 } });
+    await guardLocalRequests(curatedPage.context(), baseUrl);
+    await curatedPage.goto(`${baseUrl}/word-searches/animals/dog-word-search`, { waitUntil: "networkidle" });
+    const actions = curatedPage.getByRole("group", { name: "Preview actions" });
+    const print = actions.getByRole("button", { name: "Print this puzzle" });
+    const pdf = actions.getByRole("button", { name: "Download PDF" });
+    await print.waitFor();
+    const sheet = await curatedPage.locator(".preview-paper-single").boundingBox();
+    const settings = curatedPage.getByRole("group", { name: "Paper and layout settings" });
+    if ((await print.boundingBox()).y >= sheet.y || (await pdf.boundingBox()).y >= sheet.y) {
+      failures.push(`${width}px curated preview puts print/download below the worksheet`);
+    }
+    if ((await settings.boundingBox()).y < sheet.y + sheet.height) {
+      failures.push(`${width}px curated paper settings precede the worksheet`);
+    }
+    await settings.getByLabel("Paper").selectOption("a4");
+    await pdf.click();
+    const pdfDialog = curatedPage.getByRole("dialog", { name: "Download PDF" });
+    await pdfDialog.waitFor();
+    if ((await pdfDialog.getByLabel("Paper size").inputValue()) !== "a4") {
+      failures.push(`${width}px relocated paper settings no longer update the PDF options`);
+    }
+    await curatedPage.close();
+  }
+
 } finally {
   await browser.close();
 }
@@ -212,4 +241,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("Printable preview audit passed replace-in-place answers, separated output composition, Share/keyboard access, 1/2-page PDFs, object URL cleanup, and 8 responsive viewports.");
+console.log("Printable preview audit passed replace-in-place answers, separated output composition, Share/keyboard access, 1/2-page PDFs, object URL cleanup, 8 responsive viewports, and early curated print/PDF controls.");

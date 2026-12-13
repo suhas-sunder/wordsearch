@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 
 const baseUrl = process.env.BASE_URL ?? "http://localhost:3231";
 const foodCategory = "/categories/food-and-drink-word-searches";
@@ -21,11 +22,29 @@ async function checkCategoryIcons(locator, surface, viewportWidth) {
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport });
+    await guardLocalRequests(page.context(), baseUrl);
     const runtimeErrors = [];
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
 
     await page.goto(baseUrl, { waitUntil: "networkidle" });
     await checkCategoryIcons(page.locator('.discovery-card[href^="/categories/"]'), "homepage", viewport.width);
+    for (const expected of [
+      ["animals/dog-word-search", "dog"], ["animals/wild-cats-word-search", "cat"],
+      ["science/biology-word-search", "microscope"], ["geography/world-capitals-word-search", "globe"],
+      ["history/ancient-egypt-word-search", "landmark"], ["travel/road-trip-word-search", "car"],
+      ["music/musical-instruments-word-search", "music"], ["books-and-reading/reading-word-search", "book-open"],
+      ["art/painting-word-search", "palette"], ["math/fractions-word-search", "calculator"], ["sports/swimming-word-search", "waves"]
+    ]) {
+      const [slug, icon] = expected;
+      if (await page.locator('.discovery-card[href="/word-searches/' + slug + '"] svg.lucide-' + icon).count() !== 1) {
+        failures.push(`${viewport.width}px featured puzzle ${slug} is missing ${icon}`);
+      }
+    }
+    for (const selector of [".hero-choice-panel a", ".audience-grid a", ".tool-grid a", ".footer-nav-link"]) {
+      if ((await page.locator(selector).evaluateAll((links) => links.filter((link) => link.querySelectorAll("svg[data-site-icon]").length !== 1).length)).length) {
+        failures.push(`${viewport.width}px missing or duplicate icons in ${selector}`);
+      }
+    }
     const categoryCards = page.locator(`.discovery-card[href="${foodCategory}"]`);
     if (await categoryCards.locator(`svg[data-category-icon="food-and-drink-word-searches"]`).count() !== 1) {
       failures.push(`${viewport.width}px homepage food category card is missing its semantic icon`);

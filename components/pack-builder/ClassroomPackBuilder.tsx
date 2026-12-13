@@ -1,5 +1,7 @@
 "use client";
 
+import { FileDown, FolderOpen, LibraryBig, Save, Shuffle, Trash2 } from "lucide-react";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./ClassroomPackBuilder.module.css";
 import { buildClassroomPack } from "@/lib/pack/classroom-pack";
@@ -118,7 +120,7 @@ export function ClassroomPackBuilder() {
       <form onSubmit={onSubmit} noValidate className={styles.form} aria-busy={busy}>
         <div><label className={label} htmlFor="pack-title">Pack title</label><input className={control} id="pack-title" value={title} onChange={(event) => setTitle(event.target.value)} aria-describedby="title-help" /><p id="title-help" className={styles.help}>Up to 80 letters, numbers, apostrophes or hyphens; use single spaces and no spaces at either end.</p></div>
         <div><label className={label} htmlFor="pack-words">Words or phrases</label><textarea className={control} id="pack-words" rows={8} value={wordsText} onChange={(event) => setWordsText(event.target.value)} aria-describedby="words-help" /><p id="words-help" className={styles.help}>Enter 2–30 different words or phrases, one per line. Use English letters and single spaces; 2–14 letters per entry. No blank lines or punctuation. A 9-point minimum grid type size applies; lists that cannot fit will be rejected.</p></div>
-        <div><label className={label} htmlFor="pack-seed">Base seed</label><input className={control} id="pack-seed" value={seed} onChange={(event) => setSeed(event.target.value)} aria-describedby="seed-help" /><div className={styles.presetActions}><button type="button" className={`secondary-button ${styles.seedButton}`} aria-label="Choose for me: Base seed" aria-describedby="seed-help" onClick={chooseSeed}>Choose for me</button></div><p id="seed-help" className={styles.help}>Choose a code, or let us choose one. Use 1–64 letters, numbers, underscores or hyphens. Keep it with the same title and word list to recreate this set.</p></div>
+        <div><label className={label} htmlFor="pack-seed">Base seed</label><input className={control} id="pack-seed" value={seed} onChange={(event) => setSeed(event.target.value)} aria-describedby="seed-help" /><div className={styles.presetActions}><button type="button" className={`secondary-button ${styles.seedButton}`} aria-label="Choose for me: Base seed" aria-describedby="seed-help" onClick={chooseSeed}><Shuffle size={17} aria-hidden="true" />Choose for me</button></div><p id="seed-help" className={styles.help}>Choose a code, or let us choose one. Use 1–64 letters, numbers, underscores or hyphens. Keep it with the same title and word list to recreate this set.</p></div>
         <div className={styles.options}>
           <div><label className={label} htmlFor="pack-count">Puzzles</label><select className={control} id="pack-count" value={count} onChange={(event) => setCount(Number(event.target.value) as 5 | 10 | 20)}><option value={5}>5 puzzles</option><option value={10}>10 puzzles</option><option value={20}>20 puzzles</option></select></div>
           <div><label className={label} htmlFor="pack-paper">Paper size</label><select className={control} id="pack-paper" value={paperSize} onChange={(event) => setPaperSize(event.target.value as PaperSize)}><option value="letter">US Letter</option><option value="a4">A4</option></select></div>
@@ -133,15 +135,15 @@ export function ClassroomPackBuilder() {
           <legend>Local classroom presets</legend>
           <p className={styles.help}>Save stores the exact title, word list, seed and output choices on this device. Up to five titles; saving an existing title replaces it. Other people using this browser can read them. Nothing is uploaded or saved automatically.</p>
           <div className={styles.presetActions}>
-            <button type="button" onClick={() => presetAction("save")}>Save preset on this device</button>
-            <button type="button" onClick={() => presetAction("show")}>Show saved presets</button>
-            <button type="button" onClick={() => presetAction("clear")}>Delete saved presets</button>
+            <button type="button" onClick={() => presetAction("save")}><Save size={17} aria-hidden="true" />Save preset on this device</button>
+            <button type="button" onClick={() => presetAction("show")}><LibraryBig size={17} aria-hidden="true" />Show saved presets</button>
+            <button type="button" onClick={() => presetAction("clear")}><Trash2 size={17} aria-hidden="true" />Delete saved presets</button>
           </div>
-          {presets.length > 0 && <ul>{presets.map((preset) => <li key={preset.input.title}><button type="button" onClick={() => loadPreset(preset)}>Load {preset.input.title}</button></li>)}</ul>}
+          {presets.length > 0 && <ul>{presets.map((preset) => <li key={preset.input.title}><button type="button" onClick={() => loadPreset(preset)}><FolderOpen size={17} aria-hidden="true" />Load {preset.input.title}</button></li>)}</ul>}
         </fieldset>
         {error && <p role="alert" className={styles.error}>{error}</p>}
         <p role="status" aria-live="polite" className={styles.status}>{status}</p>
-        <button type="submit" disabled={busy} className={styles.button}>{busy ? "Preparing PDF…" : "Download PDF pack"}</button>
+        <button type="submit" disabled={busy} className={styles.button}><FileDown size={17} aria-hidden="true" />{busy ? "Preparing PDF…" : "Download PDF pack"}</button>
       </form>
     </div>
   );

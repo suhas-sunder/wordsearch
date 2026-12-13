@@ -1,5 +1,6 @@
 import { SearchTools } from "@/components/page/PageSections";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell } from "@/components/layout/AdSlot";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -62,11 +63,11 @@ export default function TopicsPage() {
             <h2>All topics from A to Z</h2>
             <p>Use the title list for a specific subject, or <Link href="/categories">browse the category hubs</Link> for related groups.</p>
           </div>
-          <div className="topic-list">
+          <div className="link-grid compact">
             {publishedTopics.map((topic) => (
-              <Link key={topic.slug} href={`/word-searches/${topic.slug}`}>
-                <strong>{topic.title}</strong>
-                <span>{topic.difficulty} · {topic.words.length} words</span>
+              <Link className="catalog-card" key={topic.slug} href={`/word-searches/${topic.slug}`}>
+                <SiteIcon href={`/word-searches/${topic.slug}`} size={20} />
+                <span className="catalog-card-copy"><strong>{topic.title}</strong><small>{topic.difficulty} · {topic.words.length} words</small></span>
               </Link>
             ))}
           </div>
@@ -78,7 +79,7 @@ export default function TopicsPage() {
             <h2>Create a custom word search</h2>
             <p>Use your own reviewed terms when none of the published topics fits. The generator preserves one seed across its play, print, PDF, answer, share, and QR outputs.</p>
           </div>
-          <Link className="primary-button" href="/word-search-generator">Open the generator</Link>
+          <Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Open the generator</Link>
         </section>
         <SearchTools />
 </main>

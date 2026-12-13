@@ -1,16 +1,17 @@
 "use client";
 
-import { DocumentLink } from "@/components/layout/DocumentLink";
-
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, Search } from "lucide-react";
-import { helpNavigation, primaryNavigation, secondaryNavigation } from "@/content/navigation";
+import { Search } from "lucide-react";
+import { DocumentLink } from "@/components/layout/DocumentLink";
 import { BrandIdentity } from "@/components/layout/BrandIdentity";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
+import { helpNavigation, primaryNavigation, secondaryNavigation } from "@/content/navigation";
 import styles from "./SiteHeader.module.css";
 import { ThemeToggle } from "./ThemeToggle";
+import { useNavigationPlacement } from "./useNavigationPlacement";
 
 function isCurrent(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -20,42 +21,44 @@ function isCurrent(pathname: string, href: string) {
 function NavLink({ href, label, pathname, documentNavigation = false }: { href: string; label: string; pathname: string; documentNavigation?: boolean }) {
   const current = isCurrent(pathname, href);
   // Trust and search destinations must not inherit provider-owned Auto Ads.
-  if (documentNavigation) return <DocumentLink href={href} aria-current={current ? "page" : undefined} className={current ? "active" : undefined}>{label}</DocumentLink>;
+  const Nav = documentNavigation ? DocumentLink : Link;
   return (
-    <Link href={href} aria-current={current ? "page" : undefined} className={current ? "active" : undefined}>
-      {label}
-    </Link>
+    <Nav href={href} aria-current={current ? "page" : undefined} className={current ? "active" : undefined}>
+      <SiteIcon href={href} />{label}
+    </Nav>
   );
-}
-
-function MenuLabel() {
-  return <><Menu size={20} aria-hidden="true" /><span>More</span><ChevronDown size={15} aria-hidden="true" /></>;
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [managed, setManaged] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
+  const trigger = useRef<HTMLElement>(null);
 
+  useNavigationPlacement(open, header, panel);
+
+  useEffect(() => setManaged(true), []);
   useEffect(() => {
     menu.current?.removeAttribute("open");
   }, [pathname]);
 
   useEffect(() => {
-    function outside(event: globalThis.MouseEvent) {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) menu.current?.removeAttribute("open");
+    if (!open) return;
+    panel.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus({ preventScroll: true });
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) closeMenu(panel.current?.contains(document.activeElement));
     }
-    document.addEventListener("click", outside);
-    return () => document.removeEventListener("click", outside);
-  }, []);
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
 
-  function openSearch(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    returnFocus.current = event.currentTarget;
-    if (menu.current) menu.current.open = true;
-    window.requestAnimationFrame(() => header.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus());
+  function closeMenu(restore = false) {
+    if (!menu.current?.open) return;
+    menu.current.open = false;
+    if (restore) trigger.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -63,48 +66,44 @@ export function SiteHeader() {
       onKeyDown={(event) => {
         if (event.key === "Escape" && menu.current?.open) {
           event.preventDefault();
-          menu.current.open = false;
-          (returnFocus.current ?? menu.current.querySelector("summary"))?.focus();
+          closeMenu(true);
         }
       }}
-      onSubmitCapture={(event) => {
-        if ((event.target as HTMLFormElement).querySelector<HTMLInputElement>('input[type="search"]')?.value.trim()) menu.current?.removeAttribute("open");
-      }}
-      onClickCapture={(event) => {
-        const link = (event.target as Element).closest("a");
-        if (link && menu.current?.contains(link)) menu.current.removeAttribute("open");
+      onBlur={(event) => {
+        if (event.relatedTarget instanceof Node && !header.current?.contains(event.relatedTarget)) closeMenu();
       }}>
       <div className={`site-shell ${styles.content}`}>
-      <div className={`header-inner ${styles.row}`}>
-        <Link className="brand" href="/" aria-label="I Love Word Search home">
-          <BrandIdentity />
-        </Link>
-        <nav className={`desktop-nav ${styles.primary}`} aria-label="Primary navigation">
-          {primaryNavigation.slice(0, 5).map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}
-        </nav>
-        <div className={styles.actions}>
-          <Link className={`header-search ${styles.search}`} href="/search" aria-label="Search word searches" onClick={openSearch}>
-            <Search size={18} aria-hidden="true" />
+        <div className={`header-inner ${styles.row}`}>
+          <Link className="brand" href="/" aria-label="I Love Word Search home" onClick={() => closeMenu()}>
+            <BrandIdentity />
           </Link>
-          <ThemeToggle />
-          {/* Inert intrinsic-size spacer for the real disclosure below. It
-              follows enlarged text without fixing or clipping its label. */}
-          <span className={styles.reserve} aria-hidden="true"><MenuLabel /></span>
-        </div>
-      </div>
-        <details className={styles.menu} ref={menu}>
-          <summary className={styles.trigger} aria-label="More: open navigation menu" onClick={(event) => { returnFocus.current = event.currentTarget; }}>
-            <MenuLabel />
-          </summary>
-          <div className={styles.panel}>
-            <PuzzleSearch compact label="Search from the menu" />
-            <nav className={styles.groups} aria-label="All site navigation">
-              <div><strong>Find a puzzle</strong>{primaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}</div>
-              <div><strong>Formats and audiences</strong>{secondaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}<NavLink href="/topics" label="All topics" pathname={pathname} /></div>
-              <div><strong>About and help</strong>{helpNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} documentNavigation />)}</div>
-            </nav>
+          <nav className={`desktop-nav ${styles.primary}`} aria-label="Primary navigation">
+            {primaryNavigation.slice(0, 5).map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}
+          </nav>
+          <div className={styles.actions}>
+            <ThemeToggle />
+            <details className={styles.menu} ref={menu} data-managed={managed || undefined} onToggle={(event) => setOpen(event.currentTarget.open)}>
+              <summary className={styles.trigger} data-site-menu-trigger aria-controls="site-menu-panel" aria-label="Search word searches" ref={trigger}>
+                <Search size={18} aria-hidden="true" />
+                <span className={styles.searchLabel}>Search</span>
+              </summary>
+              <div id="site-menu-panel" className={styles.panel} ref={panel}
+                onSubmitCapture={(event) => {
+                  if ((event.target as HTMLFormElement).querySelector<HTMLInputElement>('input[type="search"]')?.value.trim()) closeMenu(true);
+                }}
+                onClick={(event) => {
+                  if ((event.target as Element).closest("a")) closeMenu(true);
+                }}>
+                <PuzzleSearch compact label="Find a word search" onSelect={() => closeMenu(true)} />
+                <nav className={styles.groups} aria-label="All site navigation">
+                  <div><strong>Find a puzzle</strong>{primaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}</div>
+                  <div><strong>Formats and audiences</strong>{secondaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}<NavLink href="/topics" label="All topics" pathname={pathname} /></div>
+                  <div><strong>About and help</strong>{helpNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} documentNavigation />)}</div>
+                </nav>
+              </div>
+            </details>
           </div>
-        </details>
+        </div>
       </div>
     </header>
   );

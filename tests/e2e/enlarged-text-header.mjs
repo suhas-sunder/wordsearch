@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 
 const base = process.env.BASE_URL;
 const output = process.env.ENLARGED_TEXT_OUTPUT;
@@ -9,9 +10,10 @@ await mkdir(output, { recursive: true });
 const browser = await chromium.launch();
 const rows = [];
 try {
-  for (const width of [320, 390, 768, 1024, 1280, 1600]) for (const theme of ["light", "dark"]) {
+  for (const width of [320, 390, 768, 1024, 1280, 1600, 1920]) for (const theme of ["light", "dark"]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme: theme });
     try {
+      await guardLocalRequests(page.context(), base);
       await page.goto(`${base}/about`, { waitUntil: "networkidle" });
       await page.locator(".theme-toggle:not(:disabled)").waitFor();
       for (const percent of [100, 200]) {
@@ -37,13 +39,13 @@ try {
           assert.ok(Math.min(first.right, second.right) <= Math.max(first.x, second.x) + 1 || Math.min(first.bottom, second.bottom) <= Math.max(first.y, second.y) + 1, `${first.label}/${second.label} overlap`);
         }
         for (const item of state.footer) assert.ok(item.x >= -1 && item.right <= width + 1, `${item.label} footer remains within viewport`);
-        const trigger = page.locator('header summary[aria-label="More: open navigation menu"]');
+        const trigger = page.locator('header [data-site-menu-trigger]');
         const visibleLabel = (await trigger.innerText()).trim();
-        assert.ok((await trigger.getAttribute("aria-label")).includes("More"), "accessible name retains the visible More label");
+        assert.equal(await trigger.getAttribute("aria-label"), "Search word searches");
         if (visibleLabel) assert.ok((await trigger.getAttribute("aria-label")).toLowerCase().includes(visibleLabel.toLowerCase()), "visible label occurs in accessible name");
         await trigger.focus(); await page.keyboard.press("Enter");
         const panel = page.getByRole("navigation", { name: "All site navigation" });
-        assert.equal(await panel.isVisible(), true);
+        await panel.waitFor();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, "open menu also fits");
         await page.keyboard.press("Escape");
         assert.equal(await panel.isVisible(), false);
@@ -52,8 +54,8 @@ try {
         const toggle = page.locator(".theme-toggle");
         await toggle.focus(); const label = await toggle.getAttribute("aria-label"); await page.keyboard.press("Enter");
         assert.notEqual(await toggle.getAttribute("aria-label"), label, "keyboard theme control works");
-        await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
-        assert.equal(await toggle.getAttribute("aria-label"), label, "full keyboard cycle restores original preference");
+        await page.keyboard.press("Enter");
+        assert.equal(await toggle.getAttribute("aria-label"), label, "second keyboard press restores the initial theme");
         assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
         rows.push({ width, theme, percent, ...state });
       }
@@ -63,13 +65,14 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, javaScriptEnabled: false });
     try {
       page.setDefaultTimeout(20_000);
+      await guardLocalRequests(page.context(), base);
       await page.goto(`${base}/about`, { timeout: 20_000 });
       // addStyleTag waits for an in-page load callback, which cannot run when
       // scripts are disabled. A synchronous inspector DOM edit simulates the
       // user's text-size preference without enabling application JavaScript.
       await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
       assert.equal(await page.locator("html").evaluate((node) => getComputedStyle(node).fontSize), "32px");
-      await page.locator('header summary[aria-label="More: open navigation menu"]').focus(); await page.keyboard.press("Enter");
+      await page.locator('header [data-site-menu-trigger]').focus(); await page.keyboard.press("Enter");
       assert.equal(await page.getByRole("navigation", { name: "All site navigation" }).isVisible(), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
       assert.equal(await page.locator(".theme-toggle").isDisabled(), true);

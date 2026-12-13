@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, relative, isAbsolute } from "node:path";
 import { chromium } from "playwright";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3394";
@@ -57,8 +58,8 @@ const browser = await chromium.launch({ headless: true, args: ["--mute-audio"] }
 try {
   for (const theme of ["light", "dark"]) {
     for (const viewport of viewports) {
-      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.deviceScaleFactor, colorScheme: theme, reducedMotion: "reduce", acceptDownloads: true });
-      await context.route("https://pagead2.googlesyndication.com/**", (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
+      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.deviceScaleFactor, colorScheme: theme, reducedMotion: "reduce", acceptDownloads: true, serviceWorkers: "block" });
+      await guardLocalRequests(context, base);
       for (const [name, path] of routes) {
         const page = await context.newPage();
         const row = { name, path, theme, viewport, screenshots: [], failures: [], notices: [], runtimeErrors: [] };
@@ -216,7 +217,7 @@ try {
             }
           }
           if (name === "home") {
-            await page.locator('summary[aria-label="More: open navigation menu"]').focus();
+            await page.locator('[data-site-menu-trigger]').focus();
             await page.keyboard.press("Enter");
             await page.getByRole("navigation", { name: "All site navigation" }).waitFor();
             const menuAxe = await new AxeBuilder({ page }).include("header").analyze();

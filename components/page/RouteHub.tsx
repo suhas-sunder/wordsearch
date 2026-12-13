@@ -1,6 +1,7 @@
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import { FaqBlock, SearchTools } from "@/components/page/PageSections";
 import Link from "next/link";
+import { SectionLabel, SiteIcon } from "@/components/layout/SiteIcon";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { DiscoveryCards } from "@/components/page/DiscoveryCards";
@@ -298,13 +299,13 @@ export function RouteHub({ page }: { page: SitePage }) {
         <Breadcrumbs items={[{ label: page.h1 }]} />
         <section className="hub-hero site-shell">
         <div>
-          <span className="eyebrow">{config.eyebrow} · {reviewedPuzzleCount} reviewed puzzles</span>
+          <SectionLabel href={`/${page.slug}`}>{config.eyebrow} · {reviewedPuzzleCount} reviewed puzzles</SectionLabel>
           <h1>{page.h1}</h1>
           <p className="value-prop">{page.description}</p>
           <div className="hero-actions">
-            <Link className="primary-button" href={config.primary.href}>{config.primary.label}</Link>
-            <Link className="secondary-button" href={config.secondary.href}>{config.secondary.label}</Link>
-            {["word-searches-for-teachers", "word-search-worksheets"].includes(page.slug) && <DocumentLink className="secondary-button" href="/pack-builder">Create a worksheet pack</DocumentLink>}
+            <Link className="primary-button" href={config.primary.href}><SiteIcon href={`/${page.slug}`} />{config.primary.label}</Link>
+            <Link className="secondary-button" href={config.secondary.href}><SiteIcon href={config.secondary.href} />{config.secondary.label}</Link>
+            {["word-searches-for-teachers", "word-search-worksheets"].includes(page.slug) && <DocumentLink className="secondary-button" href="/pack-builder"><SiteIcon href="/pack-builder" />Create a worksheet pack</DocumentLink>}
           </div>
         </div>
         <aside className="intent-panel" aria-label={`${page.h1} features`}>
@@ -353,8 +354,8 @@ export function RouteHub({ page }: { page: SitePage }) {
           <p>Find a real puzzle, category, collection, or guide. If nothing matches, create a custom word search from your own list.</p>
         </div>
         <div className="hero-actions">
-          <DocumentLink className="primary-button" href="/search">Search puzzles</DocumentLink>
-          <Link className="secondary-button" href="/word-search-generator">Open the generator</Link>
+          <DocumentLink className="primary-button" href="/search"><SiteIcon href="/search" />Search puzzles</DocumentLink>
+          <Link className="secondary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Open the generator</Link>
         </div>
       </section>
       <SearchTools />

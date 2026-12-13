@@ -73,29 +73,21 @@ export function IndexablePage({
       <JsonLd data={breadcrumbJsonLd(breadcrumbItems, path)} />
       <MonetizedPageShell template={adTemplate}>
         <main>
-          <Breadcrumbs items={breadcrumbs.length ? breadcrumbs : [{ label: h1 }]} />
+          <Breadcrumbs items={breadcrumbItems} />
           <section className="hero site-shell">
             <div className="hero-copy">
               <h1>{h1}</h1>
               <p className="value-prop">{description}</p>
               {toolStatus && <div className={styles.toolStatus} role="note" aria-label="Format readiness"><strong>{toolStatus.label}</strong><p>{toolStatus.description}</p></div>}
-              <QuickLinks />
-            </div>
-            <div className="hero-visual" aria-hidden="true">
-              <div className="mini-sheet">
-                <span>WORD SEARCH</span>
-                <div className="mini-grid">
-                  {Array.from({ length: 49 }, (_, index) => <i key={index}>{["W", "O", "R", "D", "S", "E", "A"][index % 7]}</i>)}
-                </div>
-              </div>
             </div>
           </section>
           <section className="site-shell above-fold-builder">
-            <DeferredWordSearchBuilder initialRequest={request} persistState={persistBuilderState} />
+            <DeferredWordSearchBuilder initialRequest={request} persistState={persistBuilderState} prioritizePreview={adTemplate === "curated-puzzle"} />
           </section>
           <BelowHeaderAd template={adTemplate} />
           <section className="content-section site-shell intro-section">
             <p>{intro}</p>
+            <QuickLinks />
           </section>
           {children}
           <EditorialModules modules={modules} faq={faq} adTemplate={adTemplate} />

@@ -1,6 +1,9 @@
+import { puzzleDisplayDescription } from "@/content/puzzle-display-copy";
+import { DiscoveryCardContent } from "@/components/page/DiscoveryCards";
 import { SearchTools } from "@/components/page/PageSections";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -62,7 +65,7 @@ export default async function CategoryPage({ params }: Props) {
           <aside className="intent-panel">
             <strong>Need different vocabulary?</strong>
             <p>Use your own list while keeping print, PDF, answers, play, share, and QR output aligned.</p>
-            <Link className="primary-button" href="/word-search-generator">Open the generator</Link>
+            <Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Open the generator</Link>
           </aside>
         </section>
 
@@ -75,10 +78,8 @@ export default async function CategoryPage({ params }: Props) {
           </div>
           <div className="link-grid">
             {topics.map((topic) => (
-              <Link key={topic.slug} href={`/word-searches/${topic.slug}`}>
-                <strong>{topic.title}</strong>
-                <span>{topic.description}</span>
-                <small>{topic.difficulty} · Online · Print · PDF · Answers</small>
+              <Link className="catalog-card" key={topic.slug} href={`/word-searches/${topic.slug}`}>
+                <DiscoveryCardContent href={`/word-searches/${topic.slug}`} title={topic.title} description={puzzleDisplayDescription(topic.slug, topic.description)} meta={topic.difficulty} />
               </Link>
             ))}
           </div>
@@ -96,9 +97,9 @@ export default async function CategoryPage({ params }: Props) {
         <section className="content-section site-shell">
           <h2>Related categories</h2>
           <div className="topic-list">
-            {related.map((item) => <Link key={item!.slug} href={`/categories/${item!.slug}`}>{item!.title}</Link>)}
-            <Link href="/categories">All categories</Link>
-            <Link href="/word-search-generator">Create a custom word search</Link>
+            {related.map((item) => <Link key={item!.slug} href={`/categories/${item!.slug}`}><SiteIcon href={`/categories/${item!.slug}`} />{item!.title}</Link>)}
+            <Link href="/categories"><SiteIcon href="/categories" />All categories</Link>
+            <Link href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom word search</Link>
           </div>
         </section>
 

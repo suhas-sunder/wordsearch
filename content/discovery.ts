@@ -8,7 +8,6 @@ export interface DiscoveryLink {
   title: string;
   description: string;
   meta?: string;
-  categorySlug?: string;
 }
 
 function topicLink(slug: string): DiscoveryLink {
@@ -17,8 +16,8 @@ function topicLink(slug: string): DiscoveryLink {
   return {
     href: `/word-searches/${topic.slug}`,
     title: topic.title,
-    description: topic.description,
-    meta: `${topic.difficulty} · Printable · Online`
+    description: topic.introduction ?? topic.description,
+    meta: topic.difficulty
   };
 }
 
@@ -28,9 +27,7 @@ function categoryLink(slug: string): DiscoveryLink {
   return {
     href: `/categories/${category.slug}`,
     title: category.title,
-    description: category.description,
-    meta: "Category",
-    categorySlug: category.slug
+    description: category.description
   };
 }
 
@@ -51,8 +48,7 @@ function guideLink(slug: string): DiscoveryLink {
   return {
     href: `/guides/${guide.slug}`,
     title: guide.title,
-    description: guide.description,
-    meta: "Reviewed guide"
+    description: guide.description
   };
 }
 

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import TopicPage from "@/app/word-searches/[category]/[topicSlug]/page";
 import { CuratedPuzzlePage } from "@/components/page/CuratedPuzzlePage";
+import { puzzleDisplayDescription } from "@/content/puzzle-display-copy";
 import type { PuzzleContentRecord } from "@/content/model";
 import { getSitemapRecords } from "@/content/registry";
 
@@ -35,7 +36,12 @@ describe("curated puzzle context", () => {
       const html = renderToStaticMarkup(await TopicPage({ params: Promise.resolve({ category, topicSlug }) }));
       expect(record.editorial.puzzleNote, record.canonicalPath).toBe(record.description);
       expect(record.editorial.wordListContext, record.canonicalPath).toBe(record.description);
-      expect(html, record.canonicalPath).toContain(paragraph(record.description, "value-prop"));
+      const visibleContext = puzzleDisplayDescription(record.slug, record.description);
+      expect(html, record.canonicalPath).toContain(paragraph(visibleContext, "value-prop"));
+      expect(html, record.canonicalPath).not.toContain(paragraph(visibleContext));
+      if (visibleContext !== record.description) {
+        expect(html, record.canonicalPath).not.toContain(paragraph(record.description, "value-prop"));
+      }
       expect(html, record.canonicalPath).not.toContain(paragraph(record.description));
       expect(html, record.canonicalPath).toContain(paragraph(record.introduction));
       const difficulty = renderToStaticMarkup(createElement("p", null,

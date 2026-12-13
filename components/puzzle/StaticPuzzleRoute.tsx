@@ -1,7 +1,8 @@
 "use client";
 
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import Link from "next/link";
-import { FileDown, Printer } from "lucide-react";
+import { FileDown, Printer, Pencil } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { OnlineSolver } from "@/components/puzzle/OnlineSolver";
 import { PrintablePuzzle } from "@/components/print/PrintablePuzzle";
@@ -192,10 +193,10 @@ export function StaticPuzzleRoute({ kind }: { kind: StaticPuzzleRouteKind }) {
       <main className={`utility-page site-shell content-section ${styles.invalid}`} data-utility-state="invalid">
         <h1>{recovery ? "Puzzle needs changes" : "Puzzle link not found"}</h1>
         <p>{recovery ? recovery.message : "The encoded puzzle link is incomplete, invalid, or no longer available. No fallback puzzle was generated."}</p>
-        {recovery && <p><Link href={recovery.href} prefetch={false}>Edit this puzzle</Link></p>}
+        {recovery && <p><Link href={recovery.href} prefetch={false} className="icon-text-link"><Pencil size={17} aria-hidden="true" />Edit this puzzle</Link></p>}
         <div className="hero-actions">
-          <Link className="primary-button" href="/word-search-generator">Create a puzzle</Link>
-          <Link className="secondary-button" href="/topics">Browse topics</Link>
+          <Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a puzzle</Link>
+          <Link className="secondary-button" href="/topics"><SiteIcon href="/topics" />Browse topics</Link>
         </div>
       </main>
     );
@@ -239,7 +240,7 @@ export function StaticPuzzleRoute({ kind }: { kind: StaticPuzzleRouteKind }) {
         </div>
         {options.qrCode && <p className={styles.qrStatus} role="status" aria-live="polite" aria-atomic="true" data-qr-readiness={qrFailed ? "error" : qrDataUrl ? "ready" : "preparing"}>
           <span>{qrFailed ? "The QR code could not be prepared." : qrDataUrl ? "QR code ready." : "Preparing QR code."}</span>
-          <a href={`?${serializePuzzleOutputOptions({ ...options, qrCode: false })}`}>Print without a QR code</a>
+          <a href={`?${serializePuzzleOutputOptions({ ...options, qrCode: false })}`} className="icon-text-link"><Printer size={17} aria-hidden="true" />Print without a QR code</a>
         </p>}
         {pdfStatus === "error" && <div className="output-error" role="alert"><strong>PDF failed.</strong> {pdfError}</div>}
         {printMessage && <p role="status">{printMessage}</p>}

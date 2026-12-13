@@ -1,3 +1,4 @@
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { SearchTools } from "@/components/page/PageSections";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -18,7 +19,7 @@ export default function GuidesIndex() {
       <main>
         <Breadcrumbs items={[{ label: "Guides" }]} />
       <section className="hub-hero site-shell">
-        <div><span className="eyebrow">{guides.filter((guide) => guide.publicationStatus === "published").length} reviewed guides</span><h1>Word Search Guides</h1><p className="value-prop">Clear guidance for making, printing, and solving word search puzzles.</p><div className="hero-actions"><Link className="primary-button" href="/guides/how-to-make-a-word-search">Start with the creation guide</Link><Link className="secondary-button" href="/word-search-generator">Open the generator</Link></div></div>
+        <div><span className="eyebrow">{guides.filter((guide) => guide.publicationStatus === "published").length} reviewed guides</span><h1>Word Search Guides</h1><p className="value-prop">Clear guidance for making, printing, and solving word search puzzles.</p><div className="hero-actions"><Link className="primary-button" href="/guides/how-to-make-a-word-search"><SiteIcon href="/guides/how-to-make-a-word-search" />Start with the creation guide</Link><Link className="secondary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Open the generator</Link></div></div>
         <aside className="intent-panel"><strong>Guide topics</strong><ul><li>Printing and PDF setup</li><li>Difficulty and word lists</li><li>Classroom and homeschool use</li></ul></aside>
       </section>
       <BelowHeaderAd template="guide" />

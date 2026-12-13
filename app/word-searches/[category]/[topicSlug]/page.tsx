@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { CuratedPuzzlePage } from "@/components/page/CuratedPuzzlePage";
 import { IndexablePage } from "@/components/page/IndexablePage";
 import { categories } from "@/content/categories";
@@ -87,7 +88,7 @@ export default async function TopicPage({ params }: Props) {
           <h2>Related Topics</h2>
         </div>
         <div className="topic-list">
-          {related.map((item) => <Link key={item.slug} href={`/word-searches/${item.slug}`}>{item.title}</Link>)}
+          {related.map((item) => <Link key={item.slug} href={`/word-searches/${item.slug}`}><SiteIcon href={`/word-searches/${item.slug}`} />{item.title}</Link>)}
         </div>
       </section>
     </IndexablePage>

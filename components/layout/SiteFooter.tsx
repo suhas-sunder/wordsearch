@@ -1,6 +1,7 @@
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import Link from "next/link";
-import { BookOpen, ExternalLink, FileDown, Grid3X3, Printer, ZoomIn } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { categories } from "@/content/categories";
 import { authors } from "@/content/model";
 import { BrandIdentity } from "@/components/layout/BrandIdentity";
@@ -18,36 +19,36 @@ export function SiteFooter() {
         </div>
         <div>
           <h2>Find puzzles</h2>
-          <Link href="/free-printable-word-searches">Printable puzzles</Link>
-          <Link href="/online-word-search">Play online</Link>
-          <Link href="/word-searches-for-kids">Kids</Link>
-          <Link href="/word-searches-for-adults">Adults</Link>
-          <Link href="/word-searches-for-teachers">Teachers</Link>
+          <Link className="footer-nav-link" href="/free-printable-word-searches"><SiteIcon href="/free-printable-word-searches" size={16} />Printable puzzles</Link>
+          <Link className="footer-nav-link" href="/online-word-search"><SiteIcon href="/online-word-search" size={16} />Play online</Link>
+          <Link className="footer-nav-link" href="/word-searches-for-kids"><SiteIcon href="/word-searches-for-kids" size={16} />Kids</Link>
+          <Link className="footer-nav-link" href="/word-searches-for-adults"><SiteIcon href="/word-searches-for-adults" size={16} />Adults</Link>
+          <Link className="footer-nav-link" href="/word-searches-for-teachers"><SiteIcon href="/word-searches-for-teachers" size={16} />Teachers</Link>
         </div>
         <div>
           <h2>Tools</h2>
-          <Link className="footer-tool-link" href="/word-search-generator"><Grid3X3 size={16} aria-hidden="true" /> Generator</Link>
-          <Link className="footer-tool-link" href="/word-search-pdf"><FileDown size={16} aria-hidden="true" /> PDF puzzles</Link>
-          <Link className="footer-tool-link" href="/large-print-word-searches"><ZoomIn size={16} aria-hidden="true" /> Large print</Link>
-          <Link className="footer-tool-link" href="/word-search-worksheets"><Printer size={16} aria-hidden="true" /> Worksheets</Link>
-          <Link className="footer-tool-link" href="/guides"><BookOpen size={16} aria-hidden="true" /> Guides</Link>
+          <Link className="footer-nav-link footer-tool-link" href="/word-search-generator"><SiteIcon href="/word-search-generator" size={16} />Generator</Link>
+          <Link className="footer-nav-link footer-tool-link" href="/word-search-pdf"><SiteIcon href="/word-search-pdf" size={16} />PDF puzzles</Link>
+          <Link className="footer-nav-link footer-tool-link" href="/large-print-word-searches"><SiteIcon href="/large-print-word-searches" size={16} />Large print</Link>
+          <Link className="footer-nav-link footer-tool-link" href="/word-search-worksheets"><SiteIcon href="/word-search-worksheets" size={16} />Worksheets</Link>
+          <Link className="footer-nav-link footer-tool-link" href="/guides"><SiteIcon href="/guides" size={16} />Guides</Link>
         </div>
         <div>
           <h2>Browse</h2>
-          <Link href="/topics">All topics</Link>
-          <Link href="/categories">All categories</Link>
+          <Link className="footer-nav-link" href="/topics"><SiteIcon href="/topics" size={16} />All topics</Link>
+          <Link className="footer-nav-link" href="/categories"><SiteIcon href="/categories" size={16} />All categories</Link>
           {categories.slice(0, 4).map((category) => (
-            <Link key={category.slug} href={`/categories/${category.slug}`}>{category.title.replace(" Word Searches", "")}</Link>
+            <Link className="footer-nav-link" key={category.slug} href={`/categories/${category.slug}`}><SiteIcon href={`/categories/${category.slug}`} size={16} />{category.title.replace(" Word Searches", "")}</Link>
           ))}
         </div>
         <div>
           <h2>Site</h2>
-          <DocumentLink href="/about">About</DocumentLink>
-          <DocumentLink href="/how-word-searches-are-made">How puzzles are made</DocumentLink>
-          <DocumentLink href="/editorial-policy">Editorial policy</DocumentLink>
-          <DocumentLink href="/contact">Contact</DocumentLink>
-          <DocumentLink href="/faq">FAQ</DocumentLink>
-          <DocumentLink href="/accessibility">Accessibility</DocumentLink>
+          <DocumentLink className="footer-nav-link" href="/about"><SiteIcon href="/about" size={16} />About</DocumentLink>
+          <DocumentLink className="footer-nav-link" href="/how-word-searches-are-made"><SiteIcon href="/how-word-searches-are-made" size={16} />How puzzles are made</DocumentLink>
+          <DocumentLink className="footer-nav-link" href="/editorial-policy"><SiteIcon href="/editorial-policy" size={16} />Editorial policy</DocumentLink>
+          <DocumentLink className="footer-nav-link" href="/contact"><SiteIcon href="/contact" size={16} />Contact</DocumentLink>
+          <DocumentLink className="footer-nav-link" href="/faq"><SiteIcon href="/faq" size={16} />FAQ</DocumentLink>
+          <DocumentLink className="footer-nav-link" href="/accessibility"><SiteIcon href="/accessibility" size={16} />Accessibility</DocumentLink>
         </div>
       </div>
       {maintainer && <nav className={`site-shell ${styles.profiles}`} aria-label="Creator profiles">
@@ -59,9 +60,9 @@ export function SiteFooter() {
       </nav>}
       <nav className="site-shell footer-legal" aria-label="Legal information">
         <span className={styles.copyright}>© {new Date().getUTCFullYear()} I Love Word Search</span>
-        <DocumentLink href="/privacy">Privacy</DocumentLink>
-        <DocumentLink href="/terms">Terms</DocumentLink>
-        <DocumentLink href="/copyright">Copyright</DocumentLink>
+        <DocumentLink className="footer-nav-link" href="/privacy"><SiteIcon href="/privacy" size={16} />Privacy</DocumentLink>
+        <DocumentLink className="footer-nav-link" href="/terms"><SiteIcon href="/terms" size={16} />Terms</DocumentLink>
+        <DocumentLink className="footer-nav-link" href="/copyright"><SiteIcon href="/copyright" size={16} />Copyright</DocumentLink>
       </nav>
     </footer>
   );

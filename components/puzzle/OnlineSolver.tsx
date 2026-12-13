@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, KeyRound, Pencil, RefreshCw, Settings } from "lucide-react";
+import { Check, KeyRound, Pencil, RefreshCw, Settings, Accessibility, Play, Trash2 } from "lucide-react";
 import type { PuzzleResult } from "@/lib/puzzle/types";
 import { puzzleWordBank, puzzleBankLabels } from "@/lib/puzzle/word-bank";
 import {
@@ -524,7 +524,7 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
         {progressRead.kind === "saved" && <p>Saved progress is available for this puzzle. Resume it or clear it before enabling a new save.</p>}
         {progressRead.kind === "invalid" && <p>Saved progress for this puzzle is invalid or unsupported. Clear it to start saving again.</p>}
         {progressRead.kind === "unavailable" && <p>Device storage or secure puzzle identification is unavailable. You can still solve without saving.</p>}
-        {(progressRead.kind === "saved" || progressRead.kind === "invalid") && <button type="button" className="secondary-button" onClick={discardSavedProgress}>Clear saved progress</button>}
+        {(progressRead.kind === "saved" || progressRead.kind === "invalid") && <button type="button" className="secondary-button" onClick={discardSavedProgress}><Trash2 size={17} aria-hidden="true" />Clear saved progress</button>}
         {storageMessage && <p role="status">{storageMessage}</p>}
       </div>
 
@@ -616,9 +616,9 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
                 <h2 id="solver-start-title">{puzzle.request.title}</h2>
                 <p>{puzzle.rows} × {puzzle.cols} grid · {puzzle.request.difficulty} · {puzzle.placed.length} words</p>
                 <div className="solver-start-actions">
-                  {progressRead.kind === "saved" && <button type="button" className="primary-button" onClick={resumeProgress}>Resume saved progress</button>}
-                  <button ref={startButtonRef} type="button" className="primary-button" onClick={beginPuzzle}>Begin puzzle</button>
-                  <button type="button" className="secondary-button" onClick={openSettings}>Accessibility and controls</button>
+                  {progressRead.kind === "saved" && <button type="button" className="primary-button" onClick={resumeProgress}><Play size={17} aria-hidden="true" />Resume saved progress</button>}
+                  <button ref={startButtonRef} type="button" className="primary-button" onClick={beginPuzzle}><Play size={17} aria-hidden="true" />Begin puzzle</button>
+                  <button type="button" className="secondary-button" onClick={openSettings}><Accessibility size={17} aria-hidden="true" />Accessibility and controls</button>
                 </div>
               </div>
             </div>
@@ -654,7 +654,7 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
               <p>You found all {puzzle.placed.length} words. Your completed highlights remain on the grid.</p>
               <CompletionResult stats={{ wordsFound: puzzle.placed.length, rows: puzzle.rows, cols: puzzle.cols, elapsedMs: completionElapsed }} />
             </div>
-            <button type="button" className="secondary-button" onClick={resetPuzzle}>Replay this puzzle</button>
+            <button type="button" className="secondary-button" onClick={resetPuzzle}><RefreshCw size={17} aria-hidden="true" />Replay this puzzle</button>
           </section>
         )}
       </div>

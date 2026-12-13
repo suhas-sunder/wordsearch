@@ -153,7 +153,7 @@ export const corePages: SitePage[] = [
     title: "Word Searches for Seniors | Calm Large-Print Puzzles",
     h1: "Word Searches for Seniors",
     description: "Calm, adult word searches with large-print presets and print-first layouts.",
-    intro: "This page focuses on clear instructions, adult themes, and readable printouts without making health claims.",
+    intro: "Choose a familiar topic, follow the printed instructions, and use the large-print option if you prefer a more readable grid.",
     presetWords: ["garden", "birds", "cooking", "travel", "family", "flowers", "history", "music", "holiday", "books"],
     difficulty: "easy",
     modules: ["seniors", "largePrint", "topics"]

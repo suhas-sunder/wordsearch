@@ -1,6 +1,9 @@
+import { puzzleDisplayDescription } from "@/content/puzzle-display-copy";
+import { DiscoveryCardContent } from "@/components/page/DiscoveryCards";
 import { SearchTools } from "@/components/page/PageSections";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -80,9 +83,9 @@ export default async function CollectionPage({ params }: Props) {
               ? "Choose a topic below, then select Print this puzzle or Download PDF on its puzzle page. Select Answer key page to include the matching solution."
               : "Open one puzzle page to play online, print, download a PDF, reveal answers, share, or make a QR link."}</p>
             {findingEnabled ? <div className="control-row">
-              <a className="primary-button" href={`#${headingId}`}>Browse {puzzles.length} puzzles</a>
-              <Link className="secondary-button" href="/word-search-generator">Create a custom puzzle</Link>
-            </div> : <Link className="primary-button" href="/word-search-generator">Create a custom puzzle</Link>}
+              <a className="primary-button" href={`#${headingId}`}><SiteIcon href="/topics" />Browse {puzzles.length} puzzles</a>
+              <Link className="secondary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom puzzle</Link>
+            </div> : <Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom puzzle</Link>}
           </aside>
         </section>
 
@@ -96,10 +99,8 @@ export default async function CollectionPage({ params }: Props) {
           {findingEnabled && <CollectionFinder cardsId={cardsId} items={puzzles.map((puzzle) => ({ id: puzzle.id, title: puzzle.title, subject: categories.find(({ slug }) => slug === puzzle.taxonomy.primaryCategory)?.title ?? puzzle.taxonomy.primaryCategory, difficulty: puzzle.puzzle.difficulty }))} />}
           <div id={findingEnabled ? cardsId : undefined} className={`link-grid${findingEnabled ? ` ${finderStyles.cards}` : ""}`}>
             {puzzles.map((puzzle) => (
-              <Link key={puzzle.id} href={puzzle.canonicalPath} data-collection-id={findingEnabled ? puzzle.id : undefined}>
-                <strong>{puzzle.title}</strong>
-                <span>{puzzle.description}</span>
-                <small>{puzzle.puzzle.difficulty} · Online · Print · PDF · Answers</small>
+              <Link className="catalog-card" key={puzzle.id} href={puzzle.canonicalPath} data-collection-id={findingEnabled ? puzzle.id : undefined}>
+                <DiscoveryCardContent href={puzzle.canonicalPath} title={puzzle.title} description={puzzleDisplayDescription(puzzle.slug, puzzle.description)} meta={puzzle.puzzle.difficulty} />
               </Link>
             ))}
           </div>
@@ -116,9 +117,9 @@ export default async function CollectionPage({ params }: Props) {
         <section className="content-section site-shell">
           <div className="section-heading"><h2>Related collections and categories</h2></div>
           <div className="topic-list">
-            {relatedCollections.map((item) => <Link key={item!.slug} href={`/collections/${item!.slug}`}>{item!.title}</Link>)}
-            {relatedCategories.map((item) => <Link key={item!.slug} href={`/categories/${item!.slug}`}>{item!.title}</Link>)}
-            <Link href="/word-search-generator">Word Search Generator</Link>
+            {relatedCollections.map((item) => <Link key={item!.slug} href={`/collections/${item!.slug}`}><SiteIcon href={`/collections/${item!.slug}`} />{item!.title}</Link>)}
+            {relatedCategories.map((item) => <Link key={item!.slug} href={`/categories/${item!.slug}`}><SiteIcon href={`/categories/${item!.slug}`} />{item!.title}</Link>)}
+            <Link href="/word-search-generator"><SiteIcon href="/word-search-generator" />Word Search Generator</Link>
           </div>
         </section>
 

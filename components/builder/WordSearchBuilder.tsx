@@ -16,6 +16,7 @@ import { downloadGridBlob, gridExportFilename, pngGridBlob, puzzleGridText, stan
 export interface BuilderProps {
   initialRequest: Partial<PuzzleRequest>;
   compact?: boolean;
+  prioritizePreview?: boolean;
   persistState?: boolean;
 }
 
@@ -45,7 +46,7 @@ function validDimension(value: number | undefined, fallback: number) {
     && value >= puzzleInputLimits.minDimension && value <= puzzleInputLimits.maxDimension ? value : fallback;
 }
 
-export function WordSearchBuilder({ initialRequest, compact = false, persistState = false }: BuilderProps) {
+export function WordSearchBuilder({ initialRequest, compact = false, persistState = false, prioritizePreview = false }: BuilderProps) {
   const [request, setRequest] = useState<Partial<PuzzleRequest>>({
     ...initialRequest,
     seed: initialRequest.seed ?? "ilws-builder",
@@ -255,11 +256,11 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
   const outputPuzzle = puzzle ?? lastValidPuzzle.current;
 
   return (
-    <section className={`builder-surface ${compact ? "compact" : ""}`} aria-label="Word search builder">
+    <section className={`builder-surface${compact ? " compact" : ""}${prioritizePreview ? " curated-preview" : ""}`} aria-label="Word search builder">
       <div className="builder-head">
         <div>
-          <h2>Build a word search</h2>
-          <p>Preview, print, answer key, play, and share all use the same seed.</p>
+          <h2>{prioritizePreview ? "Puzzle preview" : "Build a word search"}</h2>
+          {!prioritizePreview && <p>Preview, print, answer key, play, and share all use the same seed.</p>}
         </div>
         <div className="builder-status" aria-live="polite">
           {puzzle ? <>
@@ -427,15 +428,16 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
           </details>
         </div>
         <div ref={previewRef} className="builder-preview" tabIndex={-1} role="group" aria-label="Puzzle preview and downloads" aria-busy={previewPending} style={previewPending ? { minHeight: previewHeight } : requestError ? { alignSelf: "start" } : undefined}>
-          {outputPuzzle ? <PuzzleUtilities puzzle={outputPuzzle} outputsBlocked={!puzzle} leadingActions={<>
+          {outputPuzzle ? <PuzzleUtilities puzzle={outputPuzzle} outputsBlocked={!puzzle} movePreviewSettings={prioritizePreview} leadingActions={<>
             <button type="button" className="primary-button" onClick={() => patch({ seed: nextSeed(String(request.seed ?? "seed")) })}>
               <Shuffle size={16} aria-hidden="true" /> Shuffle
             </button>
             <a className="utility-link" href={`/play/${encoded}`}><Play size={16} aria-hidden="true" /> Play</a>
           </>}>
-          {({ previewToolbar, printablePreview, downloadHtmlWorksheet, htmlExportMessage, htmlExportWorking, options }) => puzzle ? <>
+          {({ previewToolbar, printablePreview, previewSettings, downloadHtmlWorksheet, htmlExportMessage, htmlExportWorking, options }) => puzzle ? <>
           {previewToolbar}
           {printablePreview}
+          {previewSettings}
           <div className="validation-panel" aria-live="polite">
             {puzzle.warnings.length ? (
               <ul>

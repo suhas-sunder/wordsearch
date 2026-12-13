@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, FileDown, KeyRound, Mail, MessageCircle, Printer, Share2, X } from "lucide-react";
+import { Check, ClipboardCopy, FileDown, KeyRound, Mail, MessageCircle, Play, Printer, Share2, X, ZoomIn } from "lucide-react";
 import type { PuzzleResult } from "@/lib/puzzle/types";
 import {
   normalizePuzzleOutputOptions,
@@ -29,6 +29,7 @@ export interface PuzzleUtilitiesContext {
   options: PuzzleOutputOptions;
   compactToolbar: ReactNode;
   previewToolbar: ReactNode;
+  previewSettings: ReactNode;
   printablePreview: ReactNode;
   downloadHtmlWorksheet: () => void;
   htmlExportMessage: string;
@@ -40,6 +41,7 @@ interface PuzzleUtilitiesProps {
   outputsBlocked?: boolean;
   unfinished?: boolean;
   leadingActions?: ReactNode;
+  movePreviewSettings?: boolean;
   onAnnouncement?: (message: string) => void;
   children: (context: PuzzleUtilitiesContext) => ReactNode;
 }
@@ -57,7 +59,7 @@ function optionCheckbox(
   );
 }
 
-export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = false, leadingActions, onAnnouncement, children }: PuzzleUtilitiesProps) {
+export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = false, leadingActions, movePreviewSettings = false, onAnnouncement, children }: PuzzleUtilitiesProps) {
   const [options, setOptions] = useState(() => outputOptionsForRequest(puzzle.request));
   const [answersVisible, setAnswersVisible] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("puzzle");
@@ -329,19 +331,28 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
   );
 
   const compactToolbar = <>{utilityButtons}</>;
-  const previewToolbar = (
-    <div className="preview-toolbar output-preview-toolbar" aria-label="Preview and output controls">
+  const paperOptions = (
+    <>
       <label>Paper<select value={options.paperSize} onChange={(event) => updateOptions({ paperSize: event.target.value as PaperSize })}><option value="letter">Letter</option><option value="a4">A4</option></select></label>
       <label>Layout<select value={options.orientation} onChange={(event) => updateOptions({ orientation: event.target.value as PageOrientation })}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
       {optionCheckbox("Larger grid type", options.printScale === "large", (checked) => updateOptions({ printScale: checked ? "large" : "standard" }))}
       {optionCheckbox("Name/date", options.nameDateLine, (checked) => updateOptions({ nameDateLine: checked }))}
+    </>
+  );
+  const previewShareButton = (
+    <button type="button" className="secondary-button" onClick={(event) => openDialog("share", event)}><Share2 size={17} aria-hidden="true" /> Share</button>
+  );
+  const previewToolbar = (
+    <div className="preview-toolbar output-preview-toolbar" aria-label="Preview and output controls">
       <div className="preview-toolbar-actions" role="group" aria-label="Preview actions">
-        <button type="button" className="secondary-button" onClick={(event) => openDialog("share", event)}><Share2 size={17} aria-hidden="true" /> Share</button>
+        {!movePreviewSettings && previewShareButton}
         <button type="button" className="secondary-button" onClick={(event) => openDialog("print", event)}><Printer size={17} aria-hidden="true" /> Print this puzzle</button>
         <button type="button" className="secondary-button" onClick={(event) => openDialog("pdf", event)}><FileDown size={17} aria-hidden="true" /> Download PDF</button>
+        {movePreviewSettings && previewShareButton}
         {previewAnswerButton}
       </div>
       {leadingActions && <div className="preview-toolbar-context-actions" role="group" aria-label="Puzzle actions">{leadingActions}</div>}
+      {!movePreviewSettings && paperOptions}
     </div>
   );
 
@@ -358,6 +369,8 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
     </div>
   );
 
+  const previewSettings = movePreviewSettings ? <div className="preview-toolbar output-preview-toolbar" role="group" aria-label="Paper and layout settings">{paperOptions}</div> : null;
+
   const printPortal = mounted && !outputsBlocked ? createPortal(
     <div ref={printPortalRef} className="utility-print-portal" aria-hidden="true">
       <PrintablePuzzle puzzle={puzzle} qrDataUrl={qrDataUrl} options={options} shareTarget={playUrl} headingLevel={2} />
@@ -368,7 +381,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
 
   return (
     <>
-      {children({ answersVisible, previewMode, options, compactToolbar, previewToolbar, printablePreview, downloadHtmlWorksheet, htmlExportMessage, htmlExportWorking })}
+      {children({ answersVisible, previewMode, options, compactToolbar, previewToolbar, printablePreview, previewSettings, downloadHtmlWorksheet, htmlExportMessage, htmlExportWorking })}
       {printPortal}
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{utilityAnnouncement}</p>
       {!outputsBlocked && <dialog
@@ -392,7 +405,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
             <div className="answer-confirm-body">
               <p id="output-dialog-description">Every placed word path will appear on the current grid. Revealed answers will not count as found, change your progress, or trigger completion.</p>
               <footer>
-                <button ref={initialFocusRef} type="button" className="secondary-button" onClick={closeDialog}>Keep solving</button>
+                <button ref={initialFocusRef} type="button" className="secondary-button" onClick={closeDialog}><Play size={17} aria-hidden="true" />Keep solving</button>
                 <button type="button" className="primary-button" onClick={confirmAnswers}><KeyRound size={17} aria-hidden="true" /> Show answers</button>
               </footer>
             </div>
@@ -403,8 +416,8 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
               {qrDataUrl ? <img src={qrDataUrl} alt="QR code for the puzzle play link" /> : <div className="share-qr-loading" role="status">{qrStatus === "error" ? "QR code could not be generated. The share link is still available." : "Preparing QR code…"}</div>}
               <label>Share URL<input readOnly value={playUrl} onFocus={(event) => event.currentTarget.select()} /></label>
               <div className="utility-actions">
-                <button ref={initialFocusRef} type="button" className="primary-button" onClick={copyShareLink}>{shareCopied ? <Check size={17} aria-hidden="true" /> : <Share2 size={17} aria-hidden="true" />}{shareCopied ? "Copied" : "Copy link"}</button>
-                {mounted && typeof navigator.share === "function" && <button type="button" className="secondary-button" onClick={nativeShare}>Share with an app</button>}
+                <button ref={initialFocusRef} type="button" className="primary-button" onClick={copyShareLink}>{shareCopied ? <Check size={17} aria-hidden="true" /> : <ClipboardCopy size={17} aria-hidden="true" />}{shareCopied ? "Copied" : "Copy link"}</button>
+                {mounted && typeof navigator.share === "function" && <button type="button" className="secondary-button" onClick={nativeShare}><Share2 size={17} aria-hidden="true" />Share with an app</button>}
               </div>
               <p id="share-destination-notice" className="control-help">WhatsApp and email open a draft for you to send. Opening either passes that service a link containing the word list and settings, with no solving progress. Very long links may need copy and paste.</p>
               <div className="utility-actions" role="group" aria-label="Share destinations" aria-describedby="share-destination-notice">
@@ -439,11 +452,11 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
                 <p id="readable-pdf-description">Readable: at least 9-point grid letters and a 9.5-point word bank.</p>
                 <button type="button" className="secondary-button" disabled={pdfStatus === "working"} aria-describedby="alternate-pdf-description readable-pdf-description" onClick={() => downloadPdf("readable")}><FileDown size={17} aria-hidden="true" />Download readable PDF</button>
                 <p id="measured-pdf-description">Large print: at least 16-point grid letters and an 18-point word bank. Headers and footers stay smaller.</p>
-                <button type="button" className="secondary-button" disabled={pdfStatus === "working"} aria-describedby="alternate-pdf-description measured-pdf-description" onClick={() => downloadPdf("large-print")}><FileDown size={17} aria-hidden="true" />Download measured large-print PDF</button>
+                <button type="button" className="secondary-button" disabled={pdfStatus === "working"} aria-describedby="alternate-pdf-description measured-pdf-description" onClick={() => downloadPdf("large-print")}><ZoomIn size={17} aria-hidden="true" />Download measured large-print PDF</button>
               </div>}
               {pdfStatus === "error" && <div className="output-error" role="alert"><strong>{pdfAttempt === "large-print" ? "Measured large-print PDF failed." : pdfAttempt === "readable" ? "Readable PDF failed." : "PDF failed."}</strong> {pdfError}</div>}
               <footer>
-                <button ref={initialFocusRef} type="button" className="secondary-button" onClick={closeDialog}>Cancel</button>
+                <button ref={initialFocusRef} type="button" className="secondary-button" onClick={closeDialog}><X size={17} aria-hidden="true" />Cancel</button>
                 {dialog === "pdf" ? (
                   <button type="button" className="primary-button" disabled={pdfStatus === "working"} onClick={() => downloadPdf()}><FileDown size={17} aria-hidden="true" />{pdfStatus === "working" ? "Generating…" : pdfStatus === "error" && pdfAttempt === "legacy" ? "Retry PDF" : "Download PDF"}</button>
                 ) : (

@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import { readFile } from "node:fs/promises";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 
 const baseUrl = process.env.BASE_URL ?? "http://localhost:3000";
 const routes = [
@@ -161,13 +162,19 @@ async function beginSolver(page) {
 const browser = await chromium.launch();
 const failures = [];
 
+async function newLocalPage(options) {
+  const page = await browser.newPage({ ...options, serviceWorkers: "block" });
+  await guardLocalRequests(page.context(), baseUrl);
+  return page;
+}
+
 function watchPage(page, label) {
   page.on("pageerror", (error) => failures.push(`${label} pageerror ${error.message}`));
 }
 
 if (!process.env.SOLVER_ONLY) {
 for (const width of widths) {
-  const page = await browser.newPage({ viewport: { width, height: 1000 } });
+  const page = await newLocalPage({ viewport: { width, height: 1000 } });
   page.on("pageerror", (error) => failures.push(`${width} ${page.url()} pageerror ${error.message}`));
   for (const route of routes) {
     const response = await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
@@ -188,7 +195,7 @@ for (const width of widths) {
   await page.close();
 }
 
-const stateIsolationPage = await browser.newPage({ viewport: { width: 1024, height: 900 } });
+const stateIsolationPage = await newLocalPage({ viewport: { width: 1024, height: 900 } });
 await stateIsolationPage.addInitScript(() => {
   localStorage.setItem("ilws:last-builder-state", JSON.stringify({
     title: "Saved Custom Draft",
@@ -209,7 +216,7 @@ if (await stateIsolationPage.getByLabel("Puzzle title").inputValue() !== "Shared
 if (!(await stateIsolationPage.getByLabel("Words and clues").inputValue()).includes("STATIC")) failures.push("shared generator URL did not restore its word list");
 await stateIsolationPage.close();
 
-const interactionPage = await browser.newPage({ viewport: { width: 390, height: 900 } });
+const interactionPage = await newLocalPage({ viewport: { width: 390, height: 900 } });
 await interactionPage.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
 await interactionPage.getByRole("combobox", { name: "Search puzzles and categories" }).fill("animals");
 const suggestions = interactionPage.getByRole("option");
@@ -217,13 +224,13 @@ await suggestions.first().waitFor({ state: "visible", timeout: 5_000 }).catch(()
 if (await suggestions.count() === 0) failures.push("homepage autocomplete returned no known animal results");
 await interactionPage.getByRole("combobox", { name: "Search puzzles and categories" }).press("ArrowDown");
 await interactionPage.getByRole("combobox", { name: "Search puzzles and categories" }).press("Escape");
-const mobileMenu = interactionPage.locator('summary[aria-label="More: open navigation menu"]');
+const mobileMenu = interactionPage.locator('[data-site-menu-trigger]');
 if (!(await mobileMenu.isVisible())) failures.push("mobile navigation control is not visible");
 await mobileMenu.click();
-if (!(await interactionPage.getByRole("navigation", { name: "All site navigation" }).isVisible())) failures.push("mobile navigation panel did not open");
+await interactionPage.getByRole("navigation", { name: "All site navigation" }).waitFor({ timeout: 5000 }).catch(() => failures.push("mobile navigation panel did not open"));
 await interactionPage.close();
 
-const searchPage = await browser.newPage({ viewport: { width: 1024, height: 900 } });
+const searchPage = await newLocalPage({ viewport: { width: 1024, height: 900 } });
 await searchPage.goto(`${baseUrl}/search?q=animals`, { waitUntil: "networkidle" });
 const searchData = await searchPage.evaluate(() => ({
   noindex: document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
@@ -237,7 +244,7 @@ await searchPage.goto(`${baseUrl}/search?q=zzzz-no-real-puzzle-zzzz`, { waitUnti
 if (!(await searchPage.getByText("Create a custom puzzle").isVisible())) failures.push("search empty state is missing generator link");
 await searchPage.close();
 
-const utilityPage = await browser.newPage({ viewport: { width: 1024, height: 1000 } });
+const utilityPage = await newLocalPage({ viewport: { width: 1024, height: 1000 } });
 await utilityPage.goto(`${baseUrl}/word-search-generator`, { waitUntil: "networkidle" });
 const playLink = utilityPage.locator(".preview-toolbar a").filter({ hasText: /Play/i });
 const playHref = await playLink.getAttribute("href");
@@ -288,7 +295,7 @@ if (!(await builderShareButton.evaluate((element) => element === document.active
 if (playHref) {
   const encoded = new URL(playHref, baseUrl).pathname.split("/").pop();
   for (const path of [`/print/${encoded}`, `/pdf/${encoded}`, `/answer-key/${encoded}`]) {
-    const checkPage = await browser.newPage({ viewport: { width: 1024, height: 1000 } });
+    const checkPage = await newLocalPage({ viewport: { width: 1024, height: 1000 } });
     await checkPage.goto(`${baseUrl}${path}?paper=A4&orientation=landscape`, { waitUntil: "networkidle" });
   const data = await checkPage.evaluate(() => ({
     grid: Boolean(document.querySelector(".puzzle-svg, .solver-grid")),
@@ -304,7 +311,7 @@ if (playHref) {
     await checkPage.close();
   }
   for (const path of [`/play/${encoded}`, `/embed/${encoded}`, `/custom/${encoded}`]) {
-    const checkPage = await browser.newPage({ viewport: { width: 1024, height: 1000 } });
+    const checkPage = await newLocalPage({ viewport: { width: 1024, height: 1000 } });
     await checkPage.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
     if (!(await checkPage.locator('[data-utility-state="ready"]').isVisible())) failures.push(`static utility state did not load at ${path}`);
     if (!(await checkPage.locator(".puzzle-svg, .solver-grid").count())) failures.push(`static utility missing grid at ${path}`);
@@ -331,7 +338,7 @@ if (printMetrics.visibleControls) failures.push(`${printMetrics.visibleControls}
 await utilityPage.close();
 }
 
-const solverPage = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+const solverPage = await newLocalPage({ viewport: { width: 1100, height: 900 } });
 watchPage(solverPage, "desktop solver");
 const horizontalPlayPath = `/play/${encodedPuzzle(horizontalSolverFixture)}`;
 await solverPage.goto(`${baseUrl}${horizontalPlayPath}`, { waitUntil: "networkidle" });
@@ -452,7 +459,7 @@ if (!['auto', 'scroll'].includes(landscapeDialogMetrics.overflowY)) failures.pus
 await solverPage.keyboard.press("Escape");
 await solverPage.close();
 
-const keyboardPage = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+const keyboardPage = await newLocalPage({ viewport: { width: 1000, height: 900 } });
 watchPage(keyboardPage, "keyboard solver");
 await keyboardPage.goto(`${baseUrl}${horizontalPlayPath}`, { waitUntil: "networkidle" });
 await beginSolver(keyboardPage);
@@ -464,7 +471,7 @@ await keyboardPage.keyboard.press("Enter");
 if ((await keyboardPage.locator(".solver-bank > span.found").count()) !== 1) failures.push("keyboard path did not solve the word");
 await keyboardPage.close();
 
-const tapPage = await browser.newPage({ viewport: { width: 768, height: 900 } });
+const tapPage = await newLocalPage({ viewport: { width: 768, height: 900 } });
 watchPage(tapPage, "tap solver");
 await tapPage.goto(`${baseUrl}${horizontalPlayPath}`, { waitUntil: "networkidle" });
 await tapPage.getByRole("button", { name: "Accessibility and controls" }).click();
@@ -480,7 +487,7 @@ await solverCell(tapPage, horizontalPath[horizontalPath.length - 1]).click();
 if ((await tapPage.locator(".solver-bank > span.found").count()) !== 1) failures.push("tap-endpoint mode did not solve the word");
 await tapPage.close();
 
-const diagonalPage = await browser.newPage({ viewport: { width: 900, height: 900 } });
+const diagonalPage = await newLocalPage({ viewport: { width: 900, height: 900 } });
 watchPage(diagonalPage, "diagonal solver");
 await diagonalPage.goto(`${baseUrl}/play/${encodedPuzzle(diagonalSolverFixture)}`, { waitUntil: "networkidle" });
 await beginSolver(diagonalPage);
@@ -488,7 +495,8 @@ await dragPath(diagonalPage, diagonalSolverPath());
 if ((await diagonalPage.locator(".solver-bank > span.found").count()) !== 1) failures.push("diagonal drag did not solve the word");
 await diagonalPage.close();
 
-const touchContext = await browser.newContext({ viewport: { width: 390, height: 850 }, hasTouch: true, isMobile: true });
+const touchContext = await browser.newContext({ viewport: { width: 390, height: 850 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+await guardLocalRequests(touchContext, baseUrl);
 const touchPage = await touchContext.newPage();
 watchPage(touchPage, "touch solver");
 await touchPage.goto(`${baseUrl}${horizontalPlayPath}`, { waitUntil: "networkidle" });

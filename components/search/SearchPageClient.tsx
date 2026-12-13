@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
-import { CategoryIcon } from "@/components/page/CategoryIcon";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { searchStaticCatalog } from "@/lib/search/browser-catalog";
 import type { SearchCatalogItem } from "@/lib/search/search";
 import { boundSearchQuery } from "@/lib/search/query";
@@ -15,7 +15,7 @@ function BrowseCards() {
       ["/topics", "Topics", "Browse every published puzzle alphabetically."],
       ["/categories", "Categories", "Choose a subject and find related puzzles."],
       ["/guides", "Guides", "Get help with printing, creating and using puzzles."]
-    ].map(([href, title, description]) => <Link key={href} href={href}><span className="result-type">Browse</span><span><strong>{title}</strong><span>{description}</span></span><span aria-hidden="true">→</span></Link>)}
+    ].map(([href, title, description]) => <Link className="catalog-card" key={href} href={href}><SiteIcon href={href} size={20} /><span className="catalog-card-copy"><strong>{title}</strong><span>{description}</span></span></Link>)}
   </div>;
 }
 
@@ -79,7 +79,7 @@ function SearchResults({ onQueryChange }: { onQueryChange: (query: string) => vo
           <section className="search-no-results" role="alert">
             <h2>Search could not be loaded</h2>
             <p>The static catalog is still available through the topic and category directories.</p>
-            <div className="hero-actions"><Link className="primary-button" href="/topics">Browse topics</Link><Link className="secondary-button" href="/categories">Browse categories</Link></div>
+            <div className="hero-actions"><Link className="primary-button" href="/topics"><SiteIcon href="/topics" />Browse topics</Link><Link className="secondary-button" href="/categories"><SiteIcon href="/categories" />Browse categories</Link></div>
             <BrowseCards />
           </section>
         ) : results.length ? (
@@ -87,10 +87,13 @@ function SearchResults({ onQueryChange }: { onQueryChange: (query: string) => vo
             <h2 id="search-results-heading">Results for “{query}”</h2>
             <div className="search-result-list">
               {results.map((item) => (
-                <Link key={item.id} href={item.href}>
-                  <span className="result-type">{item.type}</span>
-                  <span><strong className={item.category ? "category-title" : undefined}>{item.category && <CategoryIcon slug={item.type === "Category" ? item.href.split("/").filter(Boolean).at(-1) : undefined} label={item.category} />}{item.title}</strong><small>{[item.category, item.difficulty, item.format, item.audience].filter(Boolean).join(" · ")}</small><span>{item.description}</span></span>
-                  <span aria-hidden="true">→</span>
+                <Link className="catalog-card" key={item.id} href={item.href}>
+                  <SiteIcon href={item.href} categoryLabel={item.category} size={20} />
+                  <span className="catalog-card-copy">
+                    <strong>{item.title}</strong>
+                    <span>{item.description}</span>
+                    <small>{[item.type, item.category, item.difficulty, item.type === "Puzzle" ? undefined : item.format, item.audience].filter(Boolean).join(" · ")}</small>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -99,7 +102,7 @@ function SearchResults({ onQueryChange }: { onQueryChange: (query: string) => vo
           <section className="search-no-results" aria-live="polite">
             <h2>No results for “{query}”</h2>
             <p>Try a broader topic such as animals, science, holidays, spelling, or travel. If your idea is specific, make it from your own word list.</p>
-            <div className="hero-actions"><Link className="primary-button" href="/word-search-generator">Create a custom puzzle</Link><Link className="secondary-button" href="/categories">Browse categories</Link></div>
+            <div className="hero-actions"><Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom puzzle</Link><Link className="secondary-button" href="/categories"><SiteIcon href="/categories" />Browse categories</Link></div>
             <BrowseCards />
           </section>
         )

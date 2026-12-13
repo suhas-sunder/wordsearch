@@ -1,3 +1,4 @@
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import { SearchTools } from "@/components/page/PageSections";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -21,7 +22,7 @@ export default function CategoriesPage() {
         <Breadcrumbs items={[{ label: "Categories" }]} />
       <section className="hub-hero site-shell">
         <div><span className="eyebrow">{categories.filter((category) => category.publicationStatus === "published").length} reviewed categories</span><h1>Word Search Categories</h1><p className="value-prop">Choose a broad subject, then narrow it to an existing printable and online puzzle topic.</p></div>
-        <aside className="intent-panel"><strong>Not sure where to begin?</strong><p>Search by theme, audience, season, or format.</p><DocumentLink className="primary-button" href="/search">Search the catalog</DocumentLink></aside>
+        <aside className="intent-panel"><strong>Not sure where to begin?</strong><p>Search by theme, audience, season, or format.</p><DocumentLink className="primary-button" href="/search"><SiteIcon href="/search" />Search the catalog</DocumentLink></aside>
       </section>
       <BelowHeaderAd template="category" />
       <CategoryGrid />

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { SectionLabel, SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
-import { DiscoveryCards } from "@/components/page/DiscoveryCards";
+import { DiscoveryCardContent, DiscoveryCards } from "@/components/page/DiscoveryCards";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
 import { categories } from "@/content/categories";
 import { collections } from "@/content/collections";
@@ -24,7 +25,7 @@ const audiences = [
   { href: "/word-searches-for-kids", title: "Kids", description: "Easy themes, simple directions, and printable answer keys." },
   { href: "/word-searches-for-teachers", title: "Teachers", description: "Subject collections, classroom worksheets, and custom vocabulary tools." },
   { href: "/word-searches-for-adults", title: "Adults", description: "Adult-friendly themes with online, print, and harder options." },
-  { href: "/word-searches-for-seniors", title: "Seniors", description: "Adult-oriented topics with optional large-print output and no health claims." },
+  { href: "/word-searches-for-seniors", title: "Seniors", description: "Familiar topics with larger grids available for printing." },
   { href: "/homeschool-word-searches", title: "Homeschool", description: "Flexible subject puzzles, printables, and custom word-list options." },
   { href: "/esl-word-searches", title: "ESL", description: "Concrete vocabulary topics with easy-direction and answer-key options." },
   { href: "/large-print-word-searches", title: "Large Print", description: "Readable grids, larger cells, and calm adult themes." }
@@ -34,7 +35,7 @@ const reviewedPuzzleCount = topics.filter((item) => item.publicationStatus === "
 
 const allTools = [
   ["/word-search-generator", "Word Search Generator", "Make a custom seeded puzzle from your own word list."],
-  ["/free-printable-word-searches", "Printable Word Searches", "Browse real topics and prepare clean student copies."],
+  ["/free-printable-word-searches", "Printable Word Searches", "Find print-ready puzzles for home or the classroom."],
   ["/online-word-search", "Online Word Search", "Choose a curated puzzle and play it in your browser."],
   ["/word-search-pdf", "Word Search PDFs", "Prepare puzzle and solution pages for PDF export."],
   ["/large-print-word-searches", "Large Print Word Searches", "Find themes and settings designed for more readable output."],
@@ -57,21 +58,20 @@ export default function HomePage() {
         <div className="home-hero-copy">
           <span className="eyebrow">{reviewedPuzzleCount} reviewed puzzles · {categories.filter((item) => item.publicationStatus === "published").length} categories</span>
           <h1>Free printable and online word search puzzles</h1>
-          <p className="value-prop">Search real curated topics, browse by category, play online, print a worksheet, or create a custom puzzle from your own words.</p>
+          <p className="value-prop">Search curated topics, browse by category, play online, print a worksheet, or create a custom puzzle from your own words.</p>
           <PuzzleSearch />
           <div className="hero-actions">
-            <Link className="primary-button" href="/free-printable-word-searches">Browse printable puzzles</Link>
-            <Link className="secondary-button" href="/online-word-search">Play online</Link>
+            <Link className="primary-button" href="/free-printable-word-searches"><SiteIcon href="/free-printable-word-searches" />Browse printable puzzles</Link>
+            <Link className="secondary-button" href="/online-word-search"><SiteIcon href="/online-word-search" />Play online</Link>
             <Link className="text-link" href="/word-search-generator">Create a custom word search <span aria-hidden="true">→</span></Link>
           </div>
         </div>
         <div className="hero-choice-panel" aria-label="Puzzle options">
-          <span className="card-meta">QUICK START</span>
-          <strong>What would you like to do?</strong>
-          <Link href="/free-printable-word-searches"><span>Print a ready-made puzzle</span><span aria-hidden="true">→</span></Link>
-          <Link href="/online-word-search"><span>Play a puzzle online</span><span aria-hidden="true">→</span></Link>
-          <Link href="/categories"><span>Browse puzzle categories</span><span aria-hidden="true">→</span></Link>
-          <Link href="/word-search-pdf"><span>Save a puzzle as PDF</span><span aria-hidden="true">→</span></Link>
+          <strong>Quick start</strong>
+          <Link href="/free-printable-word-searches"><SiteIcon href="/free-printable-word-searches" />Print a ready-made puzzle</Link>
+          <Link href="/online-word-search"><SiteIcon href="/online-word-search" />Play a puzzle online</Link>
+          <Link href="/categories"><SiteIcon href="/categories" />Browse puzzle categories</Link>
+          <Link href="/word-search-pdf"><SiteIcon href="/word-search-pdf" />Save a puzzle as PDF</Link>
         </div>
       </section>
 
@@ -79,15 +79,15 @@ export default function HomePage() {
 
       <section className="content-section site-shell">
         <div className="section-heading heading-row">
-          <div><span className="eyebrow">Curated picks</span><h2>Featured Word Searches</h2></div>
+          <div><SectionLabel href="/topics">Curated picks</SectionLabel><h2>Featured Word Searches</h2></div>
           <Link className="section-link" href="/categories">Browse all categories <span aria-hidden="true">→</span></Link>
         </div>
         <DiscoveryCards items={featuredPuzzles} />
       </section>
 
-      <section className="content-section site-shell soft-section">
+      <section className="content-section site-shell soft-section" data-accent="printable">
         <div className="section-heading heading-row">
-          <div><span className="eyebrow">Paper-ready</span><h2>Free Printable Word Searches</h2></div>
+          <div><SectionLabel href="/free-printable-word-searches">Paper-ready</SectionLabel><h2>Free Printable Word Searches</h2></div>
           <Link className="section-link" href="/free-printable-word-searches">View printable collection <span aria-hidden="true">→</span></Link>
         </div>
         <p className="section-intro">Choose an existing topic for a clean puzzle, word bank, and matching answer-key workflow.</p>
@@ -96,10 +96,10 @@ export default function HomePage() {
 
       <section className="content-section site-shell split-feature">
         <div>
-          <span className="eyebrow">Play in your browser</span>
+          <SectionLabel href="/online-word-search">Play in your browser</SectionLabel>
           <h2>Online Word Search</h2>
           <p>Start with a curated puzzle on phone, tablet, or desktop. Online play and printable output use the same seeded grid.</p>
-          <Link className="primary-button" href="/online-word-search">Choose an online puzzle</Link>
+          <Link className="primary-button" href="/online-word-search"><SiteIcon href="/online-word-search" />Choose an online puzzle</Link>
         </div>
         <div className="mini-sheet home-mini-sheet" aria-hidden="true">
           <span>WORD SEARCH</span>
@@ -111,25 +111,23 @@ export default function HomePage() {
 
       <section className="content-section site-shell">
         <div className="section-heading heading-row">
-          <div><span className="eyebrow">Explore {categories.filter((item) => item.publicationStatus === "published").length} themes</span><h2>Browse by Category</h2></div>
+          <div><SectionLabel href="/categories">Explore {categories.filter((item) => item.publicationStatus === "published").length} themes</SectionLabel><h2>Browse by Category</h2></div>
           <Link className="section-link" href="/categories">All categories <span aria-hidden="true">→</span></Link>
         </div>
         <DiscoveryCards items={categoryPicks} />
       </section>
 
       <section className="content-section site-shell audience-section">
-        <div className="section-heading"><span className="eyebrow">Find the right format</span><h2>Puzzles for every setting</h2></div>
+        <div className="section-heading"><SectionLabel href="/word-searches-for-teachers">Find the right format</SectionLabel><h2>Puzzles for every setting</h2></div>
         <div className="audience-grid">
           {audiences.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <strong>{item.title}</strong><span>{item.description}</span><small>Explore <span aria-hidden="true">→</span></small>
-            </Link>
+            <Link className="catalog-card" key={item.href} href={item.href}><DiscoveryCardContent {...item} /></Link>
           ))}
         </div>
       </section>
 
-      <section className="content-section site-shell soft-section">
-        <div className="section-heading"><span className="eyebrow">Throughout the year</span><h2>Seasonal Word Searches</h2><p>Browse existing seasonal puzzles for summer, back to school, Halloween, and Christmas.</p></div>
+      <section className="content-section site-shell soft-section" data-accent="seasonal">
+        <div className="section-heading"><SectionLabel href="/collections/seasonal-word-searches">Throughout the year</SectionLabel><h2>Seasonal Word Searches</h2><p>Browse existing seasonal puzzles for summer, back to school, Halloween, and Christmas.</p></div>
         <DiscoveryCards items={seasonalPicks} />
       </section>
 
@@ -139,7 +137,7 @@ export default function HomePage() {
           <h2>Create your own word search</h2>
           <p>Paste a spelling list, classroom vocabulary, party theme, or personal topic. The generator keeps preview, print, PDF, answer key, share, QR, and play output on the same seed.</p>
         </div>
-        <Link className="primary-button" href="/word-search-generator">Open the generator</Link>
+        <Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Open the generator</Link>
       </section>
 
       <section className="content-section site-shell soft-section">
@@ -149,8 +147,8 @@ export default function HomePage() {
           <p>Collections group reviewed puzzles by difficulty, subject, season, and output. Guides explain how the puzzle, print, PDF, and answer workflows fit together.</p>
         </div>
         <div className="hero-actions">
-          <Link className="primary-button" href="/collections/word-searches-with-answer-keys">Browse answer-key puzzles</Link>
-          <Link className="secondary-button" href="/guides">Read the guides</Link>
+          <Link className="primary-button" href="/collections/word-searches-with-answer-keys"><SiteIcon href="/collections/word-searches-with-answer-keys" />Browse answer-key puzzles</Link>
+          <Link className="secondary-button" href="/guides"><SiteIcon href="/guides" />Read the guides</Link>
         </div>
       </section>
 
@@ -174,7 +172,7 @@ export default function HomePage() {
         <div className="section-heading"><span className="eyebrow">Puzzle tools</span><h2>All Tools</h2><p>Use the primary destination that matches what you want to do next.</p></div>
         <div className="tool-grid">
           {allTools.map(([href, title, description]) => (
-            <Link key={href} href={href}><strong>{title}</strong><span>{description}</span><small>Open tool <span aria-hidden="true">→</span></small></Link>
+            <Link className="catalog-card" key={href} href={href}><DiscoveryCardContent href={href} title={title} description={description} /></Link>
           ))}
         </div>
       </section>

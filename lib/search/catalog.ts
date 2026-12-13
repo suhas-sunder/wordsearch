@@ -1,3 +1,4 @@
+import { puzzleDisplayDescription } from "@/content/puzzle-display-copy";
 import { categories } from "@/content/categories";
 import { collections } from "@/content/collections";
 import { guides } from "@/content/guides";
@@ -32,14 +33,14 @@ const topicItems: SearchCatalogItem[] = topics.filter((topic) => topic.publicati
   id: `topic:${topic.slug}`,
   href: `/word-searches/${topic.slug}`,
   title: topic.title,
-  description: topic.description,
+  description: puzzleDisplayDescription(topic.slug, topic.description),
   type: "Puzzle",
   category: categoryBySegment.get(topic.categorySegment) ?? topic.categorySegment,
   difficulty: topic.difficulty,
   format: "Printable, online, PDF, answer key, large print, share, QR",
   audience: topic.audience?.join(", ") ?? audienceFor(`${topic.title} ${topic.bestFor}`),
   season: seasonFor(topic.title),
-  terms: [...topic.words, topic.bestFor, ...topic.notes, topic.categorySegment]
+  terms: [...topic.words, topic.bestFor, ...topic.notes.filter((note) => note !== topic.description), topic.categorySegment]
 }));
 
 const categoryItems: SearchCatalogItem[] = categories.filter((category) => category.publicationStatus === "published").map((category) => ({

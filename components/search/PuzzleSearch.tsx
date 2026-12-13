@@ -4,7 +4,7 @@ import { FormEvent, KeyboardEvent, useEffect, useId, useRef, useState } from "re
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { CategoryIcon } from "@/components/page/CategoryIcon";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { searchStaticCatalog } from "@/lib/search/browser-catalog";
 import type { SearchCatalogItem } from "@/lib/search/search";
 import { boundSearchQuery, searchQueryMaxLength } from "@/lib/search/query";
@@ -13,13 +13,14 @@ interface PuzzleSearchProps {
   initialQuery?: string;
   label?: string;
   compact?: boolean;
+  onSelect?: () => void;
 }
 
 function resultMeta(item: SearchCatalogItem) {
   return [item.type, item.category, item.difficulty, item.audience].filter(Boolean).slice(0, 3).join(" · ");
 }
 
-export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and categories", compact = false }: PuzzleSearchProps) {
+export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and categories", compact = false, onSelect }: PuzzleSearchProps) {
   const router = useRouter();
   const listboxId = useId();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -87,16 +88,10 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
       const selected = suggestions[activeIndex];
       if (selected) {
         setOpen(false);
+        onSelect?.();
         router.push(selected.href);
       }
     }
-  }
-
-  function categoryIcon(item: SearchCatalogItem) {
-    if (item.type === "Category") {
-      return <CategoryIcon slug={item.href.split("/").filter(Boolean).at(-1)} />;
-    }
-    return <CategoryIcon label={item.category} />;
   }
 
   return (
@@ -157,7 +152,7 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
                 onClick={() => setOpen(false)}
               >
                 <span className="search-suggestion-content">
-                  {categoryIcon(item)}
+                  <SiteIcon href={item.href} categoryLabel={item.category} />
                   <span className="search-suggestion-copy"><strong>{item.title}</strong><small>{resultMeta(item)}</small></span>
                 </span>
                 <span aria-hidden="true">→</span>

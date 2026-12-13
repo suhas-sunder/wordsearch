@@ -1,47 +1,54 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
-
-type Theme = "system" | "light" | "dark";
-const key = "ilws-theme";
-const choices: Theme[] = ["system", "light", "dark"];
+import { Moon, Sun } from "lucide-react";
+import { isSiteTheme, themeMediaQuery, themeStorageKey, type SiteTheme } from "@/lib/theme";
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("system");
-  const [ready, setReady] = useState(false);
-  const preference = useRef<Theme>("system");
+  const [theme, setTheme] = useState<SiteTheme>();
+  const preference = useRef<SiteTheme | undefined>(undefined);
+
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    function sync() {
-      let choice: Theme = preference.current;
-      try {
-        const saved = localStorage.getItem(key);
-        choice = saved === "light" || saved === "dark" ? saved : "system";
-      } catch { /* Storage can be unavailable in private or restricted contexts. */ }
-      setTheme(choice);
-      preference.current = choice;
-      document.documentElement.dataset.theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
+    const media = window.matchMedia(themeMediaQuery);
+
+    function applyTheme() {
+      const effective = preference.current ?? (media.matches ? "dark" : "light");
+      document.documentElement.dataset.theme = effective;
+      setTheme(effective);
     }
-    sync();
-    setReady(true);
-    media.addEventListener("change", sync);
-    window.addEventListener("storage", sync);
+
+    try {
+      const saved = localStorage.getItem(themeStorageKey);
+      if (isSiteTheme(saved)) preference.current = saved;
+    } catch { /* The toggle remains usable when storage is blocked. */ }
+
+    function syncStorage(event: StorageEvent) {
+      if (event.key !== themeStorageKey && event.key !== null) return;
+      try {
+        if (event.storageArea !== window.localStorage) return;
+      } catch { return; }
+      preference.current = isSiteTheme(event.newValue) ? event.newValue : undefined;
+      applyTheme();
+    }
+
+    applyTheme();
+    media.addEventListener("change", applyTheme);
+    window.addEventListener("storage", syncStorage);
     return () => {
-      media.removeEventListener("change", sync);
-      window.removeEventListener("storage", sync);
+      media.removeEventListener("change", applyTheme);
+      window.removeEventListener("storage", syncStorage);
     };
   }, []);
 
+  const next = theme === "dark" ? "light" : "dark";
   function change() {
-    const next = choices[(choices.indexOf(theme) + 1) % choices.length];
     preference.current = next;
     setTheme(next);
-    document.documentElement.dataset.theme = next === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : next;
-    try { if (next === "system") localStorage.removeItem(key); else localStorage.setItem(key, next); } catch { /* The choice still works for this page. */ }
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(themeStorageKey, next); } catch { /* Keep the in-document choice. */ }
   }
-  const Icon = theme === "system" ? Monitor : theme === "light" ? Sun : Moon;
-  const next = choices[(choices.indexOf(theme) + 1) % choices.length];
-  const label = ready ? `Theme: ${theme}. Switch to ${next} mode` : "Theme selection requires JavaScript. Without it, your device preference is used.";
-  return <button className="theme-toggle" type="button" disabled={!ready} onClick={change} aria-label={label} title={label}><Icon size={18} aria-hidden="true" /></button>;
+
+  const Icon = next === "light" ? Sun : Moon;
+  const label = theme ? `Theme: ${theme}. Switch to ${next} mode` : "Theme selection requires JavaScript. Without it, your device preference is used.";
+  return <button className="theme-toggle" type="button" disabled={!theme} onClick={change} aria-label={label} title={label}><Icon size={18} aria-hidden="true" /></button>;
 }

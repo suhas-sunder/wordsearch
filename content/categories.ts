@@ -195,7 +195,7 @@ const publishedDetails: Record<string, Pick<Category, "introduction" | "metaTitl
     metaDescription: "Browse geography word searches for continents, oceans, capitals, US states, Canada, and maps, with printable answers."
   },
   "language-arts-word-searches": {
-    introduction: "Find printable language-arts word searches for nouns, verbs, adjectives, synonyms, antonyms, and punctuation. The puzzles can support vocabulary and grammar review without replacing direct instruction.",
+    introduction: "Find printable language-arts word searches for nouns, verbs, adjectives, synonyms, antonyms, and punctuation. Use the puzzles to review vocabulary and the names of parts of speech.",
     metaTitle: "Language Arts Word Searches | Printable Worksheets",
     metaDescription: "Find printable language arts word searches for nouns, verbs, adjectives, synonyms, antonyms, and punctuation with answer keys."
   },
@@ -230,7 +230,7 @@ const publishedDetails: Record<string, Pick<Category, "introduction" | "metaTitl
     metaDescription: "Find travel word searches about airports, road trips, hotels, trains, cruises, and vacations, with PDFs and answer keys."
   },
   "music-word-searches": {
-    introduction: "Explore music word searches about instruments, orchestras, piano, guitar, music theory, and singing. The collection focuses on general musical vocabulary rather than performers, songs, or commercial brands.",
+    introduction: "Explore music word searches about instruments, orchestras, piano, guitar, music theory, and singing. Browse a topic by instrument, ensemble, or the part of music you want to explore.",
     metaTitle: "Music Word Searches | Printable Puzzles with Answers",
     metaDescription: "Explore music word searches for instruments, orchestras, piano, guitar, theory, and singing without performer or song topics."
   },

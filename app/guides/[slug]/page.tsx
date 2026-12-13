@@ -2,6 +2,7 @@ import { DocumentLink } from "@/components/layout/DocumentLink";
 import { SearchTools } from "@/components/page/PageSections";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -100,7 +101,7 @@ export default async function GuidePage({ params }: Props) {
               <h2>Related tools</h2>
               <div className="topic-list">
                 {(guide.relatedTools ?? []).map((tool) => (
-                  <Link key={tool} href={tool}>{tool.split("/").filter(Boolean).pop()?.replace(/-/g, " ")}</Link>
+                  <Link key={tool} href={tool}><SiteIcon href={tool} />{tool.split("/").filter(Boolean).pop()?.replace(/-/g, " ")}</Link>
                 ))}
               </div>
             </div>
@@ -110,8 +111,8 @@ export default async function GuidePage({ params }: Props) {
           <section className="content-section site-shell">
             <h2>Related guides</h2>
             <div className="topic-list">
-              {relatedGuides.map((item) => <Link key={item!.slug} href={`/guides/${item!.slug}`}>{item!.title}</Link>)}
-              <Link href="/guides">Browse all reviewed guides</Link>
+              {relatedGuides.map((item) => <Link key={item!.slug} href={`/guides/${item!.slug}`}><SiteIcon href={`/guides/${item!.slug}`} />{item!.title}</Link>)}
+              <Link href="/guides"><SiteIcon href="/guides" />Browse all reviewed guides</Link>
             </div>
           </section>
         </article>
