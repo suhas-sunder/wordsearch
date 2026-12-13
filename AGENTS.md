@@ -130,3 +130,7 @@ When a command cannot run, report:
   - validation results
   - known limitations or risks
   - recommended next work, without performing unrelated follow-up changes
+
+## AdSense safety
+
+Before any website work or QA, read [AdSense: production only](ai-issues/ADSENSE-PRODUCTION-ONLY.md). Do not load real ads in local, preview, staging, CI, or automated QA. Preserve live ads and consent.
