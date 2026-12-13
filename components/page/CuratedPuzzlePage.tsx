@@ -1,5 +1,7 @@
 import { puzzleDisplayDescription } from "@/content/puzzle-display-copy";
 import { DocumentLink } from "@/components/layout/DocumentLink";
+import { PrintableDownloadSet } from "@/components/page/PrintableDownloads";
+import { allCuratedPrintables } from "@/lib/printables/curated-printables";
 import Link from "next/link";
 import { SiteIcon } from "@/components/layout/SiteIcon";
 import type { PuzzleContentRecord } from "@/content/model";
@@ -17,6 +19,7 @@ function normalizeContext(text: string | undefined) {
 
 export function CuratedPuzzlePage({ record, category, related = [] }: { record: PuzzleContentRecord; category: RelatedContentLink; related?: RelatedContentLink[] }) {
   const { puzzle, editorial } = record;
+  const printables = allCuratedPrintables().find((candidate) => candidate.id === record.id)?.files ?? [];
   const displayedContext = [normalizeContext(record.description), normalizeContext(record.introduction)];
   const puzzleNote = normalizeContext(editorial.puzzleNote);
   const wordListContext = normalizeContext(editorial.wordListContext);
@@ -56,6 +59,10 @@ export function CuratedPuzzlePage({ record, category, related = [] }: { record: 
         </div>
         <div>
           <h2>Using this puzzle</h2>
+          {printables.length > 0 && <>
+            <p>Print-ready PDF, no sign-up:</p>
+            <PrintableDownloadSet title={record.title} files={printables} />
+          </>}
           {editorial.suggestedUses?.length ? <ul>{editorial.suggestedUses.map((use) => <li key={use}>{use}</li>)}</ul> : null}
           {editorial.classroomNote ? <p>{editorial.classroomNote}</p> : null}
           {editorial.printNote ? <p>{editorial.printNote}</p> : null}

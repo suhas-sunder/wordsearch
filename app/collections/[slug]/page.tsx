@@ -15,6 +15,8 @@ import { editorialAdTemplate } from "@/lib/monetization/editorial-template";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
+import { PrintableDownloads } from "@/components/page/PrintableDownloads";
+import { curatedPrintablesFor, isPrintableCollection } from "@/lib/printables/curated-printables";
 import { CollectionFinder } from "@/components/page/CollectionFinder";
 import { collectionFinderSlugs } from "@/lib/content/collection-finder";
 import finderStyles from "@/components/page/CollectionFinder.module.css";
@@ -60,6 +62,9 @@ export default async function CollectionPage({ params }: Props) {
     .filter((item) => item?.publicationStatus === "published");
   const breadcrumbs = [{ label: "Categories", href: "/categories" }, { label: collection.title }];
   const findingEnabled = collectionFinderSlugs.some((candidate) => candidate === slug);
+  const printables = new Map(
+    (isPrintableCollection(slug) ? curatedPrintablesFor(puzzles.map((puzzle) => puzzle.id)) : []).map((printable) => [printable.id, printable])
+  );
   const cardsId = `collection-${slug}-cards`;
   const headingId = `collection-${slug}-puzzles`;
 
@@ -98,11 +103,22 @@ export default async function CollectionPage({ params }: Props) {
           </div>
           {findingEnabled && <CollectionFinder cardsId={cardsId} items={puzzles.map((puzzle) => ({ id: puzzle.id, title: puzzle.title, subject: categories.find(({ slug }) => slug === puzzle.taxonomy.primaryCategory)?.title ?? puzzle.taxonomy.primaryCategory, difficulty: puzzle.puzzle.difficulty }))} />}
           <div id={findingEnabled ? cardsId : undefined} className={`link-grid${findingEnabled ? ` ${finderStyles.cards}` : ""}`}>
-            {puzzles.map((puzzle) => (
-              <Link className="catalog-card" key={puzzle.id} href={puzzle.canonicalPath} data-collection-id={findingEnabled ? puzzle.id : undefined}>
-                <DiscoveryCardContent href={puzzle.canonicalPath} title={puzzle.title} description={puzzleDisplayDescription(puzzle.slug, puzzle.description)} meta={puzzle.puzzle.difficulty} />
-              </Link>
-            ))}
+            {puzzles.map((puzzle) => {
+              const printable = printables.get(puzzle.id);
+              const finderId = findingEnabled ? puzzle.id : undefined;
+              const card = (
+                <Link key={puzzle.id} className="catalog-card" href={puzzle.canonicalPath} data-collection-id={printable ? undefined : finderId}>
+                  <DiscoveryCardContent href={puzzle.canonicalPath} title={puzzle.title}
+                    description={puzzleDisplayDescription(puzzle.slug, puzzle.description)} meta={puzzle.puzzle.difficulty} />
+                </Link>
+              );
+              return printable ? (
+                <div key={puzzle.id} className="card-with-download" data-collection-id={finderId}>
+                  {card}
+                  <PrintableDownloads title={puzzle.title} files={printable.files} />
+                </div>
+              ) : card;
+            })}
           </div>
         </section>
 

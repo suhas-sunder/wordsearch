@@ -161,15 +161,25 @@ branch push plus draft PR only, with no merge or production deployment.
 > evidence and publication window, and it records that **PRs #2, #3, #5 and #9 are
 > superseded and must not be merged**. The table below is kept for its historical detail.
 >
-> Prepared candidates, each cut from `main` `fa7853c` and verified to merge into it:
-> **[#126](https://github.com/suhas-sunder/wordsearch/pull/126)** static printables
-> (`release/2026-W51-static-printables` @ `8c77ed4`, Dec 18),
-> **[#127](https://github.com/suhas-sunder/wordsearch/pull/127)** PDF title fit
-> (`release/2026-W52-pdf-title-fit` @ `764b0ce`, Jan 8, independent),
-> **[#128](https://github.com/suhas-sunder/wordsearch/pull/128)** first screen
-> (`release/2027-W02-first-screen` @ `1dc75bc`, Jan 15, after #126).
-> **[#129](https://github.com/suhas-sunder/wordsearch/pull/129)** is documentation only
-> and consumes no Friday. The January 2028 final owner review is unchanged.
+> **Schedule finalized 2026-12-11.** Every scheduled package is owner-approved and needs
+> **no further approval**:
+> **Dec 18** — [#131](https://github.com/suhas-sunder/wordsearch/pull/131), one release
+> containing WS-R02 (impl. `82c87c6`) **and** WS-W51-01 **and** the investigation docs.
+> Merge **#131 only**; #126 and #129 stay open as review surfaces and must not be merged.
+> **Dec 25 and Jan 1 — holds, preserved.**
+> **Jan 8** — [#127](https://github.com/suhas-sunder/wordsearch/pull/127) WS-W52-01 `92febf0`.
+> **Jan 15** — [#128](https://github.com/suhas-sunder/wordsearch/pull/128) WS-W02-01 `048ea7c`.
+> **Jan 22** — [#132](https://github.com/suhas-sunder/wordsearch/pull/132) WS-W03-01 `177c549`.
+>
+> **Deferred indefinitely:** advertising experiments P-1 and P-2 (branches retained, no PRs).
+> **Retained:** current Auto ads settings. **Preserved:** all existing reviewed puzzle
+> definitions; WS-A02's semantic redesign stays deferred. **Clear:** Search Console manual
+> actions and security issues. **PRs #2, #3, #5 and #9 remain superseded and must not be
+> merged.** The January 2028 final owner review is unchanged.
+>
+> Full detail, per-package SHAs, dependencies and validation evidence:
+> [ROADMAP-2026-W51-ONWARD.md](ROADMAP-2026-W51-ONWARD.md). The table below is kept for its
+> historical detail.
 
 All dates are America/New_York. Review Thursday; release Friday only after both
 gates pass. Dates are targets, never reasons to skip validation. November 27 and
@@ -183,7 +193,7 @@ split into bounded checkpoints before implementation.
 | --- | --- | --- | --- | --- | --- |
 | Nov 12 / Nov 13, 2026 | WS-W46-01: release setup + WS-A01 directions | **Delivered on `main`.** The original stacked PR is superseded | `components/builder/WordSearchBuilder.tsx:368` keeps at least one direction selected and explains removing the last one; `tests/unit/direction-validation.test.ts`, `tests/e2e/direction-validation.mjs`, `npm run test:directions` | [PR #2](https://github.com/suhas-sunder/wordsearch/pull/2) — do not merge | None outstanding |
 | Nov 19 / Nov 20 | WS-W47-01: WS-A03 external-input bounds | **Delivered on `main`.** The original stacked PR is superseded | `lib/puzzle/request-validation.ts:6-9` defines the whole envelope — minDimension 6, maxDimension 40, maxWords 200, maxTokensPerWord 128, maxTotalTokens 4096, maxRequestBytes 24 000, maxShareCharacters 32 000; `lib/search/query.ts` bounds queries at 160; `tests/e2e/request-validation.mjs`, `tests/unit/search-query-bound.test.ts` | [PR #9](https://github.com/suhas-sunder/wordsearch/pull/9) — do not merge | None outstanding |
-| Nov 26 / Nov 27 | WS-W48-01: WS-A02 difficulty semantics | **Control fix delivered on `main`; the semantic decision is genuinely open** | `components/builder/WordSearchBuilder.tsx:162` returns early when the difficulty is unchanged, so reselecting the active difficulty is a no-op | [PR #3](https://github.com/suhas-sunder/wordsearch/pull/3) — do not merge | Changing what Hard means would change the 16 grids inside `/collections/hard-printable-word-searches`, 82% of lifetime organic clicks. Decide before any static-PDF export is generated |
+| Nov 26 / Nov 27 | WS-W48-01: WS-A02 difficulty semantics | **Resolved 2026-12-11: control fix delivered, semantic redesign deferred** | `components/builder/WordSearchBuilder.tsx:162` returns early when the difficulty is unchanged, so reselecting the active difficulty is a no-op | [PR #3](https://github.com/suhas-sunder/wordsearch/pull/3) — do not merge | Owner decision: the existing Hard preset keeps its meaning and all 16 reviewed puzzles are preserved exactly. No longer a dependency of WS-W51-01; the static PDF export uses the existing proven definitions, verified 16/16 against the browser-rendered grids |
 | Dec 3 / Dec 4 | WS-W49-01: WS-A04 incomplete worksheet integrity | **Delivered on `main`.** The ledger previously recorded this as "Proposed / Not created"; that was wrong | `lib/puzzle/generate.ts:112-179` collects every excluded word with a reason and raises a warning; `components/builder/WordSearchBuilder.tsx:267,447-450,467` shows the excluded count, each reason, and placed/excluded/unique answer counts | No PR needed | None outstanding. Reopen only if a specific exclusion case is reproduced |
 | **Dec 10 / Dec 11** | **WS-W50-01: WS-A06 direction instruction correctness → completed by WS-R01** | **Delivered on `main`, and completed in this release.** `main` already carried PR #5's implementation and additionally handles clue mode; PR #5's unit and e2e tests are byte-identical to `main`'s | `lib/puzzle/printable-instructions.ts`; consumed by `components/print/PrintablePuzzle.tsx:53` and `lib/pdf/create-puzzle-pdf.ts:218`; `npm run test:instructions`. Two gaps closed here: the clue-mode branch had no test, and `IndexablePage.tsx` restated the derivation sentinel instead of referencing it | [PR #5](https://github.com/suhas-sunder/wordsearch/pull/5) — **superseded, do not merge** | Editorial copy audited across all 151 published puzzles: zero direction claims inconsistent with the permitted sets |
 | Dec 17 / Dec 18 | WS-W51-01: Owner 1 consistent logo | **Superseded** — released 2026-11-06 through Track A | Production `471a118`, Netlify deploy published 2026-11-06 13:36 UTC | [PR #1](https://github.com/suhas-sunder/wordsearch/pull/1) | Slot free. Not consumed by WS-R01 |

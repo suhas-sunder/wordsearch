@@ -1,0 +1,16 @@
+# One real mobile page load of /collections/hard-printable-word-searches, Pixel 7 UA,
+# production host, 2026-12-11. Declared Content-Length only; responses without it count 0.
+responses,declared_kb,category,host
+30,245,first party,www.ilovewordsearch.com
+15,0,consent (CMP),fundingchoicesmessages.google.com
+13,410,advertising,pagead2.googlesyndication.com
+11,128,advertising,googleads.g.doubleclick.net
+5,0,fonts from inside ad iframes,fonts.googleapis.com
+5,125,fonts from inside ad iframes,fonts.gstatic.com
+4,19,advertising,tpc.googlesyndication.com
+3,13,advertising,ep2.adtrafficquality.google
+2,14,advertising,ep1.adtrafficquality.google
+2,0,advertising support,www.google.com
+1,18,advertising support,www.gstatic.com
+1,0,edge analytics,static.cloudflareinsights.com
+1,0,advertising,ad.doubleclick.net
