@@ -20,7 +20,7 @@ const expectedFooterLinks = [
   ["/topics", "All topics"], ["/categories", "All categories"],
   ["/categories/animals-word-searches", "Animals"], ["/categories/holiday-word-searches", "Holiday"], ["/categories/science-word-searches", "Science"], ["/categories/math-word-searches", "Math"],
   ["/about", "About"], ["/how-word-searches-are-made", "How puzzles are made"], ["/editorial-policy", "Editorial policy"], ["/contact", "Contact"], ["/faq", "FAQ"], ["/accessibility", "Accessibility"],
-  ["https://www.suhassunder.com/", "Portfolio"], ["https://www.linkedin.com/in/s-sunder/", "LinkedIn"],
+  ["https://www.suhassunder.com/", "Portfolio"], ["https://www.linkedin.com/in/s-sunder/", "LinkedIn"], ["https://github.com/suhas-sunder", "GitHub"],
   ["/privacy", "Privacy"], ["/terms", "Terms"], ["/copyright", "Copyright"]
 ].sort();
 async function inspect(page, url, imagePath) {
@@ -47,7 +47,7 @@ async function inspect(page, url, imagePath) {
 try {
   for (const palette of ["light", "dark"]) for (const width of [320, 390, 768, 1280]) {
     for (const [index, route] of routes.entries()) {
-      const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: palette });
+      const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: palette, serviceWorkers: "block" });
       const page = await context.newPage();
       await page.addInitScript(() => {
         window.__footerCls = 0;
@@ -56,12 +56,25 @@ try {
         }).observe({ type: "layout-shift", buffered: true });
       });
       // Keep the comparison deterministic without changing application advertising behavior.
-      await page.route(/googlesyndication|doubleclick/, (request) => request.abort());
+      const origins = new Set([new URL(baselineUrl).origin, new URL(baseUrl).origin]);
+      await page.route("**/*", (route) => origins.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
       const before = await inspect(page, `${baselineUrl}${route}`, join(output, `before-${palette}-${width}-${index}.png`));
       const after = await inspect(page, `${baseUrl}${route}`, join(output, `after-${palette}-${width}-${index}.png`));
       assert.equal(after.title, before.title);
       assert.deepEqual(after.metadata, before.metadata, `${route}: metadata`);
-      assert.deepEqual(after.structuredData, before.structuredData, `${route}: structured data`);
+      if (route === "/about") {
+        const profile = (scripts) => scripts.flatMap((script) => JSON.parse(script)).find((item) => item["@type"] === "ProfilePage").mainEntity;
+        const beforeProfile = profile(before.structuredData);
+        const afterProfile = profile(after.structuredData);
+        assert.deepEqual(afterProfile.sameAs, [...beforeProfile.sameAs, "https://github.com/suhas-sunder", "https://dev.to/suhassunder"]);
+        delete beforeProfile.sameAs;
+        delete afterProfile.sameAs;
+        assert.deepEqual(afterProfile, beforeProfile, "creator roles and identity stay intact");
+        const otherSchema = (scripts) => scripts.flatMap((script) => JSON.parse(script)).filter((item) => item["@type"] !== "ProfilePage");
+        assert.deepEqual(otherSchema(after.structuredData), otherSchema(before.structuredData));
+      } else {
+        assert.deepEqual(after.structuredData, before.structuredData, `${route}: structured data`);
+      }
       // Main/editorial preservation is checked by the independent frozen static audit; combined authorized UI/body changes make the old cosmetic-only invariant inapplicable.
 
       assert.deepEqual(after.footerLinks, expectedFooterLinks, `${route}: approved current crawlable footer links`);

@@ -1,3 +1,4 @@
+import { creatorProfiles } from "@/content/creator-profiles";
 import type { AlphabetPackId, Difficulty, DirectionKey } from "@/lib/puzzle/types";
 
 export type ContentType = "puzzle" | "hub" | "collection" | "guide" | "tool" | "trust" | "utility";
@@ -136,6 +137,6 @@ export const authors: AuthorRecord[] = [
     name: "Suhas Sunder",
     profilePath: "/about",
     role: "Software developer and creator of I Love Word Search",
-    sameAs: ["https://www.suhassunder.com/", "https://www.linkedin.com/in/s-sunder/"]
+    sameAs: creatorProfiles.map((profile) => profile.href)
   }
 ];

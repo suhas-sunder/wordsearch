@@ -30,7 +30,9 @@ describe("central SEO architecture", () => {
     expect(website[0]).toMatchObject({ "@type": "WebSite", url: `${SITE_URL}/`, name: "I Love Word Search" });
     const profile = aboutProfileJsonLd();
     expect(() => JSON.parse(JSON.stringify(profile))).not.toThrow();
-    expect(profile).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person", name: "Suhas Sunder", jobTitle: "Software developer", sameAs: ["https://www.suhassunder.com/", "https://www.linkedin.com/in/s-sunder/"] } });
+    expect(profile).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person", name: "Suhas Sunder", jobTitle: "Software developer", sameAs: [
+      "https://www.suhassunder.com/", "https://www.linkedin.com/in/s-sunder/", "https://github.com/suhas-sunder", "https://dev.to/suhassunder"
+    ] } });
   });
 
   test("visible breadcrumb items match BreadcrumbList entries", () => {

@@ -1,10 +1,8 @@
-import { Clock3, ExternalLink, Palette, Radio } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { activityToolContext } from "@/content/activity-tools";
 import styles from "./RelatedActivityTools.module.css";
 
-const icons = { timer: Clock3, morse: Radio, coloring: Palette };
-
-/** Server-rendered optional links; no embeds, widgets, tracking or hydration. */
+/** Optional server-rendered links with locally served brand imagery. */
 export function RelatedActivityTools({ path }: { path: string }) {
   const context = activityToolContext(path);
   if (!context) return null;
@@ -12,22 +10,21 @@ export function RelatedActivityTools({ path }: { path: string }) {
     <section className={`content-section site-shell ${styles.section}`} data-related-activities aria-labelledby="related-activities-heading">
       <div className="section-heading">
         <h2 id="related-activities-heading">{context.heading}</h2>
-        <p>{context.introduction}</p>
       </div>
       <ul className={styles.list}>
-        {context.links.map((tool) => {
-          const Icon = icons[tool.id];
-          return <li key={tool.id}>
+        {context.links.map((tool) => (
+          <li key={tool.href}>
             <a href={tool.href} rel="external noreferrer" className={styles.link}>
-              <Icon size={22} aria-hidden="true" />
+              <span className={styles.logo}><img src={tool.logo} alt="" width={32} height={32} loading="lazy" decoding="async" /></span>
               <span className={styles.copy}>
                 <strong>{tool.task}</strong>
                 <span>{tool.description}</span>
-                <span className={styles.site}>{tool.name}<ExternalLink size={14} aria-hidden="true" /></span>
+                {tool.task !== tool.name && <small>{tool.name}</small>}
               </span>
+              <ArrowUpRight className={styles.arrow} size={16} aria-hidden="true" />
             </a>
-          </li>;
-        })}
+          </li>
+        ))}
       </ul>
     </section>
   );
