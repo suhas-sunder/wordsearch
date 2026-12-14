@@ -39,6 +39,7 @@ export default async function SpecialtyPage({ params }: Props) {
       words={route.words}
       alphabetPack={route.alphabetPack}
       difficulty="medium"
+      requestOverride={{ title: route.title }}
       hiddenMessage={route.slug.includes("hidden-message") ? "GREAT JOB" : undefined}
       adTemplate="draft"
       hideBuilder={unavailable}
