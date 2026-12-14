@@ -29,7 +29,7 @@ interface IndexablePageProps {
   hideBuilder?: boolean;
   lockPuzzleFormat?: boolean;
   adTemplate?: AdTemplate;
-  toolStatus?: { label: string; description: string };
+  toolStatus?: { label: string; description: string; example?: string };
 }
 
 export function IndexablePage({
@@ -82,7 +82,13 @@ export function IndexablePage({
             <div className="hero-copy">
               <h1>{h1}</h1>
               <p className="value-prop">{description}</p>
-              {toolStatus && <div className={styles.toolStatus} role="note" aria-label="Format readiness"><strong>{toolStatus.label}</strong>{toolStatus.description && <p>{toolStatus.description}</p>}</div>}
+              {toolStatus && (
+                <div className={styles.toolStatus} role="note" aria-label="Format readiness">
+                  <strong>{toolStatus.label}</strong>
+                  {toolStatus.description && <p>{toolStatus.description}</p>}
+                  {toolStatus.example && <p>Example <code>{toolStatus.example}</code></p>}
+                </div>
+              )}
             </div>
           </section>
           {!hideBuilder && <section className="site-shell above-fold-builder">
