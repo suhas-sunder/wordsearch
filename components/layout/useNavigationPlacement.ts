@@ -1,11 +1,23 @@
 import { useLayoutEffect, type RefObject } from "react";
 
-const adSelector = "[data-ad-placement], .google-auto-placed, ins.adsbygoogle, iframe[id^='aswift_']";
+const providerAds = ".google-auto-placed, ins.adsbygoogle, iframe[id^='aswift_']";
+const adSelector = `[data-ad-placement], ${providerAds}`;
 const viewportPadding = 12;
+const headerGap = 8;
 const adClearance = 16;
 
 function cutout(x: number, y: number, width: number, height: number) {
   return `M${x} ${y}h${width}v${height}h${-width}Z`;
+}
+
+function canDisplayAd(element: HTMLElement): boolean {
+  const status = element.dataset.adStatus;
+  if (status === "unfilled" || status === "unfill-optimized") return false;
+  if (status === "filled" || status === "pending" || element.matches(providerAds)) return true;
+
+  const units = Array.from(element.querySelectorAll<HTMLElement>(providerAds))
+    .filter((unit) => !unit.parentElement?.closest(providerAds));
+  return units.length ? units.some(canDisplayAd) : element.dataset.adMode !== "placeholder";
 }
 
 export function useNavigationPlacement(
@@ -44,20 +56,20 @@ export function useNavigationPlacement(
       const shellBox = contentElement.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth;
       const viewportHeight = window.innerHeight;
-      const top = Math.max(headerBox.bottom + viewportPadding, (view?.offsetTop ?? 0) + viewportPadding);
+      const top = Math.max(headerBox.bottom + headerGap, (view?.offsetTop ?? 0) + headerGap);
       const bottom = (view ? view.offsetTop + view.height : window.innerHeight) - viewportPadding;
-      const ads = [...document.querySelectorAll<HTMLElement>(adSelector)]
-        .filter((ad) => !ad.parentElement?.closest(adSelector));
+      const adElements = [...document.querySelectorAll<HTMLElement>(adSelector)];
       const obstructions: DOMRect[] = [];
       const clearHeaderHeight = Math.min(viewportHeight, Math.max(0, Math.ceil(headerBox.bottom)));
       const cutouts = [cutout(0, 0, viewportWidth, clearHeaderHeight)];
 
-      for (const ad of ads) {
+      for (const ad of adElements) {
         if (!observedAds.has(ad)) {
           resize.observe(ad);
-          mutation.observe(ad, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
+          mutation.observe(ad, { attributes: true, attributeFilter: ["class", "style", "hidden", "data-ad-mode", "data-ad-status"] });
           observedAds.add(ad);
         }
+        if (ad.parentElement?.closest(adSelector) || !canDisplayAd(ad)) continue;
         if (!ad.inert) {
           // A dismissal near an ad must never activate the creative behind the menu.
           ad.inert = true;

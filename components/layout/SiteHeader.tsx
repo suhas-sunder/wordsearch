@@ -63,13 +63,24 @@ export function SiteHeader() {
       if (clipped > 0) box.scrollTop += clipped + 2;
     }
     const focusFrame = requestAnimationFrame(focusSearch);
-    function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !menu.current?.contains(event.target)) closeMenu(panel.current?.contains(document.activeElement));
+    function keepFocusOnPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) event.preventDefault();
     }
-    document.addEventListener("pointerdown", outside);
+    function dismissFromClick(event: MouseEvent) {
+      if (!(event.target instanceof Node) || menu.current?.contains(event.target)) return;
+      const clickedBackground = !header.current?.contains(event.target);
+      if (clickedBackground) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      closeMenu(clickedBackground);
+    }
+    document.addEventListener("pointerdown", keepFocusOnPointerDown, true);
+    document.addEventListener("click", dismissFromClick, true);
     return () => {
       cancelAnimationFrame(focusFrame);
-      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("pointerdown", keepFocusOnPointerDown, true);
+      document.removeEventListener("click", dismissFromClick, true);
     };
   }, [open]);
 
@@ -122,7 +133,7 @@ export function SiteHeader() {
                 onClick={(event) => {
                   if ((event.target as Element).closest("a")) closeMenu(true);
                 }}>
-                <PuzzleSearch compact label="Find a word search" onSelect={() => closeMenu(true)} />
+                <PuzzleSearch compact label="Find a word search" placeholder="Try animals or space" onSelect={() => closeMenu(true)} />
                 <nav className={styles.groups} aria-label="All site navigation">
                   <div><strong>Find a puzzle</strong>{primaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}</div>
                   <div><strong>Formats and audiences</strong>{secondaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}<NavLink href="/topics" label="All topics" pathname={pathname} /></div>

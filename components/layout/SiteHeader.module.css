@@ -16,19 +16,19 @@
   height: 100%;
   display: none;
   pointer-events: none;
-  color: rgb(23 32 51 / 13%);
-  color: light-dark(rgb(23 32 51 / 13%), rgb(0 0 0 / 34%));
+  color: #e7ebf0;
+  color: light-dark(#e7ebf0, #0f1825);
 }
 .menu[data-managed] .scrim[data-positioned] { display: block; }
 .panel {
   position: absolute;
   z-index: 1;
-  inset-block-start: var(--menu-top, calc(100% + 12px));
+  inset-block-start: var(--menu-top, calc(100% + 8px));
   inset-inline: 0;
   max-height: var(--menu-height, calc(100dvh - 6rem));
   overflow: auto;
   overscroll-behavior: contain;
-  padding: clamp(10px, 2vw, 20px);
+  padding: clamp(10px, 2vw, 16px) clamp(10px, 2vw, 20px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--paper);
@@ -44,9 +44,9 @@
   .panel :global(.search-control) button { grid-column: auto; }
 }
 .panel :global(.search-suggestions) { position: static; margin-top: 8px; max-height: none; }
-.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px clamp(12px, 3vw, 36px); margin-top: 16px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px clamp(12px, 3vw, 36px); margin-top: 12px; }
 .groups > div { min-width: 0; display: flex; flex-direction: column; }
-.groups strong { padding: 8px; color: var(--muted); font-size: .88rem; }
+.groups strong { padding: 6px 8px; color: var(--muted); font-size: .88rem; }
 .groups a { min-height: 44px; padding: 7px 8px; border-radius: 6px; overflow-wrap: anywhere; }
 .groups a:hover, .groups a[aria-current] { background: var(--selected); color: var(--accent-dark); }
 @media (prefers-reduced-motion: no-preference) {
