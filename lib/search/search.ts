@@ -20,11 +20,13 @@ function normalize(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-function scoreItem(item: SearchCatalogItem, query: string) {
-  const normalizedQuery = normalize(query);
-  if (!normalizedQuery) return 0;
-  const tokens = normalizedQuery.split(" ").filter(Boolean);
+function scoreItem(item: SearchCatalogItem, normalizedQuery: string, tokens: string[]) {
   const title = normalize(item.title);
+  if (normalizedQuery.length === 1) {
+    // Single letters match title word prefixes only. Description fragments are too broad.
+    if (title.startsWith(normalizedQuery)) return 2;
+    return title.split(" ").some((word) => word.startsWith(normalizedQuery)) ? 1 : 0;
+  }
   const category = normalize(item.category ?? "");
   const haystack = normalize([
     item.title,
@@ -49,9 +51,11 @@ function scoreItem(item: SearchCatalogItem, query: string) {
 }
 
 export function rankSearchCatalog(catalog: SearchCatalogItem[], query: string, limit = 24) {
-  const boundedQuery = boundSearchQuery(query);
+  const normalizedQuery = normalize(boundSearchQuery(query));
+  if (!normalizedQuery) return [];
+  const tokens = normalizedQuery.split(" ");
   return catalog
-    .map((item) => ({ item, score: scoreItem(item, boundedQuery) }))
+    .map((item) => ({ item, score: scoreItem(item, normalizedQuery, tokens) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
     .slice(0, limit)

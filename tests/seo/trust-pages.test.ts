@@ -12,8 +12,10 @@ describe("trust and ownership pages", () => {
     expect(source).not.toContain("management-focused graduate study");
     expect(source).toContain("created and maintained by Suhas Sunder");
     expect(readFileSync(`${root}/components/layout/SiteFooter.tsx`, "utf8")).toContain("a software engineer");
-    expect(source).toContain("https://www.suhassunder.com/");
-    expect(source).toContain("https://www.linkedin.com/in/s-sunder/");
+    expect(source).toContain('profiles={creatorProfiles}');
+    const profiles = readFileSync(`${root}/content/creator-profiles.ts`, "utf8");
+    expect(profiles).toContain("https://www.suhassunder.com/");
+    expect(profiles).toContain("https://www.linkedin.com/in/s-sunder/");
   });
 
   test("methodology, policy, contact, accessibility, privacy, and terms are substantive", () => {
