@@ -17,6 +17,10 @@ interface PuzzleSearchProps {
   onSelect?: () => void;
 }
 
+type SuggestionResponse =
+  | { query: string; status: "ready"; items: SearchCatalogItem[] }
+  | { query: string; status: "error" };
+
 function resultMeta(item: SearchCatalogItem) {
   return [item.type, item.category, item.difficulty, item.audience].filter(Boolean).slice(0, 3).join(" · ");
 }
@@ -27,43 +31,34 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
   const wrapper = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(() => boundSearchQuery(initialQuery));
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [suggestions, setSuggestions] = useState<SearchCatalogItem[]>([]);
-  const [suggestionStatus, setSuggestionStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  const showPanel = open && query.trim().length >= 2;
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [response, setResponse] = useState<SuggestionResponse | null>(null);
+  const value = query.trim();
+  const currentResponse = response?.query === value ? response : null;
+  const suggestions = currentResponse?.status === "ready" ? currentResponse.items : [];
+  const showPanel = open && value.length > 0;
+  const showOptions = showPanel && suggestions.length > 0;
 
   useEffect(() => {
-    const value = boundSearchQuery(query).trim();
-    if (value.length < 2) {
-      setSuggestions([]);
-      setSuggestionStatus("idle");
-      return;
-    }
+    if (!value) return;
     let active = true;
     const timer = window.setTimeout(() => {
-      setSuggestionStatus("loading");
       searchStaticCatalog(value, compact ? 6 : 8)
-        .then((results) => {
-          if (!active) return;
-          setSuggestions(results);
-          setSuggestionStatus("ready");
-          setActiveIndex(0);
+        .then((items) => {
+          if (active) setResponse({ query: value, status: "ready", items });
         })
         .catch(() => {
-          if (!active) return;
-          setSuggestions([]);
-          setSuggestionStatus("error");
+          if (active) setResponse({ query: value, status: "error" });
         });
     }, 120);
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [compact, query]);
+  }, [compact, value]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = boundSearchQuery(query).trim();
     if (!value) return;
     setOpen(false);
     // Search is ad-free: discard any provider-owned Auto Ads from this document.
@@ -73,6 +68,7 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
       setOpen(false);
+      setActiveIndex(-1);
       return;
     }
     if (!suggestions.length) return;
@@ -83,8 +79,8 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setOpen(true);
-      setActiveIndex((current) => (current - 1 + suggestions.length) % suggestions.length);
-    } else if (event.key === "Enter" && showPanel) {
+      setActiveIndex((current) => current > 0 ? current - 1 : suggestions.length - 1);
+    } else if (event.key === "Enter" && showOptions && suggestions[activeIndex]) {
       event.preventDefault();
       const selected = suggestions[activeIndex];
       if (selected) {
@@ -100,7 +96,10 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
       className={`puzzle-search ${compact ? "compact" : ""}`}
       ref={wrapper}
       onBlur={(event) => {
-        if (!wrapper.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+        if (!wrapper.current?.contains(event.relatedTarget as Node | null)) {
+          setOpen(false);
+          setActiveIndex(-1);
+        }
       }}
     >
       <form role="search" action="/search" method="get" onSubmit={submit}>
@@ -117,13 +116,17 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
             autoComplete="off"
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded={showPanel}
-            aria-controls={listboxId}
-            aria-activedescendant={showPanel && suggestions[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
+            aria-expanded={showOptions}
+            aria-controls={showOptions ? listboxId : undefined}
+            aria-activedescendant={showOptions && suggestions[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
             onFocus={() => setOpen(true)}
             onChange={(event) => {
-              setQuery(boundSearchQuery(event.target.value));
-              setActiveIndex(0);
+              const next = boundSearchQuery(event.target.value);
+              if (next.trim() !== value) {
+                setResponse(null);
+                setActiveIndex(-1);
+              }
+              setQuery(next);
               setOpen(true);
             }}
             onKeyDown={handleKeyDown}
@@ -132,10 +135,11 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
         </div>
       </form>
       {showPanel && (
-        <div className="search-suggestions" id={listboxId} role="listbox" aria-label="Puzzle search suggestions">
-          {suggestionStatus === "loading" ? (
+        <div className="search-suggestions" id={showOptions ? listboxId : undefined}
+          role={showOptions ? "listbox" : undefined} aria-label={showOptions ? "Puzzle search suggestions" : undefined}>
+          {!currentResponse ? (
             <div className="search-empty" role="status">Searching reviewed puzzles…</div>
-          ) : suggestionStatus === "error" ? (
+          ) : currentResponse.status === "error" ? (
             <div className="search-empty" role="status">
               <strong>Suggestions are temporarily unavailable.</strong>
               <span>Press Search to open the full results page.</span>
@@ -161,7 +165,7 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
             ))
           ) : (
             <div className="search-empty">
-              <strong>No matching puzzle or category found.</strong>
+              <strong role="status">No matching puzzle or category found.</strong>
               <span>Try a broader topic, or <Link href="/word-search-generator">make a custom word search</Link>.</span>
             </div>
           )}
