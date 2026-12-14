@@ -15,6 +15,11 @@ Rebuilt 2026-12-11. Supersedes the forward-looking rows in
 Records for the prepared candidates, and the two investigations, live on their own
 branches until their pull requests merge; the links below point there.
 
+The [navigation, spacing and generator refinement](2026-12-18-navigation-builder-refinement.md)
+joins the December 18 package on #131. The January 8, January 15 and January 22
+candidates inherit it in publication order. The refinement has its own rollback
+boundary so the December indexing repairs and static printables can stay in place.
+
 ## The rule this rebuild enforces
 
 **No package depends on merging an outdated stacked branch.** Every candidate below is
