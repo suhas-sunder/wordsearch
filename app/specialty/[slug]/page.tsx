@@ -33,8 +33,8 @@ export default async function SpecialtyPage({ params }: Props) {
       title={route.title}
       h1={profile.title}
       description={profile.input}
-      intro={profile.example ? `Example: ${profile.example}` : ""}
-      toolStatus={{ label: specialtyReadinessLabel(route), description: unavailable ? "" : route.status }}
+      intro=""
+      toolStatus={{ label: specialtyReadinessLabel(route), description: unavailable ? "" : route.status, example: profile.example }}
       path={`/specialty/${route.slug}`}
       words={route.words}
       alphabetPack={route.alphabetPack}
