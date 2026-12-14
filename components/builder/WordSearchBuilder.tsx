@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { Download, FileCode2, Play, RefreshCw, Shuffle, Upload } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ArrowUpRight, Check, ChevronDown, Download, FileCode2, RefreshCw, Upload } from "lucide-react";
 import { defaultPuzzleRequest, generatePuzzle, directionsByDifficulty, directionSelectionError } from "@/lib/puzzle/generate";
 import { isEditablePuzzleError, nonblankSeedError, puzzleInputLimits, puzzleRequestError } from "@/lib/puzzle/request-validation";
 import type { AlphabetPackId, Difficulty, DirectionKey, FillerMode, PuzzleRequest, PuzzleResult, WordBankOrder } from "@/lib/puzzle/types";
@@ -9,6 +9,8 @@ import { nextSeed } from "@/lib/puzzle/prng";
 import { decodeShareState, stateId } from "@/lib/share-state/state";
 import { PuzzleUtilities } from "@/components/puzzle/PuzzleUtilities";
 import { LocalPuzzleLibrary } from "@/components/builder/LocalPuzzleLibrary";
+import { DocumentLink } from "@/components/layout/DocumentLink";
+import { generatorDirectoryPath } from "@/content/specialty";
 import { getAlphabetPack } from "@/lib/alphabet-packs";
 import type { PrintedLetterCase } from "@/lib/puzzle/display-case";
 import { downloadGridBlob, gridExportFilename, pngGridBlob, puzzleGridText, standaloneGridSvg } from "@/lib/print/grid-export";
@@ -18,20 +20,40 @@ export interface BuilderProps {
   compact?: boolean;
   prioritizePreview?: boolean;
   persistState?: boolean;
+  lockPuzzleFormat?: boolean;
 }
 
-const directionLabels: Array<[DirectionKey, string]> = [
-  ["E", "→"],
-  ["W", "←"],
-  ["S", "↓"],
-  ["N", "↑"],
-  ["SE", "↘"],
-  ["SW", "↙"],
-  ["NE", "↗"],
-  ["NW", "↖"]
+const directionLabels: Array<[DirectionKey, string, string]> = [
+  ["E", "→", "Left to right"],
+  ["W", "←", "Right to left"],
+  ["S", "↓", "Top to bottom"],
+  ["N", "↑", "Bottom to top"],
+  ["SE", "↘", "Diagonally down and right"],
+  ["SW", "↙", "Diagonally down and left"],
+  ["NE", "↗", "Diagonally up and right"],
+  ["NW", "↖", "Diagonally up and left"]
 ];
+const difficultyLabels: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
-const packOptions: Array<[AlphabetPackId, string]> = (["latin", "morse", "braille", "binary", "hex", "greek", "kana", "asl"] as const).map((id) => [id, id === "asl" ? "ASL labels (not handshapes)" : getAlphabetPack(id).label]);
+const establishedFormats = ["morse", "hex"] as const;
+const experimentalFormats = ["braille", "binary", "greek", "kana", "emoji", "spanish", "french"] as const;
+const freshFormats = new Set<AlphabetPackId>(["latin", ...establishedFormats, ...experimentalFormats]);
+
+function initialBuilderRequest(initial: Partial<PuzzleRequest>): Partial<PuzzleRequest> {
+  return {
+    ...initial,
+    seed: initial.seed ?? "ilws-builder",
+    title: initial.title ?? "My Word Search",
+    difficulty: initial.difficulty ?? "medium",
+    wordsText: initial.wordsText ?? ""
+  };
+}
+
+function hasUnmappedCharacters(words: string, clues: boolean, format: AlphabetPackId) {
+  let text = clues ? words.split(/\r?\n/).map((line) => line.split("|", 1)[0]).join("\n") : words;
+  if (format === "morse") text = text.replace(/[–—−·•]/g, "");
+  return /(?!\p{ASCII})[\p{L}\p{N}\p{S}]/u.test(text.normalize("NFD").replace(/\p{Diacritic}/gu, ""));
+}
 
 function safeLocalStorage() {
   try {
@@ -46,14 +68,8 @@ function validDimension(value: number | undefined, fallback: number) {
     && value >= puzzleInputLimits.minDimension && value <= puzzleInputLimits.maxDimension ? value : fallback;
 }
 
-export function WordSearchBuilder({ initialRequest, compact = false, persistState = false, prioritizePreview = false }: BuilderProps) {
-  const [request, setRequest] = useState<Partial<PuzzleRequest>>({
-    ...initialRequest,
-    seed: initialRequest.seed ?? "ilws-builder",
-    title: initialRequest.title ?? "My Word Search",
-    difficulty: initialRequest.difficulty ?? "medium",
-    wordsText: initialRequest.wordsText ?? ""
-  });
+export function WordSearchBuilder({ initialRequest, compact = false, persistState = false, prioritizePreview = false, lockPuzzleFormat = false }: BuilderProps) {
+  const [request, setRequest] = useState(() => initialBuilderRequest(initialRequest));
   const [debouncedRequest, setDebouncedRequest] = useState(request);
   const [stateLoaded, setStateLoaded] = useState(!persistState);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -77,10 +93,14 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
   const fileInput = useRef<HTMLInputElement | null>(null);
   const urlStateActive = useRef(false);
   const directionHelpId = useId();
-  const alphabetHelpId = useId();
-  const customFillerSupported = getAlphabetPack(request.alphabetPack ?? "latin").supportsCustomFiller;
+  const wordHelpId = useId();
+  const clueHelpId = useId();
+  const seedHelpId = useId();
+  const fillerHelpId = useId();
+  const alphabet = getAlphabetPack(request.alphabetPack ?? "latin");
+  const customFillerSupported = alphabet.supportsCustomFiller;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!persistState) return;
     // Restore before exposing any default puzzle/output controls for a shared URL.
     setStateLoaded(true);
@@ -158,6 +178,21 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
     setHasUserEdits(true);
     setLoadError(null);
     setRequest((current) => ({ ...current, ...next }));
+  }
+
+  function startStandardPuzzle() {
+    const next = { ...initialBuilderRequest(initialRequest), alphabetPack: "latin" as const };
+    const url = new URL(window.location.href);
+    url.searchParams.delete("state");
+    window.history.replaceState(window.history.state, "", url);
+    urlStateActive.current = false;
+    fileReadSequence.current++;
+    editRevision.current++;
+    setHasUserEdits(false);
+    setUploadMessage("");
+    setLoadError(null);
+    setRequest(next);
+    setDebouncedRequest(next);
   }
 
   function setDifficulty(difficulty: Difficulty) {
@@ -260,7 +295,6 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
       <div className="builder-head">
         <div>
           <h2>{prioritizePreview ? "Puzzle preview" : "Build a word search"}</h2>
-          {!prioritizePreview && <p>Preview, print, answer key, play, and share all use the same seed.</p>}
         </div>
         <div className="builder-status" aria-live="polite">
           {puzzle ? <>
@@ -270,6 +304,10 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
           </> : <span>Check puzzle settings</span>}
         </div>
       </div>
+      {alphabet.id !== "latin" && !lockPuzzleFormat && <div className="builder-format-notice">
+        <p><strong>Puzzle format:</strong> {alphabet.label}. <span>{alphabet.description}</span></p>
+        {persistState && <button type="button" className="secondary-button" onClick={startStandardPuzzle}><RefreshCw size={16} aria-hidden="true" />Start a new A–Z puzzle</button>}
+      </div>}
       {persistState && <LocalPuzzleLibrary request={puzzle?.request ?? null} onOpen={(saved) => {
         editRevision.current++;
         setHasUserEdits(true);
@@ -285,29 +323,34 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
             Puzzle title
             <input value={request.title ?? ""} onChange={(event) => patch({ title: event.target.value })} />
           </label>
-          <label>
-            Words and clues
-            <textarea
-              value={request.wordsText ?? ""}
-              onChange={(event) => patch({ wordsText: event.target.value })}
-              spellCheck={false}
-              rows={compact ? 6 : 9}
-              aria-describedby="word-input-help"
-            />
-          </label>
-          <p id="word-input-help" className="control-help">{request.wordBankMode === "clues"
-            ? <>One <code>ANSWER | clue</code> per line. Commas and tabs remain inside the clue. TXT uploads use this same format.</>
-            : <>One word per line, comma-separated, or TXT/CSV/TSV upload. Choose Numbered clues under Student bank to print clues instead of answers.</>}</p>
-          <div className="control-row">
-            <button type="button" className="secondary-button" onClick={() => fileInput.current?.click()}>
-              <Upload size={16} aria-hidden="true" /> {request.wordBankMode === "clues" ? "Upload clue text" : "Upload TXT/CSV/TSV"}
-            </button>
-            <input ref={fileInput} hidden type="file" accept={request.wordBankMode === "clues" ? ".txt,text/plain" : ".txt,.csv,.tsv,text/plain,text/csv"} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void handleFile(file); }} />
-            <button type="button" className="secondary-button" onClick={() => patch({ wordsText: initialRequest.wordsText ?? request.wordsText })}>
-              <RefreshCw size={16} aria-hidden="true" /> Sample
-            </button>
+          <div className="builder-field">
+            <label>
+              Words and clues
+              <textarea
+                className="builder-word-input"
+                value={request.wordsText ?? ""}
+                onChange={(event) => patch({ wordsText: event.target.value })}
+                spellCheck={false}
+                rows={compact ? 5 : 7}
+                aria-describedby={wordHelpId}
+              />
+            </label>
+            <p id={wordHelpId} className="control-help">{request.wordBankMode === "clues"
+              ? <>Enter one <code>ANSWER | clue</code> per line.</>
+              : "Enter words on separate lines or separate them with commas."}</p>
+            {typeof request.wordsText === "string" && hasUnmappedCharacters(request.wordsText, request.wordBankMode === "clues", alphabet.id) &&
+              <p className="builder-input-notice" role="status">Some characters in your words have no matching grid cell. Review the grid and excluded words before using the puzzle.</p>}
+            <div className="control-row">
+              <button type="button" className="secondary-button" onClick={() => fileInput.current?.click()}>
+                <Upload size={16} aria-hidden="true" /> {request.wordBankMode === "clues" ? "Upload clue text" : "Upload TXT/CSV/TSV"}
+              </button>
+              <input ref={fileInput} hidden type="file" accept={request.wordBankMode === "clues" ? ".txt,text/plain" : ".txt,.csv,.tsv,text/plain,text/csv"} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void handleFile(file); }} />
+              <button type="button" className="secondary-button" onClick={() => patch({ wordsText: initialRequest.wordsText ?? request.wordsText })}>
+                <RefreshCw size={16} aria-hidden="true" /> Sample
+              </button>
+            </div>
+            <div className={uploadMessage ? undefined : "sr-only"} role="status" aria-live="polite" aria-atomic="true">{uploadMessage && <p className="control-help">{uploadMessage}</p>}</div>
           </div>
-          <div className={uploadMessage ? undefined : "sr-only"} role="status" aria-live="polite" aria-atomic="true">{uploadMessage && <p className="control-help">{uploadMessage}</p>}</div>
           {persistState && <button type="button" className="secondary-button builder-preview-shortcut" onClick={() => { previewRef.current?.focus({ preventScroll: true }); previewRef.current?.scrollIntoView({ block: "start" }); }}>Preview and print</button>}
           <fieldset>
             <legend>Difficulty</legend>
@@ -320,19 +363,11 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
                   aria-pressed={request.difficulty === difficulty}
                   onClick={() => setDifficulty(difficulty)}
                 >
-                  {difficulty}
+                  {difficultyLabels[difficulty]}
                 </button>
               ))}
             </div>
-            <p className="control-help">Choosing a different difficulty applies its direction preset. Selecting the current difficulty keeps your directions.</p>
-          </fieldset>
-          <fieldset>
-            <legend>Alphabet pack</legend>
-            <select aria-label="Alphabet pack" aria-describedby={alphabetHelpId} value={request.alphabetPack ?? "latin"} onChange={(event) => patch({ alphabetPack: event.target.value as AlphabetPackId })}>
-              {request.alphabetPack && !packOptions.some(([id]) => id === request.alphabetPack) && <option value={request.alphabetPack}>{request.alphabetPack === "emoji" ? "Geometric symbols (legacy mapping)" : `${request.alphabetPack === "spanish" ? "Spanish" : "French"} (accent-normalized Latin)`}</option>}
-              {packOptions.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
-            <p id={alphabetHelpId} className="control-help">{getAlphabetPack(request.alphabetPack ?? "latin").description}</p>
+            <p className="control-help">Changing difficulty resets the word directions to that preset.</p>
           </fieldset>
           <div className="size-grid">
             <label>
@@ -349,91 +384,123 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
             </label>
           </div>
           <fieldset>
-            <legend>Directions</legend>
+            <legend>Word directions</legend>
+            <p className="control-help">Choose which ways words can appear in the puzzle.</p>
             <div className="direction-grid">
-              {directionLabels.map(([direction, label]) => (
+              {directionLabels.map(([direction, symbol, label]) => (
                 <button
                   type="button"
                   key={direction}
                   className={directions.includes(direction) ? "active" : ""}
                   onClick={() => toggleDirection(direction)}
-                  aria-label={`Toggle ${direction} direction`}
+                  aria-label={label}
+                  title={label}
                   aria-pressed={directions.includes(direction)}
                   aria-disabled={directions.includes(direction) && directions.every((item) => item === direction)}
                   aria-describedby={directionHelpId}
                 >
-                  {label}
+                  <span aria-hidden="true">{symbol}</span>
                 </button>
               ))}
             </div>
-            <p id={directionHelpId} className="control-help">Keep at least one direction selected. To remove the last direction, select another direction first.</p>
+            <p id={directionHelpId} className="control-help">Select at least one direction.</p>
           </fieldset>
           <div className="checkbox-list">
             <label><input type="checkbox" checked={request.allowOverlap ?? true} onChange={(event) => patch({ allowOverlap: event.target.checked })} /> Allow overlap</label>
-            <label><input type="checkbox" checked={request.largePrint ?? false} onChange={(event) => patch({ largePrint: event.target.checked })} /> Larger grid type</label>
             <label><input type="checkbox" checked={request.showCoordinates ?? false} onChange={(event) => patch({ showCoordinates: event.target.checked })} /> Coordinates</label>
-            <label><input type="checkbox" checked={request.nameDateLine ?? true} onChange={(event) => patch({ nameDateLine: event.target.checked })} /> Name/date line</label>
           </div>
-          <p className="control-help">Share-link defaults update this preview. Larger grid type can change auto-sized dimensions; it does not guarantee a minimum word-bank size. For measured grid and word-bank sizes, choose the large-print option in Download PDF.</p>
           <details className="advanced-controls">
-            <summary>Advanced print and fill controls</summary>
-            <label>
-              Student bank
-              <select aria-label="Student bank" value={request.wordBankMode ?? "words"} onChange={(event) => patch({ wordBankMode: event.target.value as "words" | "clues" })}>
-                <option value="words">Words to find</option>
-                <option value="clues">Numbered clues</option>
-              </select>
-            </label>
-            <p className="control-help">Clue mode uses one ANSWER | clue per line. Commas and later | characters stay in the clue. Every answer needs a clue. Student pages show clues; included answer pages map each number to its answer. The answer grid and shared definition still contain the answers.</p>
-            <label>
-              Puzzle seed
-              <input value={request.seed ?? ""} maxLength={256} onChange={(event) => patch({ seed: event.target.value })} />
-            </label>
-            <p className="control-help">Keep the same title, words, seed, and settings to reproduce the same grid. Shuffle chooses another seed.</p>
-            <label>
-              Word bank order
-              <select aria-label="Word bank order" value={request.wordBankOrder ?? "alphabetical"} onChange={(event) => patch({ wordBankOrder: event.target.value as WordBankOrder })}>
-                <option value="alphabetical">Alphabetical</option>
-                <option value="length">Shortest to longest</option>
-                <option value="input">Input order</option>
-                {request.wordBankOrder === "custom" && <option value="custom">Placement order (legacy)</option>}
-              </select>
-            </label>
-            <label>
-              Filler mode
-              <select aria-label="Filler mode" value={request.fillerMode ?? "alphabet"} onChange={(event) => patch(event.target.value === "alphabet" ? { fillerMode: "alphabet", customFiller: "" } : { fillerMode: event.target.value as FillerMode })}>
-                <option value="alphabet">Alphabet pack defaults</option>
-                <option value="used">Letters or tokens in placed words</option>
-                <option value="custom" disabled={!customFillerSupported}>Custom characters</option>
-                <option value="rare" disabled={(request.alphabetPack ?? "latin") !== "latin"}>Rare-letter mix (Latin only)</option>
-              </select>
-            </label>
-            {request.fillerMode === "rare" && (request.alphabetPack ?? "latin") !== "latin" && <p className="control-help">Rare-letter filler is defined for Latin only. This saved definition uses the selected pack&apos;s existing filler behavior; choose another mode to change it.</p>}
-            {customFillerSupported && request.fillerMode === "custom" && !request.customFiller?.trim() && <p className="control-help">Custom filler is empty, so the pack&apos;s existing defaults are used. Enter characters below or select alphabet defaults.</p>}
-            {customFillerSupported && (!request.fillerMode || request.fillerMode === "alphabet") && request.customFiller?.trim() && <div className="control-help">This saved definition has a custom filler override. Its original behavior is preserved. <button type="button" className="secondary-button" onClick={() => patch({ fillerMode: "alphabet", customFiller: "" })}>Use alphabet defaults</button></div>}
-            <label>
-              Instructions
-              <textarea value={request.instructions ?? ""} rows={3} onChange={(event) => patch({ instructions: event.target.value })} />
-            </label>
-            <label>
-              Hidden message
-              <input value={request.hiddenMessage ?? ""} onChange={(event) => patch({ hiddenMessage: event.target.value })} placeholder="Optional leftover-cell message" />
-            </label>
-            <p className="control-help">After crossing out placed words, read unused cells from left to right, top to bottom. The message starts there; later cells contain filler. A message that exceeds the remaining space is shortened with a warning.</p>
-            <label>
-              Custom filler alphabet
-              <input value={request.customFiller ?? ""} disabled={!customFillerSupported} onChange={(event) => patch({ customFiller: event.target.value, fillerMode: "custom" })} />
-            </label>
-            <p className="control-help">{customFillerSupported ? "Entering characters selects Custom filler. Choosing alphabet defaults clears custom filler." : "Custom filler is unavailable for this format. Choose alphabet defaults or placed-word tokens. Saved custom settings retain the original fallback."}</p>
+            <summary>Advanced settings <ChevronDown size={17} aria-hidden="true" /></summary>
+            <div className="advanced-fields">
+              {!lockPuzzleFormat && <div className="builder-field">
+                <label>
+                  Puzzle format
+                  <select aria-label="Puzzle format" value={alphabet.id} onChange={(event) => patch({ alphabetPack: event.target.value as AlphabetPackId })}>
+                    <option value="latin">Standard letters (A–Z)</option>
+                    <optgroup label="Specialty formats">
+                      {establishedFormats.map((id) => <option key={id} value={id}>{getAlphabetPack(id).label}</option>)}
+                    </optgroup>
+                    <optgroup label="Experimental formats">
+                      {experimentalFormats.map((id) => <option key={id} value={id}>{getAlphabetPack(id).label}</option>)}
+                    </optgroup>
+                    {!freshFormats.has(alphabet.id) && <option value={alphabet.id}>{alphabet.label}</option>}
+                  </select>
+                </label>
+                <DocumentLink className="icon-text-link builder-maker-link" href={generatorDirectoryPath}><ArrowUpRight size={16} aria-hidden="true" />Compare generator formats</DocumentLink>
+                {persistState && alphabet.id === "latin" && <button type="button" className="secondary-button" onClick={startStandardPuzzle}><RefreshCw size={16} aria-hidden="true" />Start a new A–Z puzzle</button>}
+              </div>}
+              <div className="builder-field">
+                <label>
+                  Student word bank
+                  <select aria-label="Student word bank" value={request.wordBankMode ?? "words"} aria-describedby={request.wordBankMode === "clues" ? clueHelpId : undefined} onChange={(event) => patch({ wordBankMode: event.target.value as "words" | "clues" })}>
+                    <option value="words">Words to find</option>
+                    <option value="clues">Numbered clues</option>
+                  </select>
+                </label>
+                {request.wordBankMode === "clues" && <p id={clueHelpId} className="control-help">Add one <code>ANSWER | clue</code> per line, including in TXT uploads. Commas and extra bars stay in the clue. The answer key and shared puzzle still contain the answers.</p>}
+              </div>
+              <div className="builder-field">
+                <label>
+                  Puzzle seed
+                  <input name="puzzle-seed" value={request.seed ?? ""} maxLength={256} aria-describedby={seedHelpId} onChange={(event) => patch({ seed: event.target.value })} />
+                </label>
+                <p id={seedHelpId} className="control-help">Keep the seed, words, title and settings to recreate the grid. Shuffle changes the seed.</p>
+              </div>
+              <label>
+                Word bank order
+                <select aria-label="Word bank order" value={request.wordBankOrder ?? "alphabetical"} onChange={(event) => patch({ wordBankOrder: event.target.value as WordBankOrder })}>
+                  <option value="alphabetical">Alphabetical</option>
+                  <option value="length">Shortest to longest</option>
+                  <option value="input">Input order</option>
+                  {request.wordBankOrder === "custom" && <option value="custom">Placement order (legacy)</option>}
+                </select>
+              </label>
+              <div className="builder-field">
+                <label>
+                  Grid filler
+                  <select aria-label="Grid filler" value={request.fillerMode ?? "alphabet"} onChange={(event) => patch(event.target.value === "alphabet" ? { fillerMode: "alphabet", customFiller: "" } : { fillerMode: event.target.value as FillerMode })}>
+                    <option value="alphabet">Alphabet pack defaults</option>
+                    <option value="used">Letters or tokens in placed words</option>
+                    <option value="custom" disabled={!customFillerSupported}>Custom characters</option>
+                    <option value="rare" disabled={(request.alphabetPack ?? "latin") !== "latin"}>Rare-letter mix (Latin only)</option>
+                  </select>
+                </label>
+                {request.fillerMode === "rare" && (request.alphabetPack ?? "latin") !== "latin" && <p className="control-help">Rare-letter filler is Latin only. This puzzle uses the selected alphabet&apos;s filler.</p>}
+                {customFillerSupported && (!request.fillerMode || request.fillerMode === "alphabet") && request.customFiller?.trim() && <div className="builder-field"><p className="control-help">This saved definition has a custom filler override.</p><button type="button" className="secondary-button" onClick={() => patch({ fillerMode: "alphabet", customFiller: "" })}>Use alphabet defaults</button></div>}
+              </div>
+              <div className="builder-field">
+                <label>
+                  Custom filler characters
+                  <input value={request.customFiller ?? ""} disabled={!customFillerSupported} aria-describedby={!customFillerSupported || request.fillerMode === "custom" ? fillerHelpId : undefined} onChange={(event) => patch({ customFiller: event.target.value, fillerMode: "custom" })} />
+                </label>
+                {!customFillerSupported && <p id={fillerHelpId} className="control-help">Custom filler is unavailable for this alphabet.</p>}
+                {customFillerSupported && request.fillerMode === "custom" && <p id={fillerHelpId} className="control-help">{request.customFiller?.trim() ? "These characters fill unused cells. Choosing alphabet defaults clears them." : "Custom filler is empty. The alphabet defaults are used until you enter characters."}</p>}
+              </div>
+              <label>
+                Instructions
+                <textarea className="builder-instructions" aria-label="Instructions" value={request.instructions ?? ""} rows={3} onChange={(event) => patch({ instructions: event.target.value })} />
+              </label>
+              <div className="builder-field">
+                <label>
+                  Hidden message
+                  <input value={request.hiddenMessage ?? ""} onChange={(event) => patch({ hiddenMessage: event.target.value })} placeholder="Optional message in unused cells" />
+                </label>
+                <p className="control-help">Read unused cells left to right, starting at the top. Messages that exceed the available space are shortened.</p>
+              </div>
+              <fieldset className="builder-field">
+                <legend>Shared puzzle defaults</legend>
+                <div className="checkbox-list">
+                  <label><input type="checkbox" checked={request.largePrint ?? false} onChange={(event) => patch({ largePrint: event.target.checked })} /> Larger grid by default</label>
+                  <label><input type="checkbox" checked={request.nameDateLine ?? true} onChange={(event) => patch({ nameDateLine: event.target.checked })} /> Include name/date by default</label>
+                </div>
+                <p className="control-help">Larger grid changes automatic sizing. For measured print type, choose a large-print PDF.</p>
+              </fieldset>
+            </div>
           </details>
         </div>
         <div ref={previewRef} className="builder-preview" tabIndex={-1} role="group" aria-label="Puzzle preview and downloads" aria-busy={previewPending} style={previewPending ? { minHeight: previewHeight } : requestError ? { alignSelf: "start" } : undefined}>
-          {outputPuzzle ? <PuzzleUtilities puzzle={outputPuzzle} outputsBlocked={!puzzle} movePreviewSettings={prioritizePreview} leadingActions={<>
-            <button type="button" className="primary-button" onClick={() => patch({ seed: nextSeed(String(request.seed ?? "seed")) })}>
-              <Shuffle size={16} aria-hidden="true" /> Shuffle
-            </button>
-            <a className="utility-link" href={`/play/${encoded}`}><Play size={16} aria-hidden="true" /> Play</a>
-          </>}>
+          {outputPuzzle ? <PuzzleUtilities puzzle={outputPuzzle} outputsBlocked={!puzzle}
+            playHref={`/play/${encoded}`} onShuffle={() => patch({ seed: nextSeed(String(request.seed ?? "seed")) })}>
           {({ previewToolbar, printablePreview, previewSettings, downloadHtmlWorksheet, htmlExportMessage, htmlExportWorking, options }) => puzzle ? <>
           {previewToolbar}
           {printablePreview}
@@ -444,7 +511,7 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
                 {puzzle.warnings.map((warning) => <li key={warning}>{warning}</li>)}
               </ul>
             ) : (
-              <p>All words fit. Seed: <code>{puzzle.request.seed}</code></p>
+              <p className="builder-success"><Check size={16} aria-hidden="true" /> All words fit.</p>
             )}
             {puzzle.excluded.length > 0 && (
               <div className="excluded-list">
@@ -453,18 +520,24 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
               </div>
             )}
           </div>
-          <div className="export-row">
-            <button type="button" onClick={() => downloadGrid("svg")}><Download size={16} aria-hidden="true" /> SVG grid</button>
-            <button type="button" disabled={pngWorking} onClick={() => downloadGrid("png")}><Download size={16} aria-hidden="true" /> {pngWorking ? "Creating PNG…" : "PNG grid"}</button>
-            <button type="button" onClick={() => downloadGrid("txt", options.letterCase)}><FileCode2 size={16} aria-hidden="true" /> Grid text</button>
-            <button type="button" disabled={htmlExportWorking} onClick={downloadHtmlWorksheet}><FileCode2 size={16} aria-hidden="true" /> {htmlExportWorking ? "Checking HTML…" : "HTML worksheet"}</button>
-            <span>Print, PDF, answer key, play, share, and QR all use this exact seeded state.</span>
-            {!persistState && <a href={puzzle.sharePath}>Open in maker to save</a>}
-          </div>
-          <p className="control-help">SVG and PNG save the displayed grid, including visible answers, for your own documents. Grid text saves one tab-separated cell per column. These files contain puzzle letters; keep private puzzles private.</p>
-          <p className="control-help" role="status" aria-live="polite" aria-atomic="true">{gridExportMessage}</p>
-          <p className="control-help">HTML saves an offline, script-free worksheet with the current paper/layout choices and any included answer page. QR and share links are omitted. It contains your words; keep the file private. Browser printing can use extra sheets for crowded content; use PDF for fixed page layout.</p>
-          <div role="status" aria-live="polite" aria-atomic="true">{htmlExportMessage && <p className="control-help">{htmlExportMessage}</p>}</div>
+          <section className="builder-exports" aria-label="Other downloads">
+            <h3>Other downloads</h3>
+            <div className="export-row">
+              <button type="button" onClick={() => downloadGrid("svg")}><Download size={16} aria-hidden="true" /> SVG grid</button>
+              <button type="button" disabled={pngWorking} onClick={() => downloadGrid("png")}><Download size={16} aria-hidden="true" /> {pngWorking ? "Creating PNG…" : "PNG grid"}</button>
+              <button type="button" onClick={() => downloadGrid("txt", options.letterCase)}><FileCode2 size={16} aria-hidden="true" /> Grid text</button>
+              <button type="button" disabled={htmlExportWorking} onClick={downloadHtmlWorksheet}><FileCode2 size={16} aria-hidden="true" /> {htmlExportWorking ? "Checking HTML…" : "HTML worksheet"}</button>
+            </div>
+            <p className="control-help">These files contain puzzle content. Keep private puzzles private.</p>
+            <details className="export-help">
+              <summary>About these formats <ChevronDown size={16} aria-hidden="true" /></summary>
+              <p className="control-help">SVG and PNG include any answers visible in the preview. Grid text uses tabs between cells.</p>
+              <p className="control-help">HTML saves an offline worksheet with your layout and included answer page. It omits the QR code and share link. Use PDF for a fixed page layout.</p>
+            </details>
+            <p className={`control-help${gridExportMessage ? "" : " sr-only"}`} role="status" aria-live="polite" aria-atomic="true">{gridExportMessage}</p>
+            <p className={`control-help${htmlExportMessage ? "" : " sr-only"}`} role="status" aria-live="polite" aria-atomic="true">{htmlExportMessage}</p>
+            {!persistState && <a className="icon-text-link builder-maker-link" href={puzzle.sharePath}><ArrowUpRight size={16} aria-hidden="true" />Open in maker to save</a>}
+          </section>
           <div className="sr-only" aria-live="polite">
             {puzzle.placed.length} words placed. {puzzle.excluded.length} words excluded. {Array.from(placedLabels).length} unique placed answers.
           </div>

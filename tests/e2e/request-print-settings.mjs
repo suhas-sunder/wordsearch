@@ -16,13 +16,14 @@ try {
     await page.evaluate((value) => localStorage.setItem("ilws:puzzle-output-options", JSON.stringify(value)), output);
     await page.goto(`${base}/word-search-generator?state=${Buffer.from(JSON.stringify(request)).toString("base64url")}`, { waitUntil: "networkidle" });
     const controls = page.locator(".builder-controls");
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).waitFor();
+    await controls.getByText("Advanced settings", { exact: true }).click();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).waitFor();
     const tokens = await page.locator(".builder-preview .puzzle-token").allTextContents();
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).check();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).check();
     await page.locator(".builder-preview .print-scale-large").waitFor();
     await controls.getByRole("checkbox", { name: "Coordinates", exact: true }).check();
     await page.waitForFunction(() => document.querySelectorAll(".builder-preview .grid-coordinate").length === 24);
-    await controls.getByRole("checkbox", { name: "Name/date line", exact: true }).uncheck();
+    await controls.getByRole("checkbox", { name: "Include name/date by default", exact: true }).uncheck();
     await page.waitForFunction(() => !!document.querySelector(".builder-preview .print-sheet") && document.querySelectorAll(".builder-preview .name-date").length === 0);
     assert.deepEqual(await page.locator(".builder-preview .puzzle-token").allTextContents(), tokens);
     await controls.getByRole("textbox", { name: "Puzzle title", exact: true }).fill("Updated words keep output choices");
@@ -35,7 +36,7 @@ try {
     assert.equal(await dialog.getByRole("combobox", { name: "Word bank", exact: true }).inputValue(), "beside");
     for (const [name, checked] of [["Larger grid type", true], ["Answer key page", true], ["Name/date line", false], ["Coordinates", true], ["QR code", false], ["Ink-saving key", true]]) assert.equal(await dialog.getByRole("checkbox", { name, exact: true }).isChecked(), checked);
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).uncheck();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).uncheck();
     await page.waitForFunction(() => !!document.querySelector(".builder-preview .print-sheet") && !document.querySelector(".builder-preview .print-sheet")?.classList.contains("print-scale-large"));
     await page.getByRole("button", { name: "Download PDF", exact: true }).first().click();
     const pdfDialog = page.getByRole("dialog"); const event = page.waitForEvent("download");

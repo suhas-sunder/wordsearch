@@ -15,8 +15,8 @@ export default function WordSearchGeneratorPage() {
     <IndexablePage
       title={generatorPage.title}
       h1={generatorPage.h1}
-      description={generatorPage.description}
-      intro="Add your own words, choose the puzzle settings, and use the same seed across preview, print, PDF, answer key, online play, share, and QR output."
+      description="Enter words to make a traditional A–Z letter grid. Play online, print the puzzle or download a PDF with an optional answer key."
+      intro="Choose word directions and preview the grid before playing, printing or downloading."
       path="/word-search-generator"
       words={generatorPage.presetWords}
       difficulty={generatorPage.difficulty}

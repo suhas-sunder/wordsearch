@@ -51,7 +51,7 @@ try {
     await page.goto(`${base}/word-search-generator`, { waitUntil: "networkidle" });
     await page.locator(".builder-preview .puzzle-svg").waitFor();
     assert.deepEqual(await page.locator(".builder-preview .puzzle-token").allTextContents(), generatePuzzle(diagonal).grid.flat());
-    await page.getByText("Advanced print and fill controls", { exact: true }).click();
+    await page.getByText("Advanced settings", { exact: true }).click();
     await page.getByLabel("Puzzle seed", { exact: true }).fill("diagonal-1");
     await page.getByRole("alert").filter({ hasText: noPlacementsError }).first().waitFor();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("ilws:last-builder-state")!).seed), "diagonal-0");

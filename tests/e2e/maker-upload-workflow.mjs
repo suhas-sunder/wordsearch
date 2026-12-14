@@ -25,7 +25,9 @@ try {
     const file = page.locator(".builder-surface input[type=file]");
     await words.fill("CAT\nDOG");
     await page.locator(".builder-preview .puzzle-svg").waitFor();
-    assert.equal(await page.locator('select[aria-label="Alphabet pack"] option[value="asl"]').textContent(), "ASL labels (not handshapes)");
+    const formats = page.getByRole("combobox", { name: "Puzzle format", exact: true });
+    assert.equal(await formats.isVisible(), false);
+    assert.equal(await formats.locator('option[value="asl"]').count(), 0);
     if (width < 981) {
       await page.getByRole("button", { name: "Edit words and settings", exact: true }).click();
       assert.equal(await page.locator(".builder-controls").evaluate((element) => element === document.activeElement), true);
@@ -72,12 +74,12 @@ try {
     assert.equal(await words.inputValue(), "OWL\nFOX", "same file can be selected again after failure");
 
     await upload("settings.txt", 5);
-    await page.getByRole("button", { name: "hard", exact: true }).click();
+    await page.getByRole("button", { name: "Hard", exact: true }).click();
     await page.evaluate(() => window.fileReads[5].resolve("UNWANTED"));
     await page.getByRole("status").filter({ hasText: "Your edits were kept." }).waitFor();
     assert.equal(await words.inputValue(), "OWL\nFOX", "settings changes cancel stale uploads too");
-    assert.equal(await page.getByRole("button", { name: "hard", exact: true }).getAttribute("aria-pressed"), "true");
-    assert.equal(await page.getByRole("button", { name: "medium", exact: true }).getAttribute("aria-pressed"), "false");
+    assert.equal(await page.getByRole("button", { name: "Hard", exact: true }).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.getByRole("button", { name: "Medium", exact: true }).getAttribute("aria-pressed"), "false");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.emulateMedia({ media: "print" });
     assert.equal(await page.locator(".builder-shortcuts").isVisible(), false, "maker navigation is excluded from printing");

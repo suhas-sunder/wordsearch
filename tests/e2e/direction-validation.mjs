@@ -11,11 +11,11 @@ try {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${baseUrl}/word-search-generator?state=${encode(fixture)}`, { waitUntil: "networkidle" });
-    const east = page.getByRole("button", { name: "Toggle E direction", exact: true });
+    const east = page.getByRole("button", { name: "Left to right", exact: true });
     await east.waitFor();
     const grid = () => page.locator(".builder-preview .puzzle-token").allTextContents();
     const original = await grid();
-    await page.getByRole("button", { name: "medium", exact: true }).click();
+    await page.getByRole("button", { name: "Medium", exact: true }).click();
     assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 1, "reselecting current difficulty preserves custom directions");
     assert.deepEqual(await grid(), original);
     // This fails on main: the final selection is removed while the preview uses presets.
@@ -29,16 +29,16 @@ try {
     assert.equal(await east.getAttribute("aria-pressed"), "true");
     assert.deepEqual(await grid(), original);
 
-    const keys = ["W", "S", "N", "SE", "SW", "NE", "NW"];
-    for (const key of keys) await page.getByRole("button", { name: `Toggle ${key} direction`, exact: true }).click();
+    const directions = ["Right to left", "Top to bottom", "Bottom to top", "Diagonally down and right", "Diagonally down and left", "Diagonally up and right", "Diagonally up and left"];
+    for (const direction of directions) await page.getByRole("button", { name: direction, exact: true }).click();
     assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 8);
     for (let cycle = 0; cycle < 3; cycle++) {
-      for (const key of keys) await page.getByRole("button", { name: `Toggle ${key} direction`, exact: true }).click();
+      for (const direction of directions) await page.getByRole("button", { name: direction, exact: true }).click();
       assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 1);
       await east.focus();
       await page.keyboard.press("Enter");
       assert.equal(await east.getAttribute("aria-pressed"), "true");
-      for (const key of keys) await page.getByRole("button", { name: `Toggle ${key} direction`, exact: true }).click();
+      for (const direction of directions) await page.getByRole("button", { name: direction, exact: true }).click();
     }
     await page.waitForTimeout(350);
     await page.getByRole("button", { name: "Share", exact: true }).first().click();
@@ -56,12 +56,12 @@ try {
 
     // Local state persists without URL state and valid one-direction links replay exactly.
     await page.goto(`${baseUrl}/word-search-generator`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "easy", exact: true }).click();
-    await page.getByRole("button", { name: "Toggle S direction", exact: true }).click();
+    await page.getByRole("button", { name: "Easy", exact: true }).click();
+    await page.getByRole("button", { name: "Top to bottom", exact: true }).click();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem("ilws:last-builder-state") ?? "{}").directions?.join() === "E");
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 1);
-    await page.getByRole("button", { name: "hard", exact: true }).click();
+    await page.getByRole("button", { name: "Hard", exact: true }).click();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem("ilws:last-builder-state") ?? "{}").directions?.length === 8);
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 8);
@@ -70,10 +70,10 @@ try {
     assert.deepEqual(await page.locator("[data-solver-cell] > span").allTextContents(), original);
 
     await page.goto(`${baseUrl}/word-searches/animals/ocean-animals-word-search`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "medium", exact: true }).scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "Medium", exact: true }).scrollIntoViewIfNeeded();
     assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 8);
     const curatedGrid = await grid();
-    await page.getByRole("button", { name: "medium", exact: true }).click();
+    await page.getByRole("button", { name: "Medium", exact: true }).click();
     assert.equal(await page.locator('.direction-grid [aria-pressed="true"]').count(), 8);
     assert.deepEqual(await grid(), curatedGrid);
 

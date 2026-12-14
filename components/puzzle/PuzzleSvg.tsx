@@ -71,7 +71,7 @@ export function PuzzleSvg({
                 textAnchor="middle"
                 className="puzzle-token"
                 fontSize={token.length > 3
-                  ? cell * (largePrint ? 0.29 : 0.24)
+                  ? cell * Math.min(largePrint ? 0.29 : 0.24, 1.38 / token.length)
                   : token.length > 1
                     ? cell * (largePrint ? 0.39 : 0.32)
                     : cell * (largePrint ? 0.58 : 0.48)}
