@@ -1,17 +1,19 @@
 # Release roadmap — finalized
 
-**Finalized 2026-12-11** against the owner's final decisions. Supersedes the
+**Updated for the owner-approved early publication of #131.** Supersedes the
 forward-looking rows in [README.md](README.md).
 
 Every scheduled package below is **owner-approved and requires no further approval**. Each
 is ready for unattended publication on its date: no stale dependency, no outdated stacked
 branch, and the decided sequence verified to merge cleanly at every step.
 
-- **Current `main`:** `160bb44c28198bf64ef65ab109ef048f1417d734`
-- **Last code release:** `871ba58ac6077942a2c90270badbf1e436b45cae`, Netlify deploy
-  `6b1c7244880abcea1b523303`, published 2026-12-11T22:00:48.953Z
-- **Verified live 2026-12-11:** no `/printables/*.pdf`, no variant offers, both restored
-  redirects still 404, sitemap 218. **Nothing is published early.**
+- **December package:** #131 delivered early in one production release. The
+  [release record in issue #113](https://github.com/suhas-sunder/wordsearch/issues/113)
+  carries the production merge SHA, exact branch head and published Netlify deploy ID.
+- **Baseline before #131:** `c00d2771cfc8632a4e87be2d990f7a6d07683b29`, Netlify deploy
+  `6b1f32c7bb4b9ba17dece8da`. This baseline already has production-only AdSense.
+- **December 18:** monitoring only. Check the restored redirects, PDF delivery,
+  canonicals, and the hard-printable cohort separately from sitewide traffic.
 - **Cadence:** review Thursday, release Friday. Unchanged.
 - **Holds:** **2026-12-25 and 2027-01-01, both preserved.**
 - **January 2028 final owner review: unchanged** (see [FINAL-READINESS.md](FINAL-READINESS.md)).
@@ -20,15 +22,14 @@ Candidate SHAs are branch heads at the time of writing, given so the owner can v
 was validated. Each pull request is authoritative for its branch head.
 
 The [navigation, spacing and generator refinement](2026-12-18-navigation-builder-refinement.md)
-joins the December 18 package on #131. The January 8, January 15 and January 22
-candidates inherit it in publication order. The refinement has its own rollback
-boundary so the December indexing repairs and static printables can stay in place.
+shipped with #131. The January candidates inherit acceptance code `c0984bb8b3f5bc241998c73e586c64be5cf7c912`
+in publication order.
 
 ## Owner decisions, 2026-12-11
 
 | Decision | Effect |
 | --- | --- |
-| **WS-R02 approved for December 18**, with static printables, **in a single production release** | Merged onto one branch so one merge produces one deployment. [PR #131](https://github.com/suhas-sunder/wordsearch/pull/131) is the December 18 release |
+| **WS-R02, static printables and UI refinements approved for early publication** | [PR #131](https://github.com/suhas-sunder/wordsearch/pull/131) is the single production release. December 18 remains a monitoring window |
 | **Both holiday holds preserved** | December 25 and January 1 remain empty |
 | **Direction variants scheduled for January 22** | WS-W03-01, [PR #132](https://github.com/suhas-sunder/wordsearch/pull/132) |
 | **P-1 and P-2 deferred indefinitely**, pending stronger evidence | Branches retained, no pull requests, not scheduled |
@@ -51,33 +52,34 @@ boundary so the December indexing repairs and static printables can stay in plac
 | Review / Friday | Package | SHA | Merge |
 | --- | --- | --- | --- |
 | **Dec 11 — done** | WS-R01 | `871ba58` | Released, deploy `6b1c7244880abcea1b523303` |
-| Dec 17 / **Dec 18** | **WS-R02 + WS-W51-01 + investigation docs** — one release | see [#131](https://github.com/suhas-sunder/wordsearch/pull/131) | **Merge #131 only.** Do **not** also merge #126 or #129 — their commits are already inside it |
-| Dec 24 | — | — | **Hold** |
-| Dec 31 | — | — | **Hold** |
-| Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit | `92febf0` | [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
-| Jan 14 / **Jan 15** | **WS-W02-01** first screen | `048ea7c` | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
-| Jan 21 / **Jan 22** | **WS-W03-01** direction variants | `177c549` | [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
+| **Dec 18** | **Monitoring only** after early delivery of #131 | [Release record](https://github.com/suhas-sunder/wordsearch/issues/113) | No deployment scheduled |
+| Dec 24 / **Dec 25** | — | — | **Hold** |
+| Dec 31 / **Jan 1** | — | — | **Hold** |
+| Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit | `162d4263a585e3509ccf84b3bb35ffec0000bd3d` | `codex/reconcile-127`, tracking [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
+| Jan 14 / **Jan 15** | **WS-W02-01** first screen | `51c34671ceff46c73b71dbed08e1c567df949670` | `codex/reconcile-128`, tracking [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
+| Jan 21 / **Jan 22** | **WS-W03-01** direction variants | `48916cae9c1d628f6b4d02d97a5b9ea83abb3056` | `codex/reconcile-132`, tracking [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
 | Jan 28 onward | WS-O05 header, WS-O09 attribution, WS-O03 residual copy, WS-O10 dark mode… | — | Owner queue, unchanged |
 | **January 2028** | **Final owner review** | — | **Unchanged** |
 
-**The decided sequence was verified end to end:** Dec 18 → Jan 8 → Jan 15 → Jan 22 merges
-cleanly at every step, with **774/774** tests, 218 sitemap routes all reachable and 37
-redirects on the fully integrated tree.
+The reconciled January heads build on the preceding scheduled source with the
+same accepted navigation, builder and advertising protection. The three
+`codex/reconcile-*` branches are the release sources. The original draft PR
+heads are historical tracking references.
 
 No content publication is scheduled.
 
 ---
 
-## December 18 — the single release
+## December package — delivered early
 
 | | |
 | --- | --- |
 | Branch | `release/2026-W51-indexing-remediation` |
-| PR | [#131](https://github.com/suhas-sunder/wordsearch/pull/131) (draft, MERGEABLE) |
-| Contains | **WS-R02** indexing remediation (impl. `82c87c6`) · **WS-W51-01** static curated PDFs · the advertising-performance and hard-inventory investigation documents |
+| PR | [#131](https://github.com/suhas-sunder/wordsearch/pull/131) |
+| Contains | **WS-R02** indexing remediation · **WS-W51-01** static curated PDFs · navigation, spacing, builder and generator refinements · release investigations |
 | Records | [WS-R02.md](https://github.com/suhas-sunder/wordsearch/blob/release/2026-W51-indexing-remediation/docs/releases/WS-R02.md) · [WS-W51-01.md](https://github.com/suhas-sunder/wordsearch/blob/release/2026-W51-indexing-remediation/docs/releases/WS-W51-01.md) |
-| Dependency | **none** |
-| Rollback | `160bb44` for the whole release; `82c87c6` reverts the redirects alone, `d7bbd68` the guard alone |
+| Dependency | Expedited baseline `c00d2771cfc8632a4e87be2d990f7a6d07683b29` |
+| Rollback | Revert the production merge against its first parent to restore the expedited baseline and keep production-only ads. For a narrower change, revert the affected UI or redirect/PDF changes and leave the other corrections live |
 
 **Do not also merge [#126](https://github.com/suhas-sunder/wordsearch/pull/126) or
 [#129](https://github.com/suhas-sunder/wordsearch/pull/129).** Both stay open as per-package
@@ -105,6 +107,13 @@ second deployment for no change.
 `test:navigation`, `test:preview`, `test:instructions`, `test:directions`,
 `test:route-ad-contract`, `audit:pdf`, `test:e2e` — **all pass.**
 
+Final acceptance added 764 passing automated tests on the December candidate,
+241 before-and-after stock definitions including specialty routes and legacy
+replay, and browser output checks for 11 usable generators. The Binary test
+verified all 72 labels on one Letter page and rejected a genuinely overflowing
+glyph. Overlay checks covered both themes, desktop, tablet and mobile, ad
+placeholders and protected simulated fills. Provider traffic was intercepted.
+
 Both packages' effects verified serving together: the two redirects return 301 to the right
 canonicals, and `/printables/science-biology-word-search-letter.pdf` returns 200
 `application/pdf`.
@@ -120,9 +129,9 @@ against the browser-rendered grids. `lib/puzzle/output-options.ts` is byte-ident
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2026-W52-pdf-title-fit` @ **`92febf0`** |
-| PR | [#127](https://github.com/suhas-sunder/wordsearch/pull/127) (draft, MERGEABLE) |
-| Dependency | **none** — independent of every other package |
+| Branch / SHA | `codex/reconcile-127` @ `162d4263a585e3509ccf84b3bb35ffec0000bd3d` |
+| Tracker | [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
+| Dependency and rollback | Published December package in the reconciled tree. Revert bounded-title fitting independently |
 | Validation | 761/761 tests · `audit:published-pdf-fit` **604 outputs, zero findings** · `audit:print-measure` zero findings · full browser gate set |
 
 A title that misses the preferred size steps down to a **12pt floor** instead of failing.
@@ -139,9 +148,9 @@ change.
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2027-W02-first-screen` @ **`048ea7c`** |
-| PR | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) (draft, MERGEABLE) |
-| Dependency | WS-W51-01 — **satisfied on December 18**, four weeks earlier, so no stale dependency remains at publication |
+| Branch / SHA | `codex/reconcile-128` @ `51c34671ceff46c73b71dbed08e1c567df949670` |
+| Tracker | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
+| Dependency and rollback | January 8 predecessor and the published static PDFs. Revert the incremental hard-printable first-screen changes independently |
 | Validation | 758/758 tests · `audit:routes` 298 targets · `test:a11y` 14 archetypes · full browser gate set |
 
 First puzzle card **1,529 → 1,034 px at 390 px (−495, −32%)**, 1,212 → 1,073 desktop, first
@@ -155,9 +164,9 @@ blocks identical to `main`.
 
 | | |
 | --- | --- |
-| Branch / SHA | `release/2027-W03-direction-variants` @ **`177c549`** |
-| PR | [#132](https://github.com/suhas-sunder/wordsearch/pull/132) (draft) |
-| Dependency | **none** |
+| Branch / SHA | `codex/reconcile-132` @ `48916cae9c1d628f6b4d02d97a5b9ea83abb3056` |
+| Tracker | [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
+| Dependency and rollback | January 15 predecessor. Revert the directional variant links and definitions independently |
 | Validation | 767/767 tests (9 new assertions) · `audit:routes` 283 targets · `test:a11y` · full browser gate set · 49 of 151 pages render the control, sitemap unchanged at 218 |
 
 An optional **"More challenging directions"** variant of the 49 eligible reviewed puzzles,
@@ -215,7 +224,7 @@ production serving.** Full record:
 | Item | Note |
 | --- | --- |
 | **One** indexing request for `/word-searches/animals/baby-animals-word-search` | Google's stored verdict is a 404 from a crawl **five weeks before the page existed**. Optional |
-| Inspect the two restored redirects after December 18 | Confirm Google sees `301` rather than `404`. No indexing request needed for a redirect source |
+| Inspect the two restored redirects during the December 18 monitoring window | Confirm Google sees `301` rather than `404`. No indexing request needed for a redirect source |
 | GitHub object purge | Request drafted and ready; **optional**, and less urgent now that the public documentation no longer lists the object SHAs. See [github-support-request.md](https://github.com/suhas-sunder/wordsearch/blob/release/2026-W51-indexing-remediation/docs/recovery/github-support-request.md) |
 
 **No indexing requests** for the 13 crawled-not-indexed, 3 discovered or 2 unknown URLs.

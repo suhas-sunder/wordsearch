@@ -1,139 +1,113 @@
 import { useLayoutEffect, type RefObject } from "react";
 
-const providerAds = ".google-auto-placed, ins.adsbygoogle, iframe[id^='aswift_']";
-const adSelector = `[data-ad-placement], ${providerAds}`;
-const viewportPadding = 12;
+const providerUnits = "ins.adsbygoogle, iframe[id^='aswift_'], iframe[name^='aswift_'], iframe[id^='google_ads_iframe_']";
+const adSelector = `[data-ad-placement], .google-auto-placed, ${providerUnits}`;
+const unfilledAds = '[data-ad-status="unfilled"], [data-ad-status="unfill-optimized"]';
 const headerGap = 8;
-const adClearance = 16;
+const viewportPadding = 12;
+const minimumPanelHeight = 112;
 
-function cutout(x: number, y: number, width: number, height: number) {
-  return `M${x} ${y}h${width}v${height}h${-width}Z`;
+function canDisplayAd(element: HTMLElement) {
+  if (element.closest(unfilledAds)) return false;
+  if (element.matches(providerUnits) || element.matches('[data-ad-status="filled"], [data-ad-status="pending"]')) return true;
+  if (element.dataset.adMode === "placeholder") return false;
+
+  const units = element.querySelectorAll<HTMLElement>(providerUnits);
+  // Keep a live wrapper protected until its units have reported an empty state.
+  return units.length === 0 || Array.from(units).some((unit) => !unit.closest(unfilledAds));
 }
 
-function canDisplayAd(element: HTMLElement): boolean {
-  const status = element.dataset.adStatus;
-  if (status === "unfilled" || status === "unfill-optimized") return false;
-  if (status === "filled" || status === "pending" || element.matches(providerAds)) return true;
+function searchOverlayBounds(header: HTMLElement, ads: Iterable<HTMLElement>) {
+  const view = window.visualViewport;
+  const left = view?.offsetLeft ?? 0;
+  const right = left + (view?.width ?? document.documentElement.clientWidth);
+  const viewportTop = view?.offsetTop ?? 0;
+  const bottom = viewportTop + (view?.height ?? window.innerHeight);
+  const headerBox = header.getBoundingClientRect();
+  const top = headerBox.bottom;
+  const panelHeight = bottom - top - headerGap - viewportPadding;
+  if (headerBox.top < viewportTop - 1 || panelHeight < minimumPanelHeight) return null;
 
-  const units = Array.from(element.querySelectorAll<HTMLElement>(providerAds))
-    .filter((unit) => !unit.parentElement?.closest(providerAds));
-  return units.length ? units.some(canDisplayAd) : element.dataset.adMode !== "placeholder";
+  // Protect ads across the visible page, including side rails and anchors near the header.
+  for (const ad of ads) {
+    if (!canDisplayAd(ad)) continue;
+    const box = ad.getBoundingClientRect();
+    if (box.width > 0 && box.height > 0 && box.bottom > viewportTop && box.top < bottom && box.right > left && box.left < right
+      && getComputedStyle(ad).visibility === "visible") return null;
+  }
+  return { top, panelHeight };
+}
+
+export function canOpenSearchOverlay(header: HTMLElement) {
+  return searchOverlayBounds(header, document.querySelectorAll<HTMLElement>(adSelector)) !== null;
 }
 
 export function useNavigationPlacement(
   open: boolean,
   header: RefObject<HTMLElement | null>,
-  content: RefObject<HTMLDivElement | null>,
-  panel: RefObject<HTMLDivElement | null>,
-  scrimCutout: RefObject<SVGPathElement | null>
+  menu: RefObject<HTMLDetailsElement | null>,
+  onUnavailable: () => void
 ) {
   useLayoutEffect(() => {
     const headerElement = header.current;
-    const contentElement = content.current;
-    const panelElement = panel.current;
-    const cutoutElement = scrimCutout.current;
-    const scrim = cutoutElement?.ownerSVGElement;
-    if (!open || !headerElement || !contentElement || !panelElement || !scrim || !cutoutElement) return;
+    const menuElement = menu.current;
+    if (!open || !headerElement || !menuElement) return;
 
     const view = window.visualViewport;
-    // Keep the existing dismissal guard separate from the pointer-transparent scrim.
-    const protectedAds = new Set<HTMLElement>();
     const observedAds = new Set<HTMLElement>();
-    let frame = 0;
-    const resize = new ResizeObserver(schedule);
-    const mutation = new MutationObserver(schedule);
+    const resize = new ResizeObserver(update);
     resize.observe(headerElement);
-    resize.observe(panelElement);
-    const page = document.getElementById("main-content");
-    if (page) resize.observe(page);
-    scrim.dataset.positioned = "";
+    resize.observe(document.body);
 
-    function position() {
-      frame = 0;
-      if (!headerElement || !contentElement || !panelElement || !cutoutElement) return;
-      const headerBox = headerElement.getBoundingClientRect();
-      // The shell and viewport already have geometry while the disclosure is revealing.
-      const shellBox = contentElement.getBoundingClientRect();
-      const viewportWidth = document.documentElement.clientWidth;
-      const viewportHeight = window.innerHeight;
-      const top = Math.max(headerBox.bottom + headerGap, (view?.offsetTop ?? 0) + headerGap);
-      const bottom = (view ? view.offsetTop + view.height : window.innerHeight) - viewportPadding;
-      const adElements = [...document.querySelectorAll<HTMLElement>(adSelector)];
-      const obstructions: DOMRect[] = [];
-      const clearHeaderHeight = Math.min(viewportHeight, Math.max(0, Math.ceil(headerBox.bottom)));
-      const cutouts = [cutout(0, 0, viewportWidth, clearHeaderHeight)];
+    const mutation = new MutationObserver((records) => {
+      if (records.some(({ type, target }) => type === "childList"
+        || (target instanceof HTMLElement && target.closest(adSelector)))) update();
+    });
+    mutation.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden", "data-ad-mode", "data-ad-status", "id", "name"]
+    });
 
-      for (const ad of adElements) {
-        if (!observedAds.has(ad)) {
-          resize.observe(ad);
-          mutation.observe(ad, { attributes: true, attributeFilter: ["class", "style", "hidden", "data-ad-mode", "data-ad-status"] });
-          observedAds.add(ad);
-        }
-        if (ad.parentElement?.closest(adSelector) || !canDisplayAd(ad)) continue;
-        if (!ad.inert) {
-          // A dismissal near an ad must never activate the creative behind the menu.
-          ad.inert = true;
-          protectedAds.add(ad);
-        }
-        const box = ad.getBoundingClientRect();
-        if (box.height && box.width) {
-          if (box.left - adClearance < shellBox.right && box.right + adClearance > shellBox.left) obstructions.push(box);
-          if (box.bottom > 0 && box.top < viewportHeight && box.right > 0 && box.left < viewportWidth) {
-            const left = Math.floor(box.left) - 1;
-            const top = Math.floor(box.top) - 1;
-            cutouts.push(cutout(left, top, Math.ceil(box.right) - left + 1, Math.ceil(box.bottom) - top + 1));
-          }
-        }
+    function update() {
+      if (!headerElement || !menuElement?.open) return;
+      const ads = document.querySelectorAll<HTMLElement>(adSelector);
+      for (const ad of ads) {
+        if (observedAds.has(ad)) continue;
+        observedAds.add(ad);
+        resize.observe(ad);
       }
 
-      const clearAreas: Array<{ start: number; height: number }> = [];
-      let start = top;
-      obstructions.sort((a, b) => a.top - b.top);
-      for (const box of obstructions) {
-        if (box.bottom + adClearance <= start || box.top - adClearance >= bottom) continue;
-        if (box.top - adClearance > start) clearAreas.push({ start, height: box.top - adClearance - start });
-        start = Math.max(start, box.bottom + adClearance);
+      const bounds = searchOverlayBounds(headerElement, ads);
+      if (!bounds) {
+        // Remove the backdrop synchronously when an ad enters the covered area.
+        delete menuElement.dataset.overlayReady;
+        onUnavailable();
+        return;
       }
-      if (start < bottom) clearAreas.push({ start, height: bottom - start });
-      // Use natural height whenever it fits. Otherwise use the largest safe scroll area.
-      const naturalHeight = panelElement.scrollHeight + panelElement.offsetHeight - panelElement.clientHeight;
-      const area = clearAreas.find(({ height }) => naturalHeight > 0 && height >= naturalHeight)
-        ?? clearAreas.reduce<{ start: number; height: number }>(
-          (largest, next) => next.height > largest.height ? next : largest,
-          { start: top, height: 0 }
-        );
-      // Resolve the absolute offset against the positioned header shell.
-      panelElement.style.setProperty("--menu-top", `${area.start - shellBox.top}px`);
-      panelElement.style.setProperty("--menu-height", `${area.height}px`);
-      panelElement.toggleAttribute("data-no-room", area.height < 24);
-      panelElement.dataset.positioned = "";
-      cutoutElement.setAttribute("d", cutouts.join(" "));
+
+      menuElement.style.setProperty("--menu-backdrop-top", `${bounds.top}px`);
+      menuElement.style.setProperty("--menu-height", `${bounds.panelHeight}px`);
+      menuElement.dataset.overlayReady = "";
     }
 
-    function schedule() {
-      if (!frame) frame = window.requestAnimationFrame(position);
-    }
-
-    mutation.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("scroll", schedule, { passive: true });
-    view?.addEventListener("resize", schedule);
-    view?.addEventListener("scroll", schedule);
-    position();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, { passive: true });
+    view?.addEventListener("resize", update);
+    view?.addEventListener("scroll", update);
+    update();
 
     return () => {
       resize.disconnect();
       mutation.disconnect();
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("scroll", schedule);
-      view?.removeEventListener("resize", schedule);
-      view?.removeEventListener("scroll", schedule);
-      window.cancelAnimationFrame(frame);
-      for (const ad of protectedAds) ad.inert = false;
-      delete scrim.dataset.positioned;
-      delete panelElement.dataset.positioned;
-      panelElement.style.removeProperty("--menu-top");
-      panelElement.style.removeProperty("--menu-height");
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update);
+      view?.removeEventListener("resize", update);
+      view?.removeEventListener("scroll", update);
+      delete menuElement.dataset.overlayReady;
+      menuElement.style.removeProperty("--menu-backdrop-top");
+      menuElement.style.removeProperty("--menu-height");
     };
-  }, [open, header, content, panel, scrimCutout]);
+  }, [open, header, menu, onUnavailable]);
 }
