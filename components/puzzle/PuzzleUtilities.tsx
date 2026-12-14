@@ -1,8 +1,8 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ClipboardCopy, FileDown, KeyRound, Mail, MessageCircle, Play, Printer, Share2, X, ZoomIn } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ClipboardCopy, FileDown, KeyRound, Mail, MessageCircle, Play, Printer, Share2, Shuffle, X, ZoomIn } from "lucide-react";
 import type { PuzzleResult } from "@/lib/puzzle/types";
 import {
   normalizePuzzleOutputOptions,
@@ -17,6 +17,7 @@ import { puzzlePlayUrl } from "@/lib/share-state/state";
 import { puzzleShareDestinations } from "@/lib/share-state/destinations";
 import { PrintablePuzzle } from "@/components/print/PrintablePuzzle";
 import { downloadOfflineWorksheet } from "@/lib/print/offline-html";
+import { pdfFormatNote } from "@/lib/alphabet-packs";
 
 const outputStorageKey = "ilws:puzzle-output-options";
 
@@ -40,8 +41,8 @@ interface PuzzleUtilitiesProps {
   puzzle: PuzzleResult;
   outputsBlocked?: boolean;
   unfinished?: boolean;
-  leadingActions?: ReactNode;
-  movePreviewSettings?: boolean;
+  playHref?: string;
+  onShuffle?: () => void;
   onAnnouncement?: (message: string) => void;
   children: (context: PuzzleUtilitiesContext) => ReactNode;
 }
@@ -59,7 +60,7 @@ function optionCheckbox(
   );
 }
 
-export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = false, leadingActions, movePreviewSettings = false, onAnnouncement, children }: PuzzleUtilitiesProps) {
+export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = false, playHref, onShuffle, onAnnouncement, children }: PuzzleUtilitiesProps) {
   const [options, setOptions] = useState(() => outputOptionsForRequest(puzzle.request));
   const [answersVisible, setAnswersVisible] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("puzzle");
@@ -75,6 +76,8 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
   const [htmlExportMessage, setHtmlExportMessage] = useState("");
   const [htmlExportWorking, setHtmlExportWorking] = useState(false);
   const [utilityAnnouncement, setUtilityAnnouncement] = useState("");
+  const formatPdfNote = pdfFormatNote(puzzle.request.alphabetPack);
+  const pdfNoteId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const initialFocusRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -317,42 +320,41 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
       aria-pressed={previewMode === "answer"}
       onClick={togglePreviewMode}
     >
-      <KeyRound size={17} aria-hidden="true" /> {previewMode === "answer" ? "Hide Answers" : "Show Answers"}
+      <KeyRound size={17} aria-hidden="true" /> {playHref
+        ? (previewMode === "answer" ? "Hide Answers" : "Show Answers")
+        : (previewMode === "answer" ? "Hide preview answer key" : "Show preview answer key")}
     </button>
   );
 
   const utilityButtons = (
     <>
       <button type="button" className="secondary-button" onClick={(event) => openDialog("print", event)}><Printer size={17} aria-hidden="true" /> Print</button>
-      <button type="button" className="secondary-button" onClick={(event) => openDialog("pdf", event)}><FileDown size={17} aria-hidden="true" /> Download PDF</button>
+      <button type="button" className="secondary-button" aria-describedby={formatPdfNote ? pdfNoteId : undefined} onClick={(event) => openDialog("pdf", event)}><FileDown size={17} aria-hidden="true" /> Download PDF</button>
       {solverAnswerButton}
       <button type="button" className="secondary-button" onClick={(event) => openDialog("share", event)}><Share2 size={17} aria-hidden="true" /> Share</button>
     </>
   );
 
-  const compactToolbar = <>{utilityButtons}</>;
+  const compactToolbar = <>{utilityButtons}{formatPdfNote && <p className="control-help" id={pdfNoteId}>{formatPdfNote}</p>}</>;
   const paperOptions = (
     <>
       <label>Paper<select value={options.paperSize} onChange={(event) => updateOptions({ paperSize: event.target.value as PaperSize })}><option value="letter">Letter</option><option value="a4">A4</option></select></label>
       <label>Layout<select value={options.orientation} onChange={(event) => updateOptions({ orientation: event.target.value as PageOrientation })}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-      {optionCheckbox("Larger grid type", options.printScale === "large", (checked) => updateOptions({ printScale: checked ? "large" : "standard" }))}
-      {optionCheckbox("Name/date", options.nameDateLine, (checked) => updateOptions({ nameDateLine: checked }))}
     </>
-  );
-  const previewShareButton = (
-    <button type="button" className="secondary-button" onClick={(event) => openDialog("share", event)}><Share2 size={17} aria-hidden="true" /> Share</button>
   );
   const previewToolbar = (
     <div className="preview-toolbar output-preview-toolbar" aria-label="Preview and output controls">
       <div className="preview-toolbar-actions" role="group" aria-label="Preview actions">
-        {!movePreviewSettings && previewShareButton}
+        {playHref && <a className="primary-button" href={playHref}><Play size={17} aria-hidden="true" /> Play</a>}
         <button type="button" className="secondary-button" onClick={(event) => openDialog("print", event)}><Printer size={17} aria-hidden="true" /> Print this puzzle</button>
-        <button type="button" className="secondary-button" onClick={(event) => openDialog("pdf", event)}><FileDown size={17} aria-hidden="true" /> Download PDF</button>
-        {movePreviewSettings && previewShareButton}
+        <button type="button" className="secondary-button" aria-describedby={formatPdfNote ? pdfNoteId : undefined} onClick={(event) => openDialog("pdf", event)}><FileDown size={17} aria-hidden="true" /> Download PDF</button>
         {previewAnswerButton}
       </div>
-      {leadingActions && <div className="preview-toolbar-context-actions" role="group" aria-label="Puzzle actions">{leadingActions}</div>}
-      {!movePreviewSettings && paperOptions}
+      {formatPdfNote && <p className="control-help" id={pdfNoteId}>{formatPdfNote}</p>}
+      {playHref && <div className="preview-toolbar-context-actions" role="group" aria-label="Additional puzzle actions">
+        {onShuffle && <button type="button" className="secondary-button" onClick={onShuffle}><Shuffle size={17} aria-hidden="true" /> Shuffle</button>}
+        <button type="button" className="secondary-button" onClick={(event) => openDialog("share", event)}><Share2 size={17} aria-hidden="true" /> Share</button>
+      </div>}
     </div>
   );
 
@@ -369,7 +371,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
     </div>
   );
 
-  const previewSettings = movePreviewSettings ? <div className="preview-toolbar output-preview-toolbar" role="group" aria-label="Paper and layout settings">{paperOptions}</div> : null;
+  const previewSettings = <div className="preview-output-settings" role="group" aria-label="Paper and layout settings">{paperOptions}</div>;
 
   const printPortal = mounted && !outputsBlocked ? createPortal(
     <div ref={printPortalRef} className="utility-print-portal" aria-hidden="true">
@@ -412,14 +414,16 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
           ) : dialog === "share" ? (
             <div className="share-dialog-body">
               <h3>{puzzle.request.title}</h3>
-              <p id="output-dialog-description">Anyone with this link gets the same seed, grid, word placements, and unsolved starting state.</p>
-              {qrDataUrl ? <img src={qrDataUrl} alt="QR code for the puzzle play link" /> : <div className="share-qr-loading" role="status">{qrStatus === "error" ? "QR code could not be generated. The share link is still available." : "Preparing QR code…"}</div>}
+              <p id="output-dialog-description">Anyone with the link or QR code can open the same unsolved puzzle.</p>
+              <div className="share-qr">
+                {qrDataUrl ? <img src={qrDataUrl} alt="QR code for the puzzle play link" /> : <div className="share-qr-loading" role="status">{qrStatus === "error" ? "QR code could not be generated. Use the share link." : "Preparing QR code…"}</div>}
+              </div>
               <label>Share URL<input readOnly value={playUrl} onFocus={(event) => event.currentTarget.select()} /></label>
               <div className="utility-actions">
                 <button ref={initialFocusRef} type="button" className="primary-button" onClick={copyShareLink}>{shareCopied ? <Check size={17} aria-hidden="true" /> : <ClipboardCopy size={17} aria-hidden="true" />}{shareCopied ? "Copied" : "Copy link"}</button>
                 {mounted && typeof navigator.share === "function" && <button type="button" className="secondary-button" onClick={nativeShare}><Share2 size={17} aria-hidden="true" />Share with an app</button>}
               </div>
-              <p id="share-destination-notice" className="control-help">WhatsApp and email open a draft for you to send. Opening either passes that service a link containing the word list and settings, with no solving progress. Very long links may need copy and paste.</p>
+              <p id="share-destination-notice" className="control-help">WhatsApp and email open a draft and receive a link with the words and settings. Solving progress stays on your device. For long links, use Copy link.</p>
               <div className="utility-actions" role="group" aria-label="Share destinations" aria-describedby="share-destination-notice">
                 <a className="secondary-button" href={shareDestinations.whatsapp} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><MessageCircle size={17} aria-hidden="true" />WhatsApp (new tab)</a>
                 <a className="secondary-button" href={shareDestinations.email}><Mail size={17} aria-hidden="true" />Email</a>
@@ -428,7 +432,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
             </div>
           ) : (
             <div className="output-dialog-body">
-              <p id="output-dialog-description">These settings apply to the on-page print layout and the downloaded PDF.</p>
+              <p id="output-dialog-description">{dialog === "pdf" && formatPdfNote ? formatPdfNote : "These settings apply to the on-page print layout and the downloaded PDF."}</p>
               <p className="output-summary"><strong>Preview:</strong> {options.paperSize === "a4" ? "A4" : "US Letter"}, {options.orientation}, {options.printScale === "large" ? "larger grid type" : "standard type"}, {options.includeAnswerKey ? "two pages with answer key" : "one puzzle page"}.</p>
               <div className="output-settings-grid">
                 <label>Paper size<select value={options.paperSize} onChange={(event) => updateOptions({ paperSize: event.target.value as PaperSize })}><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
@@ -436,7 +440,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
                 <label>Word bank<select value={options.wordBankPlacement} onChange={(event) => updateOptions({ wordBankPlacement: event.target.value as PuzzleOutputOptions["wordBankPlacement"] })}><option value="below">Below the grid</option><option value="beside">Beside the grid</option></select></label>
                 <label>Printed letter case<select aria-label="Printed letter case" disabled={puzzle.request.alphabetPack !== "latin"} value={options.letterCase ?? "uppercase"} onChange={(event) => updateOptions({ letterCase: event.target.value as PuzzleOutputOptions["letterCase"] })}><option value="uppercase">Original (uppercase grid)</option><option value="lowercase">Lowercase A–Z</option></select></label>
               </div>
-              <p className="control-help">Printed case changes A–Z in the Latin grid and word-bank answers in preview and exports. Clue prose, accented characters and the seeded puzzle stay unchanged. Other alphabet packs retain their original tokens.</p>
+              <p className="control-help">{puzzle.request.alphabetPack === "latin" ? "Printed case changes A–Z in the grid and answer labels. Clues keep their original text." : "Printed case is available for the Latin alphabet."}</p>
               <div className="output-toggle-grid">
                 {optionCheckbox("Larger grid type", options.printScale === "large", (checked) => updateOptions({ printScale: checked ? "large" : "standard" }))}
                 {optionCheckbox("Answer key page", options.includeAnswerKey, (checked) => updateOptions({ includeAnswerKey: checked }))}

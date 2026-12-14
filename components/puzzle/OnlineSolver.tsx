@@ -507,7 +507,7 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
       unfinished={foundPlacementIds.size < puzzle.placed.length}
       onAnnouncement={setAnnouncement}
     >
-      {({ answersVisible, compactToolbar, previewToolbar, printablePreview }) => <><section className={solverClassName} aria-label="Online word search solver">
+      {({ answersVisible, compactToolbar, previewToolbar, printablePreview, previewSettings }) => <><section className={solverClassName} aria-label="Online word search solver">
       <div className="solver-control-row">
         {preferences.showProgress && <p className="solver-progress" data-testid="solver-progress">{progressText}</p>}
         <div className="solver-actions" aria-label="Puzzle controls">
@@ -591,6 +591,7 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
                     key={`${rowIndex}-${colIndex}`}
                     role="gridcell"
                     data-solver-cell="true"
+                    data-multi-token={token.length > 1 ? "" : undefined}
                     data-row={rowIndex}
                     data-col={colIndex}
                     className={`${isActive ? "active-path" : ""} ${isFound ? "found-path" : ""}`.trim()}
@@ -602,7 +603,7 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
                     onClick={() => handleTapCell(coordinate)}
                     onKeyDown={(event) => handleCellKeyDown(event, coordinate)}
                   >
-                    <span>{displayToken(token, preferences.letterCase)}</span>
+                    <span style={token.length > 1 ? { fontSize: `min(1em, calc(142cqi / ${token.length}))` } : undefined}>{displayToken(token, preferences.letterCase)}</span>
                   </button>
                 );
               })
@@ -672,6 +673,7 @@ export function OnlineSolver({ puzzle }: { puzzle: PuzzleResult }) {
         <p>Adjust the page layout here, then print or download the same unchanged puzzle.</p>
         {previewToolbar}
         {printablePreview}
+        {previewSettings}
       </section>
     </>}
     </PuzzleUtilities>

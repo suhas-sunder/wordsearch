@@ -50,12 +50,12 @@ describe("specialty route baseline integrity", () => {
 });
 
 describe("specialty selector state", () => {
-  test.each(["spanish", "french", "emoji"] as const)("%s accurately represents an existing loaded request", (alphabetPack) => {
+  test.each(["spanish", "french", "emoji", "asl"] as const)("%s accurately represents an existing loaded request", (alphabetPack) => {
     const markup = renderToStaticMarkup(createElement(WordSearchBuilder, { initialRequest: { title: "Selector", wordsText: "planet\ncomet", seed: "selector", alphabetPack, difficulty: "medium" } }));
-    const options = markup.match(/<select aria-label="Alphabet pack"[\s\S]*?<\/select>/)?.[0];
+    const options = markup.match(/<select aria-label="Puzzle format"[\s\S]*?<\/select>/)?.[0];
     expect(options).toBeDefined();
     expect(options).toContain(`value="${alphabetPack}" selected=""`);
-    expect(options).toContain(alphabetPack === "emoji" ? "Geometric symbols (legacy mapping)" : "accent-normalized Latin");
+    expect(options).toContain(getAlphabetPack(alphabetPack).label);
   });
 });
 

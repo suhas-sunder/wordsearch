@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { IndexablePage } from "@/components/page/IndexablePage";
-import { getSpecialty, specialtyPresentation, specialtyRoutes } from "@/content/specialty";
+import { DocumentLink } from "@/components/layout/DocumentLink";
+import { SiteIcon } from "@/components/layout/SiteIcon";
+import { generatorDirectoryPath, getSpecialty, specialtyProfile, specialtyReadinessLabel, specialtyRoutes } from "@/content/specialty";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 interface Props {
@@ -24,22 +26,28 @@ export default async function SpecialtyPage({ params }: Props) {
   const { slug } = await params;
   const route = getSpecialty(slug);
   if (!route) notFound();
-  const limitations = route.status.replace("This scaffold", "This preview");
+  const profile = specialtyProfile(route);
+  const unavailable = profile.readiness === "unavailable";
   return (
     <IndexablePage
       title={route.title}
-      h1={route.title}
-      description={specialtyPresentation(route).description}
-      intro="The word bank remains readable while the grid uses the selected token pack."
-      toolStatus={{ label: route.implementation === "scaffold" ? "Format not available yet" : "Experimental format — review limitations", description: limitations }}
+      h1={profile.title}
+      description={profile.input}
+      intro={profile.example ? `Example: ${profile.example}` : ""}
+      toolStatus={{ label: specialtyReadinessLabel(route), description: unavailable ? "" : route.status }}
       path={`/specialty/${route.slug}`}
       words={route.words}
       alphabetPack={route.alphabetPack}
       difficulty="medium"
       hiddenMessage={route.slug.includes("hidden-message") ? "GREAT JOB" : undefined}
-      modules={["specialty", "faq"]}
       adTemplate="draft"
-      breadcrumbs={[{ label: "Specialty", href: "/specialty-word-search-generators" }, { label: route.title }]}
-    />
+      hideBuilder={unavailable}
+      lockPuzzleFormat
+      breadcrumbs={[{ label: "Generators", href: generatorDirectoryPath }, { label: profile.title }]}
+    >
+      <section className="content-section site-shell">
+        <DocumentLink className="secondary-button" href={generatorDirectoryPath}><SiteIcon href={generatorDirectoryPath} />Browse word search generators</DocumentLink>
+      </section>
+    </IndexablePage>
   );
 }

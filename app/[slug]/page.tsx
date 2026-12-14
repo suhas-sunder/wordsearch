@@ -4,6 +4,8 @@ import { hasRouteHub, RouteHub } from "@/components/page/RouteHub";
 import { corePages, getSitePage, supportPages } from "@/content/routes";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { getRouteRecord } from "@/content/registry";
+import { generatorDirectoryPath } from "@/content/specialty";
+import { GeneratorDirectory } from "@/components/page/GeneratorDirectory";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -30,6 +32,7 @@ export default async function SitePage({ params }: Props) {
   const { slug } = await params;
   const page = getSitePage(slug);
   if (!page) notFound();
+  if (`/${slug}` === generatorDirectoryPath) return <GeneratorDirectory />;
   if (hasRouteHub(slug)) return <RouteHub page={page} />;
   return (
     <IndexablePage
