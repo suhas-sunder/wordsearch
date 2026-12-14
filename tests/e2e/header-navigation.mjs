@@ -61,6 +61,7 @@ try {
       const header = document.querySelector(".site-header").getBoundingClientRect();
       const form = finder.querySelector(".search-control").getBoundingClientRect();
       const scrim = document.querySelector("[data-site-menu-scrim]");
+      const backdrop = scrim.getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
         withinViewport: rect.x >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
@@ -68,13 +69,15 @@ try {
         aligned: Math.abs(rect.left - shell.left) < 1 && Math.abs(rect.right - shell.right) < 1,
         fullSearchRow: Math.abs((form.left - rect.left) - (rect.right - form.right)) <= 18,
         opaquePanel: getComputedStyle(finder).opacity === "1" && getComputedStyle(finder).backgroundColor.startsWith("rgb("),
-        opaqueScrim: getComputedStyle(scrim).color.startsWith("rgb("),
-        scrimTransparentToInput: getComputedStyle(scrim).pointerEvents === "none",
-        onlyHeaderCutout: scrim.querySelector("mask path").getAttribute("d").split("M").length === 2,
+        opaqueScrim: getComputedStyle(scrim).backgroundColor.startsWith("rgb("),
+        continuousSurface: scrim.childElementCount === 0 && getComputedStyle(scrim).maskImage === "none"
+          && Math.abs(backdrop.top - header.bottom) < 1 && backdrop.left === 0
+          && backdrop.right === innerWidth && backdrop.bottom === innerHeight,
+        receivesBackgroundClicks: document.elementFromPoint(2, innerHeight - 2) === scrim,
         scrollable: getComputedStyle(finder).overflowY === "auto"
       };
     });
-    assert.deepEqual(layout, { overflow: false, withinViewport: true, nearHeader: true, aligned: true, fullSearchRow: true, opaquePanel: true, opaqueScrim: true, scrimTransparentToInput: true, onlyHeaderCutout: true, scrollable: true }, `finder geometry at ${width}px`);
+    assert.deepEqual(layout, { overflow: false, withinViewport: true, nearHeader: true, aligned: true, fullSearchRow: true, opaquePanel: true, opaqueScrim: true, continuousSurface: true, receivesBackgroundClicks: true, scrollable: true }, `finder geometry at ${width}px`);
     const axe = await new AxeBuilder({ page }).include("header.site-header").analyze();
     assert.deepEqual(axe.violations.filter(({ impact }) => ["serious", "critical"].includes(impact)), []);
     if (process.env.NAV_VISUAL_OUTPUT) {
@@ -116,48 +119,73 @@ try {
   const safeAd = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, serviceWorkers: "block" });
   await guardLocalRequests(safeAd, base);
   const page = await safeAd.newPage();
-  await page.goto(base, { waitUntil: "networkidle" });
-  await page.evaluate(() => {
-    document.body.dataset.adClicks = "0";
-    const simulatedAd = document.createElement("button");
-    simulatedAd.textContent = "Simulated creative";
-    simulatedAd.onclick = () => { document.body.dataset.adClicks = "1"; };
-    const banner = document.querySelector('[data-ad-placement="top-banner"]');
-    const unit = document.createElement("ins");
-    unit.className = "adsbygoogle";
-    unit.dataset.adStatus = "filled";
-    unit.append(simulatedAd);
-    banner.append(unit);
-    const button = document.createElement("button");
-    button.id = "background-fixture";
-    button.style.cssText = "position:fixed;bottom:0;left:0;width:10px;height:24px;z-index:2;";
-    button.onclick = () => { document.body.dataset.backgroundClicks = "1"; };
-    document.body.append(button);
-  });
-  await page.locator("header [data-site-menu-trigger]").click();
-  await page.getByRole("navigation", { name: "All site navigation" }).waitFor();
-  const box = await page.getByText("Simulated creative").boundingBox();
-  await page.waitForFunction(() => {
-    const banner = document.querySelector('[data-ad-placement="top-banner"]');
-    const panel = document.getElementById("site-menu-panel");
-    const scrim = document.querySelector("[data-site-menu-scrim]");
-    return banner.inert && panel.getBoundingClientRect().top >= banner.getBoundingClientRect().bottom + 15
-      && scrim.querySelector("mask path").getAttribute("d").split("M").length > 2;
-  });
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  assert.equal(await page.locator("body").getAttribute("data-ad-clicks"), "0", "dismissal over a simulated creative never activates it");
-  await page.getByRole("navigation", { name: "All site navigation" }).waitFor({ state: "hidden" });
-  await page.locator("header [data-site-menu-trigger]").click();
-  await page.getByRole("navigation", { name: "All site navigation" }).waitFor();
-  await page.locator("ins.adsbygoogle").evaluate((unit) => { unit.dataset.adStatus = "unfilled"; });
-  await page.waitForFunction(() => Math.abs(document.getElementById("site-menu-panel").getBoundingClientRect().top - document.querySelector("header.site-header").getBoundingClientRect().bottom - 8) < 1);
-  await page.locator("ins.adsbygoogle").evaluate((unit) => { delete unit.dataset.adStatus; });
-  await page.waitForFunction(() => document.getElementById("site-menu-panel").getBoundingClientRect().top >= document.querySelector('[data-ad-placement="top-banner"]').getBoundingClientRect().bottom + 15);
+  async function placeSimulatedAd(status) {
+    await page.goto(base, { waitUntil: "networkidle" });
+    await page.locator(".theme-toggle:not(:disabled)").waitFor();
+    await page.evaluate((state) => {
+      sessionStorage.removeItem("unsafe-overlay");
+      const banner = document.querySelector('[data-ad-placement="top-banner"]');
+      banner.dataset.adMode = "live";
+      banner.style.cssText = "position:relative;pointer-events:auto";
+      const unit = document.createElement("ins");
+      unit.className = "adsbygoogle";
+      if (state) unit.dataset.adStatus = state;
+      unit.style.cssText = "position:absolute;inset:0;display:grid;place-items:center";
+      const simulatedAd = document.createElement("button");
+      simulatedAd.textContent = "Simulated creative";
+      simulatedAd.onclick = () => sessionStorage.setItem("activated-creative", "true");
+      unit.append(simulatedAd);
+      banner.append(unit);
+      const menu = document.querySelector("[data-site-menu-trigger]").parentElement;
+      new MutationObserver(() => {
+        if (menu.hasAttribute("data-overlay-ready") && !["unfilled", "unfill-optimized"].includes(unit.dataset.adStatus)) {
+          sessionStorage.setItem("unsafe-overlay", "true");
+        }
+      }).observe(menu, { attributes: true, attributeFilter: ["data-overlay-ready"] });
+      const button = document.createElement("button");
+      button.id = "background-fixture";
+      button.style.cssText = "position:fixed;bottom:0;left:0;width:10px;height:24px;z-index:2";
+      button.onclick = () => { document.body.dataset.backgroundClicks = "1"; };
+      document.body.append(button);
+    }, status);
+  }
+
+  const trigger = page.locator("header [data-site-menu-trigger]");
+  const scrim = page.locator("[data-site-menu-scrim]");
+  const nav = page.getByRole("navigation", { name: "All site navigation" });
+  for (const status of ["filled", "pending", null]) {
+    await placeSimulatedAd(status);
+    assert.equal(await page.locator('[data-ad-placement="top-banner"]').evaluate((banner) => banner.inert), false);
+    await trigger.tap();
+    await page.waitForURL("**/search");
+    await page.getByRole("heading", { name: "Search Word Searches", exact: true }).waitFor();
+    assert.equal(await scrim.isVisible(), false);
+    assert.equal(await page.locator("ins.adsbygoogle,[data-ad-placement]").count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("unsafe-overlay")), null);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("activated-creative")), null);
+  }
+
+  await placeSimulatedAd("unfilled");
+  const before = await geometry(page);
+  await trigger.tap();
+  await nav.waitFor();
+  assert.deepEqual(await geometry(page), before);
   const backgroundBox = await page.locator("#background-fixture").boundingBox();
   await page.touchscreen.tap(backgroundBox.x + 2, backgroundBox.y + 2);
-  await page.getByRole("navigation", { name: "All site navigation" }).waitFor({ state: "hidden" });
+  await nav.waitFor({ state: "hidden" });
   assert.equal(await page.locator("body").getAttribute("data-background-clicks"), null, "the dismissal click must not activate a page control");
-  assert.equal(await page.locator("header [data-site-menu-trigger]").evaluate(trigger => document.activeElement === trigger), true);
+  assert.equal(await trigger.evaluate((node) => document.activeElement === node), true);
+  assert.deepEqual(await geometry(page), before);
+
+  // An asynchronously filled unit cannot remain under the backdrop. Keep the current query.
+  await trigger.tap();
+  await nav.waitFor();
+  await page.getByRole("combobox", { name: "Find a word search" }).fill("biology");
+  await page.locator("ins.adsbygoogle").evaluate((unit) => { unit.dataset.adStatus = "filled"; });
+  await page.waitForURL("**/search?q=biology");
+  await page.getByRole("combobox", { name: "Search puzzles and categories" }).waitFor();
+  assert.equal(await page.getByRole("combobox", { name: "Search puzzles and categories" }).inputValue(), "biology");
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("unsafe-overlay")), null);
   await safeAd.close();
 
   const noScript = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
@@ -170,4 +198,4 @@ try {
   assert.equal(await nativeMenu.getByRole("link", { name: "Open the full search page" }).getAttribute("href"), "/search");
   await noScript.close();
 } finally { await browser.close(); }
-console.log("PASS search-only finder, icons and retained links, no reflow/advertising overlap, keyboard, pointer, native disclosure and accessibility at seven widths");
+console.log("PASS continuous search backdrop, no reflow or click-through, keyboard and touch access, and ad-free search fallback");
