@@ -1,12 +1,33 @@
 # Release roadmap
 
-## December 13, 2026 reconciliation
+## December 13, 2026 publication record
+
+The expedited UI and production-only AdSense isolation are live on `main` at [`c00d2771cfc8632a4e87be2d990f7a6d07683b29`](https://github.com/suhas-sunder/wordsearch/commit/c00d2771cfc8632a4e87be2d990f7a6d07683b29). Netlify published [deploy `6b1f32c7bb4b9ba17dece8da`](https://app.netlify.com/projects/ilovewordsearch/deploys/6b1f32c7bb4b9ba17dece8da) at 7:06 p.m. Eastern. The one fast-forward of `main` triggered that production deploy. The prior production rollback boundary is `160bb44c28198bf64ef65ab109ef048f1417d734` / Netlify `6b1c80365ee56b543cc4fb15`. Preserve isolation if reverting UI changes alone. The pre-isolation deploy has the historical nonproduction ad eligibility gap.
+
+| Review / release | Tracking PR | GitHub branch to use and exact remote head | Release dependency and rollback |
+| --- | --- | --- | --- |
+| Dec 17 / **Dec 18** | [#131](https://github.com/suhas-sunder/wordsearch/pull/131) | [`release/2026-W51-indexing-remediation`](https://github.com/suhas-sunder/wordsearch/tree/release/2026-W51-indexing-remediation) · `4e31c0f714b166a39d1a10c39892a6d4ab3814a9` | Depends on the published expedited fix. Revert the December changes while retaining it. |
+| Jan 7 / **Jan 8** | [#127](https://github.com/suhas-sunder/wordsearch/pull/127) | [`codex/reconcile-127`](https://github.com/suhas-sunder/wordsearch/tree/codex%2Freconcile-127) · `ac15cfb2fb53a9d6c00e7fd6b7b54215618cb935` | Stacked on reconciled #131 for the tested sequence. Revert the PDF title-fit change independently. |
+| Jan 14 / **Jan 15** | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) | [`codex/reconcile-128`](https://github.com/suhas-sunder/wordsearch/tree/codex%2Freconcile-128) · `1ea12dcb67ece0d39b3be17f9bd16a4c0650e4ab` | Stacked on reconciled #127 and uses #131 static PDFs. Revert the finder and collection intro increment while retaining direct PDFs. |
+| Jan 21 / **Jan 22** | [#132](https://github.com/suhas-sunder/wordsearch/pull/132) | [`codex/reconcile-132`](https://github.com/suhas-sunder/wordsearch/tree/codex%2Freconcile-132) · `83ff63b4e07cf62055cc1216956f84da8e5ef2ce` | Stacked on reconciled #128. Revert the optional directional offers independently. |
+
+The original #127, #128 and #132 heads remain available for historical review. Use the replacement branches above for release integration. #131 fast-forwarded in place, and all four remote tips carry the expedited header, theme and AdSense isolation. Each week, record the actual preceding Git and Netlify production identities before the scheduled push. The holiday holds and the January 7, 2028 final owner review remain in place. This roadmap update is published on its own documentation branch to preserve the exact production and candidate tips.
+
+- **Advertising.** Netlify supplies the read-only production context and site metadata to the build. A clean build using that metadata and the 13 positive/negative intercepted fixtures passed. The actual published approved domain mounted the original publisher and four expected slots at the audited width and made one intercepted loader request per fixture. The immutable Netlify permalink mounted zero units and made zero provider requests. Across all checks, zero requests reached ad providers. Regional Google CMP operation and real serving/fill await passive production data. Auto ads settings and P-1/P-2 remain unchanged.
+- **Production functionality.** The 218 sitemap URLs matched the preceding deployment exactly. Homepage, Dog Word Search and hard-printable collection canonicals matched. The Dog puzzle showed the same 144 letters in preview and answer mode, prepared a two-page print layout, downloaded a valid two-page PDF, and linked to its working noindex play state. The Search finder opened and closed by keyboard as expected. The December static-PDF path and both pending redirect sources still returned 404. A repeatable React hydration recovery warning occurred on the immutable Netlify permalink while the same feature checks still passed. The canonical production hostname showed no page errors.
+- **Performance candidate.** Keep `dc617c7e555a3daea0894795a7b29e4fa0aec48c` independent. It saved 39.8 KB and six initial requests in the measured cold mobile test. The historical 493 KB increase remains only partially attributed, and the blocking-time samples overlap. Recommend review January 28 for January 29 only if the Friday is still uncommitted and the exact candidate passes a fresh validation. Otherwise use the next uncommitted Friday. This recommendation does not reserve a release date.
+
+The branch mappings and production record are also in [issue #113](https://github.com/suhas-sunder/wordsearch/issues/113).
+
+---
+
+## December 13, 2026 pre-publication reconciliation
 
 The exact production reference remains `160bb44c28198bf64ef65ab109ef048f1417d734`, Netlify deploy `6b1c80365ee56b543cc4fb15`, confirmed published on December 11. The expedited UI and AdSense isolation are ready together as a local candidate. The weekly candidates below are also local. Remote heads and Netlify production are unchanged.
 
 ### Release candidates and rollback
 
-The table supersedes the December 11 candidate SHAs and dependency statements preserved further down. The local heads contain the approved work in publication order. Recheck them against the live branch immediately before each release, and record the current published deploy ID for rollback.
+The pre-publication table records the local validation and original upstream heads. Use the publication table above for final GitHub branch names and rollback boundaries. The local heads contain the approved work in publication order. Recheck them against the live branch immediately before each release, and record the current published deploy ID for rollback.
 
 | Release | Exact upstream PR head reviewed | Reconciled local branch and exact SHA | Tested base and rollback boundary |
 | --- | --- | --- | --- |
