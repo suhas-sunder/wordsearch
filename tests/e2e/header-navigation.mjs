@@ -7,7 +7,7 @@ import { guardLocalRequests } from "./local-browser-guard.mjs";
 const base = process.env.BASE_URL ?? "http://localhost:3262";
 const browser = await chromium.launch({ headless: true });
 const destinations = [
-  "/", "/free-printable-word-searches", "/online-word-search", "/word-search-generator",
+  "/", "/free-printable-word-searches", "/online-word-search", "/specialty-word-search-generators",
   "/categories", "/large-print-word-searches", "/word-searches-for-teachers", "/guides",
   "/word-searches-for-kids", "/word-searches-for-adults", "/word-search-worksheets",
   "/word-search-pdf", "/topics", "/about", "/how-word-searches-are-made", "/contact",
@@ -24,7 +24,7 @@ const geometry = (page) => page.evaluate(() => ({
 
 try {
   for (const width of [320, 390, 768, 1100, 1280, 1600, 1920]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+    const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: width === 320 || width === 768 || width === 1600 ? "dark" : "light", serviceWorkers: "block" });
     await guardLocalRequests(context, base);
     const page = await context.newPage();
     const errors = [];
@@ -57,6 +57,9 @@ try {
     const layout = await page.evaluate(() => {
       const finder = document.getElementById("site-menu-panel");
       const rect = finder.getBoundingClientRect();
+      const shell = document.querySelector(".site-header .site-shell").getBoundingClientRect();
+      const form = finder.querySelector(".search-control").getBoundingClientRect();
+      const scrim = document.querySelector("[data-site-menu-scrim]");
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
         withinViewport: rect.x >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
@@ -65,10 +68,15 @@ try {
           return box.width && box.height && box.top < rect.bottom && box.bottom > rect.top && box.left < rect.right && box.right > rect.left;
         }),
         adsInert: [...document.querySelectorAll("[data-ad-placement]")].every((ad) => ad.inert),
+        aligned: Math.abs(rect.left - shell.left) < 1 && Math.abs(rect.right - shell.right) < 1,
+        fullSearchRow: Math.abs((form.left - rect.left) - (rect.right - form.right)) <= 18,
+        opaquePanel: getComputedStyle(finder).opacity === "1" && getComputedStyle(finder).backgroundColor.startsWith("rgb("),
+        scrimTransparentToInput: getComputedStyle(scrim).pointerEvents === "none",
+        scrimCutouts: scrim.querySelector("mask path").getAttribute("d").split("M").length > 2,
         scrollable: getComputedStyle(finder).overflowY === "auto"
       };
     });
-    assert.deepEqual(layout, { overflow: false, withinViewport: true, overlap: false, adsInert: true, scrollable: true });
+    assert.deepEqual(layout, { overflow: false, withinViewport: true, overlap: false, adsInert: true, aligned: true, fullSearchRow: true, opaquePanel: true, scrimTransparentToInput: true, scrimCutouts: true, scrollable: true }, `finder protection at ${width}px`);
     const axe = await new AxeBuilder({ page }).include("header.site-header").analyze();
     assert.deepEqual(axe.violations.filter(({ impact }) => ["serious", "critical"].includes(impact)), []);
     if (process.env.NAV_VISUAL_OUTPUT) {
@@ -116,7 +124,9 @@ try {
     const simulatedAd = document.createElement("button");
     simulatedAd.textContent = "Simulated creative";
     simulatedAd.onclick = () => { document.body.dataset.adClicks = "1"; };
-    document.querySelector('[data-ad-placement="top-banner"]').append(simulatedAd);
+    const banner = document.querySelector('[data-ad-placement="top-banner"]');
+    banner.dataset.adStatus = "filled";
+    banner.append(simulatedAd);
   });
   await page.locator("header [data-site-menu-trigger]").click();
   await page.getByRole("navigation", { name: "All site navigation" }).waitFor();

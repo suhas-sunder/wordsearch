@@ -21,6 +21,7 @@ try {
       assert.equal(await page.locator(".builder-preview").getAttribute("aria-busy"), "false");
       return puzzle;
     }
+    await controls.getByText("Advanced settings", { exact: true }).click();
     const original = await current(), cells = original.placed.flatMap((word) => word.cells);
     assert.ok(new Set(cells.map((cell) => `${cell.row}:${cell.col}`)).size < cells.length, "fixture actually exercises shared cells");
     await controls.getByRole("checkbox", { name: "Allow overlap", exact: true }).uncheck();
@@ -30,24 +31,24 @@ try {
     assert.deepEqual((await current()).grid, original.grid);
     await controls.getByRole("checkbox", { name: "Auto size", exact: true }).check();
     assert.equal((await current()).rows, 10);
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).check();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).check();
     assert.equal((await current()).rows, 12);
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).uncheck();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).uncheck();
     assert.equal((await current()).rows, 10);
     await controls.getByRole("checkbox", { name: "Auto size", exact: true }).uncheck();
     await controls.getByLabel("Rows", { exact: true }).fill("8");
     await controls.getByLabel("Columns", { exact: true }).fill("14");
     const manual = await current(); assert.equal(manual.rows, 8); assert.equal(manual.cols, 14);
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).check();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).check();
     assert.deepEqual((await current()).grid, manual.grid);
-    await controls.getByRole("checkbox", { name: "Larger grid type", exact: true }).uncheck(); await current();
+    await controls.getByRole("checkbox", { name: "Larger grid by default", exact: true }).uncheck(); await current();
     for (const [difficulty, directions] of [["easy", ["E", "S"]], ["medium", ["E", "S", "SE", "NE"]], ["hard", ["E", "W", "S", "N", "SE", "SW", "NE", "NW"]]] as const) {
-      await controls.getByRole("button", { name: difficulty, exact: true }).click();
+      await controls.getByRole("button", { name: difficulty[0].toUpperCase() + difficulty.slice(1), exact: true }).click();
       const puzzle = await current(); assert.equal(puzzle.request.difficulty, difficulty); assert.deepEqual(puzzle.request.directions, directions);
     }
-    await controls.getByRole("button", { name: "Toggle NE direction", exact: true }).click();
+    await controls.getByRole("button", { name: "Diagonally up and right", exact: true }).click();
     const customized = await current(); assert.equal(customized.request.directions.includes("NE"), false);
-    await controls.getByRole("button", { name: "hard", exact: true }).click(); assert.deepEqual((await current()).request.directions, customized.request.directions);
+    await controls.getByRole("button", { name: "Hard", exact: true }).click(); assert.deepEqual((await current()).request.directions, customized.request.directions);
     let uploadedGrid: string[][] | undefined;
     for (const [extension, wordsText] of [["txt", "CAT\nDOG\nBIRD"], ["csv", "CAT,DOG\nBIRD"], ["tsv", "CAT\tDOG\tBIRD"]]) {
       await controls.locator('input[type="file"]').setInputFiles({ name: `matrix.${extension}`, mimeType: "text/plain", buffer: Buffer.from(wordsText) });
@@ -56,7 +57,6 @@ try {
       assert.deepEqual(puzzle.words.map((word) => word.label), ["CAT", "DOG", "BIRD"]);
       if (uploadedGrid) assert.deepEqual(puzzle.grid, uploadedGrid); else uploadedGrid = puzzle.grid;
     }
-    await controls.getByText("Advanced print and fill controls", { exact: true }).click();
     await controls.getByRole("textbox", { name: /^Instructions/ }).fill("Circle each animal once. Work independently.");
     await current(); assert.equal(await page.locator(".builder-preview .print-instructions").textContent(), "Circle each animal once. Work independently.");
     const beforeSeed = await current();
@@ -64,11 +64,12 @@ try {
     await controls.getByLabel("Puzzle seed", { exact: true }).fill(beforeSeed.request.seed); assert.deepEqual((await current()).grid, beforeSeed.grid);
     await page.getByRole("button", { name: "Shuffle", exact: true }).click(); assert.notEqual((await current()).request.seed, beforeSeed.request.seed);
     await controls.getByLabel("Puzzle seed", { exact: true }).fill(beforeSeed.request.seed); assert.deepEqual((await current()).grid, beforeSeed.grid);
-    for (const alphabetPack of ["latin", "morse", "braille", "binary", "hex", "greek", "kana", "asl"]) {
-      await controls.getByRole("combobox", { name: "Alphabet pack", exact: true }).selectOption(alphabetPack);
+    for (const alphabetPack of ["latin", "morse", "braille", "binary", "hex", "greek", "kana", "emoji", "spanish", "french"]) {
+      await controls.getByRole("combobox", { name: "Puzzle format", exact: true }).selectOption(alphabetPack);
       assert.equal((await current()).request.alphabetPack, alphabetPack);
     }
+    assert.equal(await controls.getByRole("combobox", { name: "Puzzle format", exact: true }).locator('option[value="asl"]').count(), 0);
     assert.deepEqual(errors, []); await context.close();
   }
 } finally { await browser.close(); }
-console.log("PASS mobile/desktop actual overlap, auto/manual sizing, larger-grid defaults, difficulty/custom directions, TXT/CSV/TSV, instructions, seed/shuffle replay and eight existing maker pack choices with their limitations retained; exact shared grids");
+console.log("PASS mobile/desktop overlap, sizing, difficulty, uploads, worksheet instructions, seed replay and ten format choices; exact shared grids");

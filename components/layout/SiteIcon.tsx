@@ -1,8 +1,8 @@
 import {
   Accessibility, Apple, Baby, Binary, Bird, BookOpen, BookText,
-  Calculator, CalendarDays, Car, Cat, Church, CircleHelp, ClipboardList, CloudSun, Compass,
+  Calculator, CalendarDays, Car, Cat, Church, CircleHelp, ClipboardList, CloudSun, CodeXml, Compass,
   Dog, FileDown, FileText, Fish, FlaskConical, Flower2, Gamepad2, Globe, GraduationCap,
-  Grid3X3, Hand, HeartPulse, House, Info, KeyRound, Landmark, Languages, Layers,
+  Grid3X3, Grip, Hand, HeartPulse, House, Info, KeyRound, Landmark, Languages, Layers,
   LayoutGrid, LibraryBig, Luggage, Mail, MapPin, Microscope, Music, Orbit, Palette,
   PawPrint, PencilLine, Pizza, Printer, Radio, School, Search, Shield, Shapes, Snowflake, SlidersHorizontal,
   Sun, TrainFront, Trophy, UserRound, UsersRound, Utensils, Waves, ZoomIn,
@@ -120,6 +120,15 @@ const destinations: Record<string, LucideIcon> = {
   "/guides/vocabulary-practice-with-word-searches": BookText,
   "/specialty/morse-code-word-search-generator": Radio,
   "/specialty/binary-word-search-generator": Binary,
+  "/specialty/hexadecimal-word-search-generator": CodeXml,
+  "/specialty/braille-word-search-generator": Grip,
+  "/specialty/hidden-message-word-search-generator": KeyRound,
+  "/specialty/greek-alphabet-word-search-generator": Languages,
+  "/specialty/japanese-kana-word-search-generator": Languages,
+  "/specialty/spanish-word-search-generator": BookText,
+  "/specialty/french-word-search-generator": BookOpen,
+  "/specialty/semaphore-word-search-generator": Compass,
+  "/specialty/roman-numeral-word-search-generator": Landmark,
   "/specialty/asl-fingerspelling-word-search-generator": Hand,
   "/specialty/emoji-word-search-generator": Shapes
 };

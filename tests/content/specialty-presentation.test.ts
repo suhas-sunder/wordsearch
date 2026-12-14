@@ -1,22 +1,25 @@
 import { describe, expect, test } from "vitest";
-import { specialtyPresentation, specialtyRoutes } from "@/content/specialty";
+import { specialtyProfile, specialtyReadinessLabel, specialtyRoutes } from "@/content/specialty";
 
 describe("unavailable specialty choices", () => {
   test("names all three unavailable formats before users follow a generator link", () => {
     const unavailable = specialtyRoutes.filter(route => route.implementation === "scaffold");
     expect(unavailable).toHaveLength(3);
     for (const route of unavailable) {
-      const presentation = specialtyPresentation(route);
-      expect(presentation.title).toContain("not available yet");
+      const presentation = specialtyProfile(route);
+      expect(presentation.readiness).toBe("unavailable");
+      expect(specialtyReadinessLabel(route)).toBe("Format not available yet");
       expect(presentation.title).not.toContain("Generator");
-      expect(presentation.description).toMatch(/does not|not available/);
+      expect(presentation.input).toContain("unavailable");
     }
   });
-  test("preserves every experimental label and every stored route title", () => {
+  test("provides a visitor label and input rules without changing metadata", () => {
     for (const route of specialtyRoutes) {
       const before = JSON.stringify(route);
-      const presentation = specialtyPresentation(route);
-      if (route.implementation === "experimental") expect(presentation).toEqual({ title: route.title, description: route.description });
+      const presentation = specialtyProfile(route);
+      expect(presentation.title).toBeTruthy();
+      expect(presentation.input).toBeTruthy();
+      if (route.implementation === "experimental") expect(presentation.example).toBeTruthy();
       expect(JSON.stringify(route)).toBe(before);
     }
   });

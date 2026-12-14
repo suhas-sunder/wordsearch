@@ -4,7 +4,7 @@ import { SiteIcon } from "@/components/layout/SiteIcon";
 import { categories } from "@/content/categories";
 import { collections } from "@/content/collections";
 import { guides } from "@/content/guides";
-import { specialtyPresentation, specialtyRoutes } from "@/content/specialty";
+import { generatorDirectoryPath, specialtyProfile, specialtyRoutes } from "@/content/specialty";
 import { topics } from "@/content/topics";
 import { SeoSectionAd, type AdTemplate } from "@/components/layout/AdSlot";
 import { DiscoveryCardContent } from "@/components/page/DiscoveryCards";
@@ -83,21 +83,23 @@ export function CollectionGrid() {
 }
 
 export function SpecialtyGrid() {
+  const available = specialtyRoutes.filter((route) => {
+    const { readiness } = specialtyProfile(route);
+    return readiness === "available" || readiness === "limited";
+  });
   return (
     <section className="content-section site-shell">
       <div className="section-heading">
-        <h2>Experimental specialty formats</h2>
-        <p>Some formats are experimental; others are not available yet. Read the limitations before choosing a format.</p>
+        <h2>Specialty generators</h2>
       </div>
       <div className="link-grid compact">
-        {specialtyRoutes.map((route) => (
+        {available.map((route) => (
           <DocumentLink className="catalog-card" key={route.slug} href={`/specialty/${route.slug}`} data-specialty-readiness={route.implementation}>
-            <DiscoveryCardContent href={`/specialty/${route.slug}`} title={specialtyPresentation(route).title}
-              description={route.implementation === "scaffold" ? "Format not available yet" : "Experimental — review limitations"}
-              meta={route.status.replace("This scaffold", "This preview")} />
+            <DiscoveryCardContent href={`/specialty/${route.slug}`} title={specialtyProfile(route).title} description={specialtyProfile(route).input} />
           </DocumentLink>
         ))}
       </div>
+      <p><DocumentLink className="icon-text-link" href={generatorDirectoryPath}><SiteIcon href={generatorDirectoryPath} />Browse all generator formats</DocumentLink></p>
     </section>
   );
 }

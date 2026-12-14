@@ -48,7 +48,7 @@ try {
         await panel.waitFor();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, "open menu also fits");
         await page.keyboard.press("Escape");
-        assert.equal(await panel.isVisible(), false);
+        await panel.waitFor({ state: "hidden" });
         assert.equal(await trigger.evaluate((node) => node === document.activeElement), true);
         if (percent === 200) await page.screenshot({ path: `${output}/${width}-${theme}-header.png` });
         const toggle = page.locator(".theme-toggle");

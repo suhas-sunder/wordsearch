@@ -1,6 +1,7 @@
 "use client";
 
 import { SiteIcon } from "@/components/layout/SiteIcon";
+import { pdfFormatNote } from "@/lib/alphabet-packs";
 import Link from "next/link";
 import { FileDown, Printer, Pencil } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -223,17 +224,19 @@ export function StaticPuzzleRoute({ kind }: { kind: StaticPuzzleRouteKind }) {
   }
 
   const answerKey = kind === "answer-key";
+  const formatPdfNote = kind === "pdf" ? pdfFormatNote(puzzle.request.alphabetPack) : undefined;
   return (
     <main className="utility-page site-shell" data-utility-state="ready">
       <div className="preview-toolbar static-utility-controls">
         <p className="control-help">
           {outputHelp(kind)}
         </p>
+        {formatPdfNote && <p id="utility-pdf-format-note" className="control-help">{formatPdfNote}</p>}
         {(puzzle.rows > 25 || puzzle.cols > 25) && <p className="control-help">This long grid fits one sheet using small letters. Choose fewer rows or columns for larger type.</p>}
         <div className="utility-actions">
           <button type="button" className="secondary-button" disabled={options.qrCode && !qrDataUrl} onClick={printBrowser}><Printer size={17} aria-hidden="true" /> Print</button>
           {kind === "pdf" && (
-            <button type="button" className="primary-button" disabled={pdfStatus === "working"} onClick={downloadPdf}>
+            <button type="button" className="primary-button" aria-describedby={formatPdfNote ? "utility-pdf-format-note" : undefined} disabled={pdfStatus === "working"} onClick={downloadPdf}>
               <FileDown size={17} aria-hidden="true" /> {pdfStatus === "working" ? "Generating…" : pdfStatus === "error" ? "Retry PDF" : "Download this PDF"}
             </button>
           )}

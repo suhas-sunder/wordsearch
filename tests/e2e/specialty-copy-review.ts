@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { specialtyRoutes } from "../../content/specialty";
+import { specialtyProfile, specialtyReadinessLabel, specialtyRoutes } from "../../content/specialty";
+import { guardLocalRequests } from "./local-browser-guard.mjs";
 
 const before = process.env.COPY_BASELINE_URL;
 const after = process.env.BASE_URL;
@@ -21,36 +22,41 @@ try {
       const observed: Array<{ label: string; grid: string[]; canonical: string | null; title: string; screenshot: string; htmlSha256: string }> = [];
       const targets: Array<["before" | "after", string]> = [["before", before], ["after", after]];
       for (const [label, base] of targets) {
-        const context = await browser.newContext({ viewport: view, colorScheme: view.colorScheme });
+        const context = await browser.newContext({ viewport: view, colorScheme: view.colorScheme, serviceWorkers: "block" });
         try {
+          const provider = await guardLocalRequests(context, base);
           const page = await context.newPage();
           const errors: string[] = [];
           page.on("pageerror", (error) => errors.push(error.message));
-          await page.route("https://pagead2.googlesyndication.com/**", (request) => request.fulfill({ contentType: "application/javascript", body: "" }));
           const response = await page.goto(`${base}/specialty/${route.slug}`, { waitUntil: "networkidle" });
           assert.equal(response?.status(), 200);
-          await page.getByRole("heading", { name: "Build a word search", exact: true }).waitFor();
           const note = page.getByRole("note", { name: "Format readiness" });
           assert.equal(await note.count(), 1);
-          const expected = label === "before" ? route.status : route.status.replace("This scaffold", "This preview");
-          assert.equal(await note.locator("p").innerText(), expected);
-          assert.equal(await page.locator("h1").innerText(), route.title);
+          const hasBuilder = label === "before" || route.implementation !== "scaffold";
+          if (hasBuilder) {
+            await page.getByRole("heading", { name: "Build a word search", exact: true }).waitFor();
+            assert.equal((await note.locator("p").innerText()).replace("This preview", "This scaffold"), route.status);
+          } else assert.equal(await page.locator(".builder-surface,[data-builder-loading-shell]").count(), 0);
+          assert.equal(await page.locator("h1").innerText(), label === "before" ? route.title : specialtyProfile(route).title);
           assert.match((await page.locator('meta[name="robots"]').getAttribute("content"))!, /noindex/);
           assert.equal(await page.locator("[data-ad-placement]").count(), 0);
-          if (label === "after" && route.implementation === "scaffold") assert.equal(await note.locator("strong").innerText(), "Format not available yet");
-          const noteBox = await note.boundingBox();
-          const editorBox = await page.getByRole("heading", { name: "Build a word search", exact: true }).boundingBox();
-          assert.ok(noteBox && editorBox && noteBox.y + noteBox.height <= editorBox.y, "full limitation precedes editor");
+          if (label === "after") assert.equal(await note.locator("strong").innerText(), specialtyReadinessLabel(route));
+          if (hasBuilder) {
+            const noteBox = await note.boundingBox();
+            const editorBox = await page.getByRole("heading", { name: "Build a word search", exact: true }).boundingBox();
+            assert.ok(noteBox && editorBox && noteBox.y + noteBox.height <= editorBox.y, "full limitation precedes editor");
+          }
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
           const grid = await page.locator(".puzzle-token").allTextContents();
-          assert.ok(grid.length > 0, "actual hydrated puzzle rendered");
+          assert.equal(grid.length > 0, hasBuilder, "only supported pages mount the editor");
           const screenshot = `${route.slug}-${view.width}-${view.colorScheme}-${label}.png`;
           await page.screenshot({ path: join(output, screenshot) });
           assert.deepEqual(errors, []);
+          assert.deepEqual(provider, []);
           observed.push({ label, grid, canonical: await page.locator('link[rel="canonical"]').getAttribute("href"), title: await page.title(), screenshot, htmlSha256: createHash("sha256").update(await response!.body()).digest("hex") });
         } finally { await context.close(); }
       }
-      assert.deepEqual(observed[1].grid, observed[0].grid, "copy does not change preview tokens");
+      if (route.implementation !== "scaffold") assert.deepEqual(observed[1].grid, observed[0].grid, "copy does not change preview tokens");
       assert.equal(observed[1].canonical, observed[0].canonical);
       assert.equal(observed[1].title, observed[0].title);
       results.push({ slug: route.slug, viewport: view, observed });
