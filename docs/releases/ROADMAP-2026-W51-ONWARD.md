@@ -19,6 +19,11 @@ branch, and the decided sequence verified to merge cleanly at every step.
 Candidate SHAs are branch heads at the time of writing, given so the owner can verify what
 was validated. Each pull request is authoritative for its branch head.
 
+The [navigation, spacing and generator refinement](2026-12-18-navigation-builder-refinement.md)
+joins the December 18 package on #131. The January 8, January 15 and January 22
+candidates inherit it in publication order. The refinement has its own rollback
+boundary so the December indexing repairs and static printables can stay in place.
+
 ## Owner decisions, 2026-12-11
 
 | Decision | Effect |
