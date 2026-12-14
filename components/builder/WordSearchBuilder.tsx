@@ -437,7 +437,7 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
                     <option value="clues">Numbered clues</option>
                   </select>
                 </label>
-                {request.wordBankMode === "clues" && <p id={clueHelpId} className="control-help">Add one <code>ANSWER | clue</code> per line, including in TXT uploads. Commas and extra bars stay in the clue. The answer key and shared puzzle still contain the answers.</p>}
+                {request.wordBankMode === "clues" && <p id={clueHelpId} className="control-help">Add one <code>ANSWER | clue</code> per line, including in TXT uploads. Commas, tabs and extra bars stay in the clue. The answer key and shared puzzle still contain the answers.</p>}
               </div>
               <div className="builder-field">
                 <label>
