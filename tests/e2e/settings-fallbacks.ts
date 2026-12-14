@@ -13,7 +13,7 @@ try {
     const page = await context.newPage(), errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${base}/word-search-generator?state=${Buffer.from(JSON.stringify(request)).toString("base64url")}`, { waitUntil: "networkidle" });
     const controls = page.locator(".builder-controls");
-    await controls.getByText("Advanced print and fill controls", { exact: true }).click();
+    await controls.getByText("Advanced settings", { exact: true }).click();
     async function current() {
       const play = page.getByRole("link", { name: "Play", exact: true }); await play.waitFor();
       const decoded = decodePuzzleShareState((await play.getAttribute("href"))?.split("/").at(-1)); assert.ok(decoded);
@@ -25,13 +25,13 @@ try {
     await controls.getByText(/This saved definition has a custom filler override/).waitFor();
     await controls.getByRole("button", { name: "Use alphabet defaults", exact: true }).click();
     const defaults = await current(); assert.equal(defaults.request.customFiller, "");
-    await controls.getByRole("combobox", { name: "Filler mode", exact: true }).selectOption("custom");
+    await controls.getByRole("combobox", { name: "Grid filler", exact: true }).selectOption("custom");
     assert.deepEqual((await current()).grid, defaults.grid);
     await controls.getByText(/Custom filler is empty/).waitFor();
-    await controls.getByLabel("Custom filler alphabet", { exact: true }).fill("😀");
+    await controls.getByLabel("Custom filler characters", { exact: true }).fill("😀");
     const unsupported = await current(); assert.deepEqual(unsupported.grid, defaults.grid);
     await page.getByText("Custom filler has no supported tokens for this alphabet pack; alphabet defaults are used.", { exact: true }).waitFor();
-    await controls.getByLabel("Custom filler alphabet", { exact: true }).fill("XYZ");
+    await controls.getByLabel("Custom filler characters", { exact: true }).fill("XYZ");
     await current();
     await controls.getByLabel("Hidden message", { exact: true }).fill("😀");
     assert.equal((await current()).hiddenMessageApplied, undefined);
@@ -45,15 +45,15 @@ try {
     await page.getByText("The hidden message is too long for the remaining cells.", { exact: true }).waitFor();
     await controls.getByLabel("Hidden message", { exact: true }).fill(""); await current();
     for (const alphabetPack of ["morse", "binary", "hex"]) {
-      await controls.getByRole("combobox", { name: "Alphabet pack", exact: true }).selectOption(alphabetPack);
+      await controls.getByRole("combobox", { name: "Puzzle format", exact: true }).selectOption(alphabetPack);
       const saved = await current(); assert.equal(saved.request.customFiller, "XYZ"); assert.equal(saved.request.fillerMode, "custom");
-      assert.equal(await controls.getByLabel("Custom filler alphabet", { exact: true }).isDisabled(), true);
-      assert.equal(await controls.locator('select[aria-label="Filler mode"] option[value="custom"]').evaluate((option) => (option as HTMLOptionElement).disabled), true);
+      assert.equal(await controls.getByLabel("Custom filler characters", { exact: true }).isDisabled(), true);
+      assert.equal(await controls.getByRole("combobox", { name: "Grid filler", exact: true }).locator('option[value="custom"]').evaluate((option) => (option as HTMLOptionElement).disabled), true);
       await page.getByText("Custom filler is not implemented for this alphabet pack; its original alphabet defaults are used.", { exact: true }).waitFor();
-      await controls.getByRole("combobox", { name: "Filler mode", exact: true }).selectOption("used");
+      await controls.getByRole("combobox", { name: "Grid filler", exact: true }).selectOption("used");
       const used = await current(); assert.equal(used.request.fillerMode, "used");
-      await controls.getByRole("combobox", { name: "Alphabet pack", exact: true }).selectOption("latin"); await current();
-      await controls.getByRole("combobox", { name: "Filler mode", exact: true }).selectOption("custom"); await current();
+      await controls.getByRole("combobox", { name: "Puzzle format", exact: true }).selectOption("latin"); await current();
+      await controls.getByRole("combobox", { name: "Grid filler", exact: true }).selectOption("custom"); await current();
     }
     assert.deepEqual(errors, []); await context.close();
   }

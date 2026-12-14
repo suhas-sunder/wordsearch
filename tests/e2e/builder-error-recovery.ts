@@ -60,7 +60,7 @@ try {
       const gridHash = async () => createHash("sha256").update(JSON.stringify(await page.locator(".preview-paper .puzzle-token").allTextContents())).digest("hex");
       assert.equal(await gridHash(), expectedGridSha);
       const ready = await metrics(page); assert.equal(ready.busy, "false");
-      await page.getByText("Advanced print and fill controls", { exact: true }).click();
+      await page.getByText("Advanced settings", { exact: true }).click();
       await page.evaluate(() => { window.__holdBuilderDebounce = true; });
       const title = page.getByRole("textbox", { name: "Puzzle title", exact: true });
       await title.fill("Pending title");
