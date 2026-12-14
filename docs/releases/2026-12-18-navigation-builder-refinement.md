@@ -1,6 +1,6 @@
 # Navigation, spacing and generator refinement
 
-Carry this package in the December 18 release. The January 8, January 15 and January 22 candidates inherit the same change from their scheduled predecessor. Reverting this package alone keeps the December indexing fixes and static PDFs intact. The expedited production-only AdSense configuration remains part of the release base.
+This package ships with the owner-approved early December release. December 18 is reserved for monitoring. The January 8, January 15 and January 22 candidates inherit the same change from their scheduled predecessor. Reverting this package alone keeps the December indexing fixes and static PDFs intact. The expedited production-only AdSense configuration remains part of the release base.
 
 - The Search finder opens just under the header with a full-width search row and responsive groups. Its opaque backdrop leaves pending and filled ad rectangles visible. The finder keeps its clearance around those rectangles and can use empty placeholder space. A click on the background dismisses the finder before the page can act on it.
 - Shared spacing tokens distinguish gaps inside controls, fields and cards from the space between adjacent framed sections. The three adjacent homepage surfaces now have 22 px between them.
