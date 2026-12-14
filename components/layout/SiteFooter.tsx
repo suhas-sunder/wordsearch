@@ -1,9 +1,10 @@
 import { DocumentLink } from "@/components/layout/DocumentLink";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ProfileLinks } from "@/components/layout/ProfileLinks";
 import { SiteIcon } from "@/components/layout/SiteIcon";
 import { categories } from "@/content/categories";
 import { authors } from "@/content/model";
+import { creatorProfiles } from "@/content/creator-profiles";
 import { BrandIdentity } from "@/components/layout/BrandIdentity";
 import styles from "./SiteFooter.module.css";
 
@@ -51,13 +52,10 @@ export function SiteFooter() {
           <DocumentLink className="footer-nav-link" href="/accessibility"><SiteIcon href="/accessibility" size={16} />Accessibility</DocumentLink>
         </div>
       </div>
-      {maintainer && <nav className={`site-shell ${styles.profiles}`} aria-label="Creator profiles">
-        <span><strong>Connect with the creator</strong><span>{maintainer.name}&apos;s portfolio and professional profile</span></span>
-        <div>
-          {maintainer.sameAs.includes("https://www.suhassunder.com/") && <a href="https://www.suhassunder.com/" rel="external noreferrer">Portfolio<ExternalLink size={15} aria-hidden="true" /></a>}
-          {maintainer.sameAs.includes("https://www.linkedin.com/in/s-sunder/") && <a href="https://www.linkedin.com/in/s-sunder/" rel="external noreferrer">LinkedIn<ExternalLink size={15} aria-hidden="true" /></a>}
-        </div>
-      </nav>}
+      {maintainer && <div className={`site-shell ${styles.profiles}`}>
+        <strong>Follow {maintainer.name}</strong>
+        <ProfileLinks label="Creator profiles" profiles={creatorProfiles.slice(0, 3)} />
+      </div>}
       <nav className="site-shell footer-legal" aria-label="Legal information">
         <span className={styles.copyright}>© {new Date().getUTCFullYear()} I Love Word Search</span>
         <DocumentLink className="footer-nav-link" href="/privacy"><SiteIcon href="/privacy" size={16} />Privacy</DocumentLink>

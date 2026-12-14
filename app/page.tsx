@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SectionLabel, SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { DiscoveryCardContent, DiscoveryCards } from "@/components/page/DiscoveryCards";
+import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
 import { categories } from "@/content/categories";
 import { collections } from "@/content/collections";
@@ -183,6 +184,7 @@ export default function HomePage() {
           {faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         </div>
       </section>
+      <RelatedActivityTools path="/" />
       </main>
     </MonetizedPageShell>
   );

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { ProfileLinks } from "@/components/layout/ProfileLinks";
+import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
 import { TrustPage } from "@/components/page/TrustPage";
+import { creatorProfiles, morseCommunityProfiles } from "@/content/creator-profiles";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { aboutProfileJsonLd } from "@/lib/seo/structured-data";
 
@@ -17,6 +20,16 @@ export default function AboutPage() {
       path="/about"
       lede="I Love Word Search is a free collection of printable and online word search puzzles, along with tools for creating, printing, downloading, and sharing custom puzzles."
       jsonLd={aboutProfileJsonLd()}
+      afterSections={<>
+        <RelatedActivityTools path="/about" />
+        <section className="content-section site-shell soft-section">
+          <div className="section-heading">
+            <h2>MorseWords on Pinterest and YouTube</h2>
+            <p>Find Morse code reference boards and videos from the MorseWords project.</p>
+          </div>
+          <ProfileLinks label="MorseWords project profiles" profiles={morseCommunityProfiles} />
+        </section>
+      </>}
       sections={[
         {
           heading: "A straightforward puzzle resource",
@@ -26,9 +39,9 @@ export default function AboutPage() {
           heading: "Created and maintained by Suhas Sunder",
           paragraphs: [
             "I Love Word Search is created and maintained by Suhas Sunder, a software developer who builds full-stack web applications and focused browser tools. His work includes React, TypeScript, JavaScript, Node.js, APIs, relational data, and responsive interface development.",
-            "Suhas holds a bachelor’s degree in engineering and a master’s degree in Electrical and Computer Engineering.",
-            <>View Suhas&apos;s <a href="https://www.suhassunder.com/" target="_blank" rel="noopener noreferrer">portfolio</a> or <a href="https://www.linkedin.com/in/s-sunder/" target="_blank" rel="noopener noreferrer">LinkedIn profile</a>.</>
-          ]
+            "Suhas holds a bachelor’s degree in engineering and a master’s degree in Electrical and Computer Engineering."
+          ],
+          details: <ProfileLinks label="Suhas Sunder’s profiles" profiles={creatorProfiles} />
         },
         {
           heading: "Why he built the site",

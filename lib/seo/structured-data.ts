@@ -1,4 +1,4 @@
-import type { BreadcrumbItem } from "@/content/model";
+import { authors, type BreadcrumbItem } from "@/content/model";
 import { SITE_NAME, SITE_URL } from "@/content/registry";
 
 export function breadcrumbJsonLd(items: BreadcrumbItem[], path: string) {
@@ -52,7 +52,7 @@ export function aboutProfileJsonLd() {
       url: `${SITE_URL}/about`,
       jobTitle: "Software developer",
       description: `Creator and maintainer of ${SITE_NAME}`,
-      sameAs: ["https://www.suhassunder.com/", "https://www.linkedin.com/in/s-sunder/"],
+      sameAs: authors.find((author) => author.id === "suhas-sunder")?.sameAs,
       owns: { "@id": `${SITE_URL}/#website` }
     }
   };

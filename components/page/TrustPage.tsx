@@ -7,6 +7,7 @@ export interface TrustSection {
   heading: string;
   paragraphs?: React.ReactNode[];
   items?: React.ReactNode[];
+  details?: React.ReactNode;
 }
 
 export function TrustLinks() {
@@ -24,7 +25,7 @@ export function TrustLinks() {
   );
 }
 
-export function TrustPage({ eyebrow, h1, lede, path, sections, children, jsonLd }: { eyebrow: string; h1: string; lede: string; path: string; sections: TrustSection[]; children?: React.ReactNode; jsonLd?: Record<string, unknown> }) {
+export function TrustPage({ eyebrow, h1, lede, path, sections, children, afterSections, jsonLd }: { eyebrow: string; h1: string; lede: string; path: string; sections: TrustSection[]; children?: React.ReactNode; afterSections?: React.ReactNode; jsonLd?: Record<string, unknown> }) {
   const crumbs = [{ label: h1 }];
   return (
     <>
@@ -43,9 +44,11 @@ export function TrustPage({ eyebrow, h1, lede, path, sections, children, jsonLd 
               <h2>{section.heading}</h2>
               {section.paragraphs?.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
               {section.items?.length ? <ul>{section.items.map((item, index) => <li key={index}>{item}</li>)}</ul> : null}
+              {section.details}
             </section>
           ))}
         </div>
+        {afterSections}
         <div className="site-shell"><TrustLinks /></div>
       </main>
     </>

@@ -2,6 +2,7 @@ import { DocumentLink } from "@/components/layout/DocumentLink";
 import { SearchTools } from "@/components/page/PageSections";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
 import { SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -118,6 +119,7 @@ export default async function GuidePage({ params }: Props) {
         </article>
 
         <SearchTools />
+        <RelatedActivityTools path={path} />
         </main>
       </MonetizedPageShell>
     </>
