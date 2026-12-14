@@ -12,6 +12,7 @@ import { boundSearchQuery, searchQueryMaxLength } from "@/lib/search/query";
 interface PuzzleSearchProps {
   initialQuery?: string;
   label?: string;
+  placeholder?: string;
   compact?: boolean;
   onSelect?: () => void;
 }
@@ -20,7 +21,7 @@ function resultMeta(item: SearchCatalogItem) {
   return [item.type, item.category, item.difficulty, item.audience].filter(Boolean).slice(0, 3).join(" · ");
 }
 
-export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and categories", compact = false, onSelect }: PuzzleSearchProps) {
+export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and categories", placeholder = "Try animals, planets, summer, or spelling", compact = false, onSelect }: PuzzleSearchProps) {
   const router = useRouter();
   const listboxId = useId();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -112,7 +113,7 @@ export function PuzzleSearch({ initialQuery = "", label = "Search puzzles and ca
             name="q"
             maxLength={searchQueryMaxLength}
             value={query}
-            placeholder="Try animals, planets, summer, or spelling"
+            placeholder={placeholder}
             autoComplete="off"
             role="combobox"
             aria-autocomplete="list"

@@ -45,17 +45,17 @@ try {
 
   if (await toolbar.getByText("Answer page", { exact: true }).count()) failures.push("visible preview toolbar still contains Answer page");
   if (await toolbar.locator('input[type="checkbox"]').evaluateAll((items) => items.some((item) => item.parentElement?.textContent?.includes("Answer")))) failures.push("visible preview toolbar still contains an answer checkbox");
-  if (!(await actionGroup.getByRole("button", { name: "Share", exact: true }).isVisible())) failures.push("Share is not in the preview action group");
+  if (!(await toolbar.getByRole("button", { name: "Share", exact: true }).isVisible())) failures.push("Share is missing from the preview toolbar");
   if (await toolbar.locator("[target]").count()) failures.push("preview toolbar contains a new-tab action");
   if (await toolbar.locator(".ad-slot").count()) failures.push("an advertisement appears inside the preview toolbar");
   const actionLabels = await actionGroup.getByRole("button").allTextContents();
-  if (!actionLabels[0]?.includes("Share") || !actionLabels[1]?.includes("Print this puzzle") || !actionLabels[2]?.includes("Download PDF") || !actionLabels[3]?.includes("Show Answers")) {
+  if (!actionLabels[0]?.includes("Print this puzzle") || !actionLabels[1]?.includes("Download PDF") || !actionLabels[2]?.includes("Show Answers") || !await actionGroup.getByRole("link", { name: "Play", exact: true }).isVisible()) {
     failures.push(`preview action order is incorrect: ${actionLabels.join(" | ")}`);
   }
   const shortControls = await actionGroup.getByRole("button").evaluateAll((buttons) => buttons.filter((button) => button.getBoundingClientRect().height < 40).length);
   if (shortControls) failures.push(`${shortControls} preview actions are too short for touch use`);
 
-  const shareButton = actionGroup.getByRole("button", { name: "Share", exact: true });
+  const shareButton = toolbar.getByRole("button", { name: "Share", exact: true });
   await shareButton.focus();
   await page.keyboard.press("Enter");
   const shareDialog = page.getByRole("dialog", { name: "Share this puzzle" });
@@ -73,7 +73,7 @@ try {
       answerCount: preview?.querySelectorAll(".print-answer-sheet").length ?? 0,
       grid: Array.from(preview?.querySelectorAll(".puzzle-token") ?? [], (node) => node.textContent).join("|"),
       viewBox: preview?.querySelector(".puzzle-svg")?.getAttribute("viewBox"),
-      seed: document.querySelector(".validation-panel code")?.textContent,
+      seed: document.querySelector("input[name=puzzle-seed]")?.value,
       portalSheets: document.querySelectorAll(".utility-print-portal .print-sheet").length,
       portalAnswers: document.querySelectorAll(".utility-print-portal .print-answer-sheet").length,
       sheetTop: sheet?.getBoundingClientRect().top
@@ -98,7 +98,7 @@ try {
       grid: Array.from(preview?.querySelectorAll(".puzzle-token") ?? [], (node) => node.textContent).join("|"),
       viewBox: preview?.querySelector(".puzzle-svg")?.getAttribute("viewBox"),
       answerLines: preview?.querySelectorAll(".puzzle-svg line").length ?? 0,
-      seed: document.querySelector(".validation-panel code")?.textContent,
+      seed: document.querySelector("input[name=puzzle-seed]")?.value,
       portalSheets: document.querySelectorAll(".utility-print-portal .print-sheet").length,
       portalAnswers: document.querySelectorAll(".utility-print-portal .print-answer-sheet").length,
       announcement: Array.from(document.querySelectorAll('[role="status"]'), (node) => node.textContent).find((text) => text?.includes("Answer key preview")) ?? "",
@@ -158,7 +158,7 @@ try {
       sheetCount: preview?.querySelectorAll(".print-sheet").length ?? 0,
       answerCount: preview?.querySelectorAll(".print-answer-sheet").length ?? 0,
       grid: Array.from(preview?.querySelectorAll(".puzzle-token") ?? [], (node) => node.textContent).join("|"),
-      seed: document.querySelector(".validation-panel code")?.textContent,
+      seed: document.querySelector("input[name=puzzle-seed]")?.value,
       portalSheets: document.querySelectorAll(".utility-print-portal .print-sheet").length,
       announcement: Array.from(document.querySelectorAll('[role="status"]'), (node) => node.textContent).find((text) => text?.includes("Puzzle preview is visible")) ?? ""
     };

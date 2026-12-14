@@ -83,10 +83,10 @@ try {
     // Integration of PR #3 and #9: a difficulty change is an edit; clicking the
     // active difficulty remains a no-op even while a dimension draft is invalid.
     await rowInput.fill("");
-    await page.getByRole("button", { name: "medium", exact: true }).click();
+    await page.getByRole("button", { name: "Medium", exact: true }).click();
     assert.equal(await rowInput.inputValue(), "");
     assert.equal(await page.locator(".builder-controls").count(), 1);
-    await page.getByRole("button", { name: "hard", exact: true }).click();
+    await page.getByRole("button", { name: "Hard", exact: true }).click();
     assert.equal(await rowInput.inputValue(), "");
     assert.equal(await page.locator(".builder-controls").count(), 1);
     await rowInput.fill(previousRows);

@@ -14,7 +14,7 @@ describe("launch readiness safeguards", () => {
       .map((record) => ({ source: record.canonicalPath, target: record.redirectTarget }))
       .sort((a, b) => a.source.localeCompare(b.source));
     expect(manifest.redirects.slice().sort((a, b) => a.source.localeCompare(b.source))).toEqual(registryRedirects);
-    expect(registryRedirects).toHaveLength(22);
+    expect(registryRedirects).toHaveLength(24);
     expect(manifest.sitemapCount).toBe(218);
   });
 

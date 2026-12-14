@@ -1,8 +1,10 @@
+import { generatorDirectoryPath } from "./specialty";
+
 export const primaryNavigation = [
   { href: "/", label: "Home" },
   { href: "/free-printable-word-searches", label: "Printable" },
   { href: "/online-word-search", label: "Play Online" },
-  { href: "/word-search-generator", label: "Generator" },
+  { href: generatorDirectoryPath, label: "Generators" },
   { href: "/categories", label: "Categories" },
   { href: "/large-print-word-searches", label: "Large Print" },
   { href: "/word-searches-for-teachers", label: "Teachers" },

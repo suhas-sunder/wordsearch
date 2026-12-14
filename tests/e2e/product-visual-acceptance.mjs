@@ -95,7 +95,7 @@ try {
           }
           if (["clue-ready", "clue-invalid"].includes(name)) {
             await page.locator(".builder-preview .print-clue-bank span").first().waitFor();
-            await page.getByText("Advanced print and fill controls", { exact: true }).click();
+            await page.getByText("Advanced settings", { exact: true }).click();
             if (name === "clue-invalid") {
               await page.getByRole("textbox", { name: "Words and clues", exact: true }).fill("CAT |\nPLANET | A world orbiting a star\nOX | A working animal");
               await page.locator(".builder-preview [role=alert]").waitFor();
@@ -149,9 +149,8 @@ try {
           report.userAgent ||= await page.evaluate(() => navigator.userAgent);
           const geometry = await page.evaluate(() => {
             const h = document.querySelector("header.site-header")?.getBoundingClientRect();
-            // Form help uses a negative top margin inside a gap layout. Export help
-            // is ordinary document flow: compare rendered text, not only containers.
-            const help = [...document.querySelectorAll(".builder-preview > .export-row > span, .builder-preview > p.control-help, .builder-preview > [role='status'] > p.control-help")]
+            // Compare the rendered text in the builder and export area.
+            const help = [...document.querySelectorAll(".builder-controls .control-help, .builder-exports .control-help")]
               .filter((element) => element.textContent.trim() && element.getClientRects().length)
               .map((element, index) => {
                 const range = document.createRange();

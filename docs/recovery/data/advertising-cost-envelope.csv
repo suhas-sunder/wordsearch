@@ -1,0 +1,5 @@
+# Lighthouse mobile, simulated slow 4G, production host, 2026-12-11. Single runs.
+# The only difference between rows is Lighthouse blockedUrlPatterns. No code changed.
+scenario,performance,fcp_ms,lcp_ms,speed_index_ms,tbt_ms,total_kb,requests,third_party_requests,ad_cmp_requests
+as served today,58,6380,7647,6380,155,1358,119,88,67
+ad and CMP hosts blocked,95,1696,2768,1696,70,345,29,2,1

@@ -26,8 +26,10 @@ interface IndexablePageProps {
   hiddenMessage?: string;
   requestOverride?: Partial<PuzzleRequest> | null;
   persistBuilderState?: boolean;
+  hideBuilder?: boolean;
+  lockPuzzleFormat?: boolean;
   adTemplate?: AdTemplate;
-  toolStatus?: { label: string; description: string };
+  toolStatus?: { label: string; description: string; example?: string };
 }
 
 export function IndexablePage({
@@ -45,6 +47,8 @@ export function IndexablePage({
   hiddenMessage,
   requestOverride,
   persistBuilderState = false,
+  hideBuilder = false,
+  lockPuzzleFormat = false,
   toolStatus,
   adTemplate = "major-hub"
 }: IndexablePageProps) {
@@ -78,17 +82,23 @@ export function IndexablePage({
             <div className="hero-copy">
               <h1>{h1}</h1>
               <p className="value-prop">{description}</p>
-              {toolStatus && <div className={styles.toolStatus} role="note" aria-label="Format readiness"><strong>{toolStatus.label}</strong><p>{toolStatus.description}</p></div>}
+              {toolStatus && (
+                <div className={styles.toolStatus} role="note" aria-label="Format readiness">
+                  <strong>{toolStatus.label}</strong>
+                  {toolStatus.description && <p>{toolStatus.description}</p>}
+                  {toolStatus.example && <p>Example <code>{toolStatus.example}</code></p>}
+                </div>
+              )}
             </div>
           </section>
-          <section className="site-shell above-fold-builder">
-            <DeferredWordSearchBuilder initialRequest={request} persistState={persistBuilderState} prioritizePreview={adTemplate === "curated-puzzle"} />
-          </section>
+          {!hideBuilder && <section className="site-shell above-fold-builder">
+            <DeferredWordSearchBuilder initialRequest={request} persistState={persistBuilderState} lockPuzzleFormat={lockPuzzleFormat} prioritizePreview={adTemplate === "curated-puzzle"} />
+          </section>}
           <BelowHeaderAd template={adTemplate} />
-          <section className="content-section site-shell intro-section">
-            <p>{intro}</p>
+          {!hideBuilder && <section className="content-section site-shell intro-section">
+            {intro && <p>{intro}</p>}
             <QuickLinks />
-          </section>
+          </section>}
           {children}
           <EditorialModules modules={modules} faq={faq} adTemplate={adTemplate} />
           <RelatedActivityTools path={path} />
