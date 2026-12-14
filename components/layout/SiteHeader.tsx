@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
@@ -10,9 +10,16 @@ import { SiteIcon } from "@/components/layout/SiteIcon";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
 import { helpNavigation, primaryNavigation, secondaryNavigation } from "@/content/navigation";
 import { generatorDirectoryPath } from "@/content/specialty";
+import { boundSearchQuery } from "@/lib/search/query";
 import styles from "./SiteHeader.module.css";
 import { ThemeToggle } from "./ThemeToggle";
-import { useNavigationPlacement } from "./useNavigationPlacement";
+import { canOpenSearchOverlay, useNavigationPlacement } from "./useNavigationPlacement";
+
+function openSearchPage(query = "") {
+  const value = boundSearchQuery(query).trim();
+  // A full document navigation discards any provider-owned ads from this page.
+  window.location.assign(value ? `/search?q=${encodeURIComponent(value)}` : "/search");
+}
 
 function isCurrent(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -38,61 +45,62 @@ export function SiteHeader() {
   const menu = useRef<HTMLDetailsElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
-  const content = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement>(null);
-  const scrimCutout = useRef<SVGPathElement>(null);
-  const maskId = useId();
+  const scrim = useRef<HTMLDivElement>(null);
 
-  useNavigationPlacement(open, header, content, panel, scrimCutout);
+  const closeMenu = useCallback((restore = false) => {
+    if (!menu.current?.open) return;
+    menu.current.open = false;
+    setOpen(false);
+    if (restore) trigger.current?.focus({ preventScroll: true });
+  }, []);
+
+  const fallBackToSearch = useCallback(() => {
+    const query = panel.current?.querySelector<HTMLInputElement>('input[type="search"]')?.value;
+    closeMenu();
+    openSearchPage(query);
+  }, [closeMenu]);
+
+  useNavigationPlacement(open, header, menu, fallBackToSearch);
 
   useEffect(() => setManaged(true), []);
   useEffect(() => {
     menu.current?.removeAttribute("open");
   }, [pathname]);
 
-  useEffect(() => {
-    if (!open) return;
-    // Wait for the native disclosure to render before moving focus.
+  useLayoutEffect(() => {
+    if (!open || !menu.current?.hasAttribute("data-overlay-ready")) return;
+    const box = panel.current;
+    const input = box?.querySelector<HTMLInputElement>('input[role="combobox"]');
+    let focusFrame = 0;
+    let remainingFrames = 12;
     function focusSearch() {
-      if (!menu.current?.open || (document.activeElement !== trigger.current && document.activeElement !== document.body)) return;
-      const box = panel.current;
-      const input = box?.querySelector<HTMLInputElement>('input[role="combobox"]');
-      if (!box || !input) return;
+      if (!box || !input || !menu.current?.open
+        || (document.activeElement !== trigger.current && document.activeElement !== document.body)) return;
+      // A native disclosure may remain hidden to focus during its first render.
+      if (getComputedStyle(input).visibility !== "visible") {
+        if (--remainingFrames > 0) focusFrame = requestAnimationFrame(focusSearch);
+        return;
+      }
       input.focus({ preventScroll: true });
       const clipped = input.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
       if (clipped > 0) box.scrollTop += clipped + 2;
     }
-    const focusFrame = requestAnimationFrame(focusSearch);
-    function keepFocusOnPointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) event.preventDefault();
-    }
-    function dismissFromClick(event: MouseEvent) {
-      if (!(event.target instanceof Node) || menu.current?.contains(event.target)) return;
-      const clickedBackground = !header.current?.contains(event.target);
-      if (clickedBackground) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      closeMenu(clickedBackground);
-    }
-    document.addEventListener("pointerdown", keepFocusOnPointerDown, true);
-    document.addEventListener("click", dismissFromClick, true);
+    focusFrame = requestAnimationFrame(focusSearch);
+    const backdrop = scrim.current;
+    const keepPageStill = (event: WheelEvent) => event.preventDefault();
+    backdrop?.addEventListener("wheel", keepPageStill, { passive: false });
     return () => {
       cancelAnimationFrame(focusFrame);
-      document.removeEventListener("pointerdown", keepFocusOnPointerDown, true);
-      document.removeEventListener("click", dismissFromClick, true);
+      backdrop?.removeEventListener("wheel", keepPageStill);
     };
   }, [open]);
 
-  function closeMenu(restore = false) {
-    if (!menu.current?.open) return;
-    menu.current.open = false;
-    setOpen(false);
-    if (restore) trigger.current?.focus({ preventScroll: true });
-  }
-
   return (
     <header className={`site-header ${styles.header}`} ref={header}
+      onClick={(event) => {
+        if (event.target instanceof Node && !menu.current?.contains(event.target)) closeMenu();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && menu.current?.open) {
           event.preventDefault();
@@ -102,7 +110,7 @@ export function SiteHeader() {
       onBlur={(event) => {
         if (event.relatedTarget instanceof Node && !header.current?.contains(event.relatedTarget)) closeMenu();
       }}>
-      <div className={`site-shell ${styles.content}`} ref={content}>
+      <div className={`site-shell ${styles.content}`}>
         <div className={`header-inner ${styles.row}`}>
           <Link className="brand" href="/" aria-label="I Love Word Search home" onClick={() => closeMenu()}>
             <BrandIdentity />
@@ -113,19 +121,19 @@ export function SiteHeader() {
           <div className={styles.actions}>
             <ThemeToggle />
             <details className={styles.menu} ref={menu} data-managed={managed || undefined} onToggle={(event) => setOpen(event.currentTarget.open)}>
-              <summary className={styles.trigger} data-site-menu-trigger aria-controls="site-menu-panel" aria-label="Search word searches" ref={trigger}>
+              <summary className={styles.trigger} data-site-menu-trigger aria-controls="site-menu-panel" aria-label="Search word searches" ref={trigger}
+                onClick={(event) => {
+                  if (!menu.current?.open && header.current && !canOpenSearchOverlay(header.current)) {
+                    event.preventDefault();
+                    openSearchPage();
+                  }
+                }}>
                 <Search size={18} aria-hidden="true" />
                 <span className={styles.searchLabel}>Search</span>
               </summary>
-              <svg className={styles.scrim} data-site-menu-scrim aria-hidden="true" focusable="false">
-                <defs>
-                  <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-                    <rect width="100%" height="100%" fill="white" />
-                    <path ref={scrimCutout} fill="black" />
-                  </mask>
-                </defs>
-                <rect width="100%" height="100%" fill="currentColor" mask={`url(#${maskId})`} />
-              </svg>
+              <div className={styles.scrim} data-site-menu-scrim aria-hidden="true" ref={scrim}
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => closeMenu(true)} />
               <div id="site-menu-panel" className={styles.panel} ref={panel}
                 onSubmitCapture={(event) => {
                   if ((event.target as HTMLFormElement).querySelector<HTMLInputElement>('input[type="search"]')?.value.trim()) closeMenu(true);
