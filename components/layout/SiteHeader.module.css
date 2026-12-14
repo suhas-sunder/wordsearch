@@ -15,8 +15,7 @@
   inset: var(--menu-backdrop-top) 0 0;
   display: none;
   touch-action: none;
-  background: #e8edf1;
-  background: light-dark(#e8edf1, #101925);
+  background: rgba(0, 0, 0, 0.4);
 }
 .menu[open][data-overlay-ready] .scrim { display: block; }
 .panel {
@@ -31,7 +30,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--paper);
-  box-shadow: 0 14px 32px -14px rgb(0 0 0 / 32%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
 }
 .menu[data-managed]:not([data-overlay-ready]) .panel { visibility: hidden; }
 .menu:not([open]) .panel { pointer-events: none; }

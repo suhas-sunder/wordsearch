@@ -1,0 +1,36 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li { min-width: 0; }
+.list .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  padding: 5px 7px;
+  margin: 0;
+  border-radius: 6px;
+  color: inherit;
+  font-size: .88rem;
+  font-weight: 650;
+  text-underline-offset: .22em;
+}
+.link:hover { text-decoration: underline; }
+.link:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--subtle);
+  color: var(--ink);
+}
+.icon:has(img) { background: #edf1f6; }
+.icon img { object-fit: contain; }

@@ -69,7 +69,7 @@ try {
         aligned: Math.abs(rect.left - shell.left) < 1 && Math.abs(rect.right - shell.right) < 1,
         fullSearchRow: Math.abs((form.left - rect.left) - (rect.right - form.right)) <= 18,
         opaquePanel: getComputedStyle(finder).opacity === "1" && getComputedStyle(finder).backgroundColor.startsWith("rgb("),
-        opaqueScrim: getComputedStyle(scrim).backgroundColor.startsWith("rgb("),
+        translucentScrim: getComputedStyle(scrim).backgroundColor === "rgba(0, 0, 0, 0.4)",
         continuousSurface: scrim.childElementCount === 0 && getComputedStyle(scrim).maskImage === "none"
           && Math.abs(backdrop.top - header.bottom) < 1 && backdrop.left === 0
           && backdrop.right === innerWidth && backdrop.bottom === innerHeight,
@@ -77,7 +77,7 @@ try {
         scrollable: getComputedStyle(finder).overflowY === "auto"
       };
     });
-    assert.deepEqual(layout, { overflow: false, withinViewport: true, nearHeader: true, aligned: true, fullSearchRow: true, opaquePanel: true, opaqueScrim: true, continuousSurface: true, receivesBackgroundClicks: true, scrollable: true }, `finder geometry at ${width}px`);
+    assert.deepEqual(layout, { overflow: false, withinViewport: true, nearHeader: true, aligned: true, fullSearchRow: true, opaquePanel: true, translucentScrim: true, continuousSurface: true, receivesBackgroundClicks: true, scrollable: true }, `finder geometry at ${width}px`);
     const axe = await new AxeBuilder({ page }).include("header.site-header").analyze();
     assert.deepEqual(axe.violations.filter(({ impact }) => ["serious", "critical"].includes(impact)), []);
     if (process.env.NAV_VISUAL_OUTPUT) {
