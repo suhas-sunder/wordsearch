@@ -58,25 +58,23 @@ try {
       const finder = document.getElementById("site-menu-panel");
       const rect = finder.getBoundingClientRect();
       const shell = document.querySelector(".site-header .site-shell").getBoundingClientRect();
+      const header = document.querySelector(".site-header").getBoundingClientRect();
       const form = finder.querySelector(".search-control").getBoundingClientRect();
       const scrim = document.querySelector("[data-site-menu-scrim]");
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
         withinViewport: rect.x >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
-        overlap: [...document.querySelectorAll("[data-ad-placement]")].some((ad) => {
-          const box = ad.getBoundingClientRect();
-          return box.width && box.height && box.top < rect.bottom && box.bottom > rect.top && box.left < rect.right && box.right > rect.left;
-        }),
-        adsInert: [...document.querySelectorAll("[data-ad-placement]")].every((ad) => ad.inert),
+        nearHeader: Math.abs(rect.top - header.bottom - 8) < 1,
         aligned: Math.abs(rect.left - shell.left) < 1 && Math.abs(rect.right - shell.right) < 1,
         fullSearchRow: Math.abs((form.left - rect.left) - (rect.right - form.right)) <= 18,
         opaquePanel: getComputedStyle(finder).opacity === "1" && getComputedStyle(finder).backgroundColor.startsWith("rgb("),
+        opaqueScrim: getComputedStyle(scrim).color.startsWith("rgb("),
         scrimTransparentToInput: getComputedStyle(scrim).pointerEvents === "none",
-        scrimCutouts: scrim.querySelector("mask path").getAttribute("d").split("M").length > 2,
+        onlyHeaderCutout: scrim.querySelector("mask path").getAttribute("d").split("M").length === 2,
         scrollable: getComputedStyle(finder).overflowY === "auto"
       };
     });
-    assert.deepEqual(layout, { overflow: false, withinViewport: true, overlap: false, adsInert: true, aligned: true, fullSearchRow: true, opaquePanel: true, scrimTransparentToInput: true, scrimCutouts: true, scrollable: true }, `finder protection at ${width}px`);
+    assert.deepEqual(layout, { overflow: false, withinViewport: true, nearHeader: true, aligned: true, fullSearchRow: true, opaquePanel: true, opaqueScrim: true, scrimTransparentToInput: true, onlyHeaderCutout: true, scrollable: true }, `finder geometry at ${width}px`);
     const axe = await new AxeBuilder({ page }).include("header.site-header").analyze();
     assert.deepEqual(axe.violations.filter(({ impact }) => ["serious", "critical"].includes(impact)), []);
     if (process.env.NAV_VISUAL_OUTPUT) {
@@ -115,7 +113,7 @@ try {
     await context.close();
   }
 
-  const safeAd = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
+  const safeAd = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, serviceWorkers: "block" });
   await guardLocalRequests(safeAd, base);
   const page = await safeAd.newPage();
   await page.goto(base, { waitUntil: "networkidle" });
@@ -125,15 +123,41 @@ try {
     simulatedAd.textContent = "Simulated creative";
     simulatedAd.onclick = () => { document.body.dataset.adClicks = "1"; };
     const banner = document.querySelector('[data-ad-placement="top-banner"]');
-    banner.dataset.adStatus = "filled";
-    banner.append(simulatedAd);
+    const unit = document.createElement("ins");
+    unit.className = "adsbygoogle";
+    unit.dataset.adStatus = "filled";
+    unit.append(simulatedAd);
+    banner.append(unit);
+    const button = document.createElement("button");
+    button.id = "background-fixture";
+    button.style.cssText = "position:fixed;bottom:0;left:0;width:10px;height:24px;z-index:2;";
+    button.onclick = () => { document.body.dataset.backgroundClicks = "1"; };
+    document.body.append(button);
   });
   await page.locator("header [data-site-menu-trigger]").click();
   await page.getByRole("navigation", { name: "All site navigation" }).waitFor();
   const box = await page.getByText("Simulated creative").boundingBox();
+  await page.waitForFunction(() => {
+    const banner = document.querySelector('[data-ad-placement="top-banner"]');
+    const panel = document.getElementById("site-menu-panel");
+    const scrim = document.querySelector("[data-site-menu-scrim]");
+    return banner.inert && panel.getBoundingClientRect().top >= banner.getBoundingClientRect().bottom + 15
+      && scrim.querySelector("mask path").getAttribute("d").split("M").length > 2;
+  });
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   assert.equal(await page.locator("body").getAttribute("data-ad-clicks"), "0", "dismissal over a simulated creative never activates it");
   await page.getByRole("navigation", { name: "All site navigation" }).waitFor({ state: "hidden" });
+  await page.locator("header [data-site-menu-trigger]").click();
+  await page.getByRole("navigation", { name: "All site navigation" }).waitFor();
+  await page.locator("ins.adsbygoogle").evaluate((unit) => { unit.dataset.adStatus = "unfilled"; });
+  await page.waitForFunction(() => Math.abs(document.getElementById("site-menu-panel").getBoundingClientRect().top - document.querySelector("header.site-header").getBoundingClientRect().bottom - 8) < 1);
+  await page.locator("ins.adsbygoogle").evaluate((unit) => { delete unit.dataset.adStatus; });
+  await page.waitForFunction(() => document.getElementById("site-menu-panel").getBoundingClientRect().top >= document.querySelector('[data-ad-placement="top-banner"]').getBoundingClientRect().bottom + 15);
+  const backgroundBox = await page.locator("#background-fixture").boundingBox();
+  await page.touchscreen.tap(backgroundBox.x + 2, backgroundBox.y + 2);
+  await page.getByRole("navigation", { name: "All site navigation" }).waitFor({ state: "hidden" });
+  assert.equal(await page.locator("body").getAttribute("data-background-clicks"), null, "the dismissal click must not activate a page control");
+  assert.equal(await page.locator("header [data-site-menu-trigger]").evaluate(trigger => document.activeElement === trigger), true);
   await safeAd.close();
 
   const noScript = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
