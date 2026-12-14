@@ -22,7 +22,7 @@ describe("homepage and route discovery architecture", () => {
       "/",
       "/free-printable-word-searches",
       "/online-word-search",
-      "/word-search-generator",
+      "/specialty-word-search-generators",
       "/categories",
       "/large-print-word-searches",
       "/word-searches-for-teachers",

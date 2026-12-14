@@ -205,6 +205,20 @@ export function getAlphabetPack(id: AlphabetPackId | string): AlphabetPack {
   return alphabetPacks[id as AlphabetPackId] ?? alphabetPacks.latin;
 }
 
+export function pdfFormatNote(format: AlphabetPackId) {
+  switch (format) {
+    case "braille":
+    case "greek":
+    case "kana":
+    case "emoji":
+      return "The downloadable PDF font cannot show these symbols. Use browser print or grid text.";
+    case "binary":
+      return "Wide binary cells can exceed the PDF layout. Use browser print or grid text if the PDF cannot fit.";
+    default:
+      return undefined;
+  }
+}
+
 export function fillerByMode(mode: string, usedTokens: string[], pack: AlphabetPack, custom?: string) {
   if (mode === "used" && usedTokens.length) return Array.from(new Set(usedTokens));
   if (mode === "custom" && custom) return pack.fillerTokens("custom", usedTokens, custom);
