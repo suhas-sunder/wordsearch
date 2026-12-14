@@ -57,6 +57,12 @@ try {
   assert.deepEqual(await start.locator(".builder-preview .puzzle-token").allTextContents(), replayed);
   await start.getByRole("textbox", { name: "Words and clues", exact: true }).fill("CAT\nΓΕΙΑ\nDOG");
   await start.locator(".builder-input-notice").getByText(/no matching grid cell/).waitFor();
+  const hidden = Buffer.from(JSON.stringify({ title: "Old hidden message", wordsText: "CAT\nDOG", seed: "legacy-hidden-message", hiddenMessage: "WELL DONE" })).toString("base64url");
+  await start.goto(`${base}/word-search-generator?state=${hidden}`);
+  await start.locator(".builder-format-notice").getByText("Hidden-message puzzle.").waitFor();
+  await start.getByRole("button", { name: "Start a new A–Z puzzle", exact: true }).click();
+  assert.equal(await start.locator(".builder-format-notice").count(), 0);
+  assert.equal(new URL(start.url()).searchParams.has("state"), false);
   assert.deepEqual(landingAds, []);
   await landing.close();
 
@@ -77,6 +83,11 @@ try {
       const preview = page.locator(".builder-preview");
       const grid = preview.locator(".preview-paper-single .puzzle-token");
       await grid.first().waitFor();
+      if (slug !== "standard") {
+        const format = page.getByRole("note", { name: "Format readiness" });
+        assert((await format.locator("code").innerText()).trim(), "the format example appears with its introduction");
+        assert(await format.evaluate((note) => Boolean(note.compareDocumentPosition(document.querySelector(".builder-controls")) & Node.DOCUMENT_POSITION_FOLLOWING)), "format guidance precedes the builder controls");
+      }
       const tokens = await grid.allTextContents();
       assert(tokens.length > 0);
       const href = await preview.getByRole("link", { name: "Play", exact: true }).getAttribute("href");
