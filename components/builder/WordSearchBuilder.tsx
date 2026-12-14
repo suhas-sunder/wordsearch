@@ -289,6 +289,7 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
   const previewRows = puzzle?.rows ?? lastValidPuzzle.current?.rows ?? 12;
   const previewCols = puzzle?.cols ?? lastValidPuzzle.current?.cols ?? 12;
   const outputPuzzle = puzzle ?? lastValidPuzzle.current;
+  const hasHiddenMessage = Boolean(request.hiddenMessage?.trim());
 
   return (
     <section className={`builder-surface${compact ? " compact" : ""}${prioritizePreview ? " curated-preview" : ""}`} aria-label="Word search builder">
@@ -304,8 +305,9 @@ export function WordSearchBuilder({ initialRequest, compact = false, persistStat
           </> : <span>Check puzzle settings</span>}
         </div>
       </div>
-      {alphabet.id !== "latin" && !lockPuzzleFormat && <div className="builder-format-notice">
-        <p><strong>Puzzle format:</strong> {alphabet.label}. <span>{alphabet.description}</span></p>
+      {!lockPuzzleFormat && (alphabet.id !== "latin" || hasHiddenMessage) && <div className="builder-format-notice">
+        {alphabet.id !== "latin" && <p><strong>Puzzle format:</strong> {alphabet.label}. <span>{alphabet.description}</span></p>}
+        {hasHiddenMessage && <p><strong>Hidden-message puzzle.</strong> <span>Unused grid cells can reveal your message.</span></p>}
         {persistState && <button type="button" className="secondary-button" onClick={startStandardPuzzle}><RefreshCw size={16} aria-hidden="true" />Start a new A–Z puzzle</button>}
       </div>}
       {persistState && <LocalPuzzleLibrary request={puzzle?.request ?? null} onOpen={(saved) => {
