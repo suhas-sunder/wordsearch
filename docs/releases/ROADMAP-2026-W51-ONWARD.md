@@ -1,6 +1,6 @@
 # Release roadmap — finalized
 
-**Updated for the owner-approved search and creator-discovery release.** Supersedes the
+**Updated for the owner-approved interaction and tool-discovery release.** Supersedes the
 forward-looking rows in [README.md](README.md).
 
 Every scheduled package below is **owner-approved and requires no further approval**. Each
@@ -24,6 +24,21 @@ was validated. Each pull request is authoritative for its branch head.
 The [navigation, spacing and generator refinement](2026-12-18-navigation-builder-refinement.md)
 shipped with #131. The January candidates inherit acceptance code `c0984bb8b3f5bc241998c73e586c64be5cf7c912`
 in publication order.
+
+## December 14 interaction and tool discovery
+
+The owner-approved follow-up carries forward the published search and creator-discovery
+work, adds a synchronized 200 ms finder fade and reduced-motion-aware feedback, and
+replaces the shared tool links with eight descriptive cards. The category card links
+directly to the grid of published categories. There are no new sitemap entries.
+The application change is `9815f298070af31a10de51aaa44aef33a5c31c12`.
+[Issue #113](https://github.com/suhas-sunder/wordsearch/issues/113) records the
+published main SHA, Netlify deployment ID and production verification.
+
+The three January candidates include these changes in the existing release order.
+Their dates and the holiday holds below still apply. The rollback boundary for this
+follow-up is `ecc4244f520d5214f3a603dd1dc323fd5140d8ab` and Netlify deploy
+`6b1f872941c6a53e9a3f2d2a`.
 
 ## December 14 search and creator discovery
 
@@ -85,9 +100,9 @@ indexing, printable and production advertising corrections.
 | **Dec 18** | **Monitoring only** after early delivery of #131 | [Release record](https://github.com/suhas-sunder/wordsearch/issues/113) | No deployment scheduled |
 | Dec 24 / **Dec 25** | — | — | **Hold** |
 | Dec 31 / **Jan 1** | — | — | **Hold** |
-| Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit | `51e96bdabeeca45d721bada17fa2ae193741fa0d` | `codex/reconcile-127`, tracking [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
-| Jan 14 / **Jan 15** | **WS-W02-01** first screen | `ea077fc32e2d79817539145ab16b0763cae2a59c` | `codex/reconcile-128`, tracking [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
-| Jan 21 / **Jan 22** | **WS-W03-01** direction variants | `f19ea39696862182953f495285e3a1e7eb31e465` | `codex/reconcile-132`, tracking [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
+| Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit | `7bc76a723cf96598aa400fca9c46adf92c9d4ad1` | `codex/reconcile-127`, tracking [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
+| Jan 14 / **Jan 15** | **WS-W02-01** first screen | `0e9d081ecefba169fdefdca68dad80a588cf38de` | `codex/reconcile-128`, tracking [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
+| Jan 21 / **Jan 22** | **WS-W03-01** direction variants | `0d8cb0433e8afb2eee58e53614b10e027054bdcc` | `codex/reconcile-132`, tracking [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
 | Jan 28 onward | WS-O05 header, WS-O09 attribution, WS-O03 residual copy, WS-O10 dark mode… | — | Owner queue, unchanged |
 | **January 2028** | **Final owner review** | — | **Unchanged** |
 
@@ -159,7 +174,7 @@ against the browser-rendered grids. `lib/puzzle/output-options.ts` is byte-ident
 
 | | |
 | --- | --- |
-| Branch / SHA | `codex/reconcile-127` @ `51e96bdabeeca45d721bada17fa2ae193741fa0d` |
+| Branch / SHA | `codex/reconcile-127` @ `7bc76a723cf96598aa400fca9c46adf92c9d4ad1` |
 | Tracker | [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
 | Dependency and rollback | December 14 search and creator-discovery release and the published December package. Revert bounded-title fitting independently |
 | Validation | 761/761 tests · `audit:published-pdf-fit` **604 outputs, zero findings** · `audit:print-measure` zero findings · full browser gate set |
@@ -178,7 +193,7 @@ change.
 
 | | |
 | --- | --- |
-| Branch / SHA | `codex/reconcile-128` @ `ea077fc32e2d79817539145ab16b0763cae2a59c` |
+| Branch / SHA | `codex/reconcile-128` @ `0e9d081ecefba169fdefdca68dad80a588cf38de` |
 | Tracker | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
 | Dependency and rollback | January 8 predecessor and the published static PDFs. Revert the incremental hard-printable first-screen changes independently |
 | Validation | 758/758 tests · `audit:routes` 298 targets · `test:a11y` 14 archetypes · full browser gate set |
@@ -194,7 +209,7 @@ blocks identical to `main`.
 
 | | |
 | --- | --- |
-| Branch / SHA | `codex/reconcile-132` @ `f19ea39696862182953f495285e3a1e7eb31e465` |
+| Branch / SHA | `codex/reconcile-132` @ `0d8cb0433e8afb2eee58e53614b10e027054bdcc` |
 | Tracker | [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
 | Dependency and rollback | January 15 predecessor. Revert the directional variant links and definitions independently |
 | Validation | 767/767 tests (9 new assertions) · `audit:routes` 283 targets · `test:a11y` · full browser gate set · 49 of 151 pages render the control, sitemap unchanged at 218 |
