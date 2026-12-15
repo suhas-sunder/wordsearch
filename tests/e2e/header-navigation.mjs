@@ -42,10 +42,18 @@ try {
     assert.ok(toggleBox.x + toggleBox.width < searchBox.x, "search is to the right of the theme toggle");
 
     const initial = await geometry(page);
+    await page.evaluate(() => {
+      window.finderFades = 0;
+      document.querySelector("[data-site-menu-overlay]").addEventListener("transitionrun", (event) => {
+        if (event.target === event.currentTarget && event.propertyName === "opacity") window.finderFades++;
+      });
+    });
     await trigger.focus();
     await page.keyboard.press("Enter");
     await panel.waitFor();
     await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "combobox");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-site-menu-overlay]")).opacity === "1");
+    assert.equal(await page.evaluate(() => window.finderFades), 1, "one entry fade for the overlay");
     assert.deepEqual(await geometry(page), initial, `opening does not move the page at ${width}px`);
     const links = await panel.getByRole("link").evaluateAll((items) => items.map((link) => ({
       href: link.getAttribute("href"),
@@ -71,6 +79,7 @@ try {
         opaquePanel: getComputedStyle(finder).opacity === "1" && getComputedStyle(finder).backgroundColor.startsWith("rgb("),
         translucentScrim: getComputedStyle(scrim).backgroundColor === "rgba(0, 0, 0, 0.4)",
         continuousSurface: scrim.childElementCount === 0 && getComputedStyle(scrim).maskImage === "none"
+          && finder.parentElement === scrim.parentElement && finder.parentElement.hasAttribute("data-site-menu-overlay")
           && Math.abs(backdrop.top - header.bottom) < 1 && backdrop.left === 0
           && backdrop.right === innerWidth && backdrop.bottom === innerHeight,
         receivesBackgroundClicks: document.elementFromPoint(2, innerHeight - 2) === scrim,
@@ -87,6 +96,8 @@ try {
 
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => !document.querySelector("[data-site-menu-trigger]").parentElement.open);
+    assert.equal(await page.evaluate(() => window.finderFades), 2, "the overlay fades out while the panel is already inaccessible");
     assert.equal(await trigger.evaluate((element) => element === document.activeElement && element.matches(":focus-visible")), true);
     assert.deepEqual(await geometry(page), initial, `closing does not move the page at ${width}px`);
     await page.waitForFunction(() => [...document.querySelectorAll("[data-ad-placement]")].every((ad) => !ad.inert));
@@ -186,7 +197,35 @@ try {
   await page.getByRole("combobox", { name: "Search puzzles and categories" }).waitFor();
   assert.equal(await page.getByRole("combobox", { name: "Search puzzles and categories" }).inputValue(), "biology");
   assert.equal(await page.evaluate(() => sessionStorage.getItem("unsafe-overlay")), null);
+
+  // A fill during an intentional dismissal removes the layer immediately without redirecting.
+  await placeSimulatedAd("unfilled");
+  await trigger.tap();
+  await nav.waitFor();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-site-menu-overlay]")).opacity === "1");
+  await page.evaluate(() => {
+    document.querySelector("[data-site-menu-scrim]").click();
+    if (!document.querySelector("#site-menu-panel").inert) throw new Error("The exiting panel still accepts focus");
+    document.querySelector("ins.adsbygoogle").dataset.adStatus = "filled";
+  });
+  await scrim.waitFor({ state: "hidden" });
+  assert.equal(page.url(), new URL("/", base).href);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("unsafe-overlay")), null);
   await safeAd.close();
+
+  const reducedMotion = await browser.newContext({ reducedMotion: "reduce", serviceWorkers: "block" });
+  await guardLocalRequests(reducedMotion, base);
+  const reducedPage = await reducedMotion.newPage();
+  await reducedPage.goto(base);
+  await reducedPage.locator(".theme-toggle:not(:disabled)").waitFor();
+  const reducedTrigger = reducedPage.locator("[data-site-menu-trigger]");
+  await reducedTrigger.click();
+  const reducedPanel = reducedPage.locator("[data-site-menu-overlay]");
+  await reducedPage.getByRole("navigation", { name: "All site navigation" }).waitFor();
+  assert.equal(await reducedPanel.evaluate((node) => node.getAnimations().length), 0);
+  await reducedPage.keyboard.press("Escape");
+  assert.equal(await reducedTrigger.evaluate((node) => node.parentElement.open), false);
+  await reducedMotion.close();
 
   const noScript = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
   await guardLocalRequests(noScript, base);
