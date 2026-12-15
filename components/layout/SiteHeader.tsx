@@ -43,33 +43,68 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [managed, setManaged] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
+  const exitTransition = useRef<Animation>(null);
 
-  const closeMenu = useCallback((restore = false) => {
-    if (!menu.current?.open) return;
-    menu.current.open = false;
+  const finishClose = useCallback(() => {
+    const disclosure = menu.current;
+    if (!disclosure?.open) return;
+    exitTransition.current = null;
+    disclosure.open = false;
+    delete disclosure.dataset.closing;
+    delete disclosure.dataset.shown;
+    if (panel.current) panel.current.inert = false;
     setOpen(false);
-    if (restore) trigger.current?.focus({ preventScroll: true });
   }, []);
 
+  const closeMenu = useCallback((restore = false, immediate = false) => {
+    const disclosure = menu.current;
+    const surface = overlay.current;
+    const box = panel.current;
+    if (!disclosure?.open || !surface || !box) return;
+    if (restore) trigger.current?.focus({ preventScroll: true });
+    if (immediate || !disclosure.hasAttribute("data-overlay-ready")) {
+      finishClose();
+      return;
+    }
+    if (disclosure.hasAttribute("data-closing")) return;
+
+    // Keep the scrim intercepting background input and checking for ads until it has faded out.
+    disclosure.dataset.closing = "";
+    delete disclosure.dataset.shown;
+    box.inert = true;
+    const fade = surface.getAnimations?.().find((animation) => "transitionProperty" in animation
+      && animation.transitionProperty === "opacity");
+    if (!fade) {
+      finishClose();
+      return;
+    }
+    exitTransition.current = fade;
+    function finishCurrentExit() {
+      if (exitTransition.current === fade) finishClose();
+    }
+    void fade.finished.then(finishCurrentExit, finishCurrentExit);
+  }, [finishClose]);
+
   const fallBackToSearch = useCallback(() => {
+    const dismissed = menu.current?.hasAttribute("data-closing");
     const query = panel.current?.querySelector<HTMLInputElement>('input[type="search"]')?.value;
-    closeMenu();
-    openSearchPage(query);
+    closeMenu(false, true);
+    if (!dismissed) openSearchPage(query);
   }, [closeMenu]);
 
   useNavigationPlacement(open, header, menu, fallBackToSearch);
 
   useEffect(() => setManaged(true), []);
-  useEffect(() => {
-    menu.current?.removeAttribute("open");
-  }, [pathname]);
+  useEffect(() => closeMenu(false, true), [pathname, closeMenu]);
 
   useLayoutEffect(() => {
-    if (!open || !menu.current?.hasAttribute("data-overlay-ready")) return;
+    const disclosure = menu.current;
+    if (!open || !disclosure?.hasAttribute("data-overlay-ready")) return;
     const box = panel.current;
     const input = box?.querySelector<HTMLInputElement>('input[role="combobox"]');
     let focusFrame = 0;
@@ -86,7 +121,13 @@ export function SiteHeader() {
       const clipped = input.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
       if (clipped > 0) box.scrollTop += clipped + 2;
     }
-    focusFrame = requestAnimationFrame(focusSearch);
+    // Commit the transparent state before revealing either surface on the same frame.
+    if (overlay.current) void getComputedStyle(overlay.current).opacity;
+    focusFrame = requestAnimationFrame(() => {
+      if (!disclosure.open || disclosure.hasAttribute("data-closing")) return;
+      disclosure.dataset.shown = "";
+      focusSearch();
+    });
     const backdrop = scrim.current;
     const keepPageStill = (event: WheelEvent) => event.preventDefault();
     backdrop?.addEventListener("wheel", keepPageStill, { passive: false });
@@ -123,7 +164,19 @@ export function SiteHeader() {
             <details className={styles.menu} ref={menu} data-managed={managed || undefined} onToggle={(event) => setOpen(event.currentTarget.open)}>
               <summary className={styles.trigger} data-site-menu-trigger aria-controls="site-menu-panel" aria-label="Search word searches" ref={trigger}
                 onClick={(event) => {
-                  if (!menu.current?.open && header.current && !canOpenSearchOverlay(header.current)) {
+                  const disclosure = menu.current;
+                  if (disclosure?.open) {
+                    event.preventDefault();
+                    if (disclosure.hasAttribute("data-closing") && panel.current) {
+                      exitTransition.current = null;
+                      delete disclosure.dataset.closing;
+                      disclosure.dataset.shown = "";
+                      panel.current.inert = false;
+                      panel.current.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus({ preventScroll: true });
+                    } else {
+                      closeMenu(true);
+                    }
+                  } else if (header.current && !canOpenSearchOverlay(header.current)) {
                     event.preventDefault();
                     openSearchPage();
                   }
@@ -131,22 +184,24 @@ export function SiteHeader() {
                 <Search size={18} aria-hidden="true" />
                 <span className={styles.searchLabel}>Search</span>
               </summary>
-              <div className={styles.scrim} data-site-menu-scrim aria-hidden="true" ref={scrim}
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => closeMenu(true)} />
-              <div id="site-menu-panel" className={styles.panel} ref={panel}
-                onSubmitCapture={(event) => {
-                  if ((event.target as HTMLFormElement).querySelector<HTMLInputElement>('input[type="search"]')?.value.trim()) closeMenu(true);
-                }}
-                onClick={(event) => {
-                  if ((event.target as Element).closest("a")) closeMenu(true);
-                }}>
-                <PuzzleSearch compact label="Find a word search" placeholder="Try animals or space" onSelect={() => closeMenu(true)} />
-                <nav className={styles.groups} aria-label="All site navigation">
-                  <div><strong>Find a puzzle</strong>{primaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}</div>
-                  <div><strong>Formats and audiences</strong>{secondaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}<NavLink href="/topics" label="All topics" pathname={pathname} /></div>
-                  <div><strong>About and help</strong>{helpNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} documentNavigation />)}</div>
-                </nav>
+              <div className={styles.overlay} data-site-menu-overlay ref={overlay}>
+                <div className={styles.scrim} data-site-menu-scrim aria-hidden="true" ref={scrim}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => closeMenu(true)} />
+                <div id="site-menu-panel" className={styles.panel} ref={panel}
+                  onSubmitCapture={(event) => {
+                    if ((event.target as HTMLFormElement).querySelector<HTMLInputElement>('input[type="search"]')?.value.trim()) closeMenu(true);
+                  }}
+                  onClick={(event) => {
+                    if ((event.target as Element).closest("a")) closeMenu(true);
+                  }}>
+                  <PuzzleSearch compact label="Find a word search" placeholder="Try animals or space" onSelect={() => closeMenu(true)} />
+                  <nav className={styles.groups} aria-label="All site navigation">
+                    <div><strong>Find a puzzle</strong>{primaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}</div>
+                    <div><strong>Formats and audiences</strong>{secondaryNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} />)}<NavLink href="/topics" label="All topics" pathname={pathname} /></div>
+                    <div><strong>About and help</strong>{helpNavigation.map((item) => <NavLink key={item.href} {...item} pathname={pathname} documentNavigation />)}</div>
+                  </nav>
+                </div>
               </div>
             </details>
           </div>

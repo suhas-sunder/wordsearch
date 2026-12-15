@@ -1,6 +1,6 @@
 # Release roadmap — finalized
 
-**Updated for the owner-approved early publication of #131.** Supersedes the
+**Updated for the owner-approved search and creator-discovery release.** Supersedes the
 forward-looking rows in [README.md](README.md).
 
 Every scheduled package below is **owner-approved and requires no further approval**. Each
@@ -24,6 +24,36 @@ was validated. Each pull request is authoritative for its branch head.
 The [navigation, spacing and generator refinement](2026-12-18-navigation-builder-refinement.md)
 shipped with #131. The January candidates inherit acceptance code `c0984bb8b3f5bc241998c73e586c64be5cf7c912`
 in publication order.
+
+## December 14 search and creator discovery
+
+This owner-approved package ships the translucent search backdrop, the ad-free
+search fallback when an ad needs clearance, first-character suggestions and the
+[six approved discovery destinations and verified profiles](PORTFOLIO-DISCOVERY.md).
+It inherits the published December package and adds no sitemap entries. The
+approved application tree ends at `2d50ce987babb5db9ae4a0fbee6bea97b07b7ccb`.
+[Issue #113](https://github.com/suhas-sunder/wordsearch/issues/113) records the
+exact published GitHub and Netlify identifiers from this transaction.
+
+Validation on the combined tree passed lint, type checking, 766 tests, the
+production-mode static export and the crawl audit for 218 routes and 37 permanent
+redirects. The build exported 64 PDFs. Six matched open and closed viewport pairs
+at 390, 768 and 1440 px in light and dark mode showed no page displacement.
+Browser checks passed first-character ranking, quick edits, keyboard and touch,
+ad-safe fallback, footer accessibility, shared puzzle output and Binary print
+geometry. The creator-discovery review covered 60 full-page renders. Ad provider
+traffic was intercepted during testing.
+
+The January candidates carry this application tree in publication order. The
+January 8 candidate depends on this release, January 15 depends on January 8
+and the static PDFs, and January 22 depends on January 15. Each final candidate
+passed its static build and crawl audit. The focused January measurements below
+remain the acceptance evidence for their scheduled differences.
+
+The rollback boundary for this package is `c2acc1dab78beeba38db432453aa6871608d5ab1`
+and Netlify deploy `6b1f745c3ef9a241877be13f`. For narrower rollback, revert
+only the affected search or creator-discovery changes and retain the December
+indexing, printable and production advertising corrections.
 
 ## Owner decisions, 2026-12-11
 
@@ -55,14 +85,14 @@ in publication order.
 | **Dec 18** | **Monitoring only** after early delivery of #131 | [Release record](https://github.com/suhas-sunder/wordsearch/issues/113) | No deployment scheduled |
 | Dec 24 / **Dec 25** | — | — | **Hold** |
 | Dec 31 / **Jan 1** | — | — | **Hold** |
-| Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit | `162d4263a585e3509ccf84b3bb35ffec0000bd3d` | `codex/reconcile-127`, tracking [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
-| Jan 14 / **Jan 15** | **WS-W02-01** first screen | `51c34671ceff46c73b71dbed08e1c567df949670` | `codex/reconcile-128`, tracking [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
-| Jan 21 / **Jan 22** | **WS-W03-01** direction variants | `48916cae9c1d628f6b4d02d97a5b9ea83abb3056` | `codex/reconcile-132`, tracking [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
+| Jan 7 / **Jan 8** | **WS-W52-01** PDF title fit | `51e96bdabeeca45d721bada17fa2ae193741fa0d` | `codex/reconcile-127`, tracking [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
+| Jan 14 / **Jan 15** | **WS-W02-01** first screen | `ea077fc32e2d79817539145ab16b0763cae2a59c` | `codex/reconcile-128`, tracking [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
+| Jan 21 / **Jan 22** | **WS-W03-01** direction variants | `f19ea39696862182953f495285e3a1e7eb31e465` | `codex/reconcile-132`, tracking [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
 | Jan 28 onward | WS-O05 header, WS-O09 attribution, WS-O03 residual copy, WS-O10 dark mode… | — | Owner queue, unchanged |
 | **January 2028** | **Final owner review** | — | **Unchanged** |
 
 The reconciled January heads build on the preceding scheduled source with the
-same accepted navigation, builder and advertising protection. The three
+same accepted navigation, creator links, builder and advertising protection. The three
 `codex/reconcile-*` branches are the release sources. The original draft PR
 heads are historical tracking references.
 
@@ -129,9 +159,9 @@ against the browser-rendered grids. `lib/puzzle/output-options.ts` is byte-ident
 
 | | |
 | --- | --- |
-| Branch / SHA | `codex/reconcile-127` @ `162d4263a585e3509ccf84b3bb35ffec0000bd3d` |
+| Branch / SHA | `codex/reconcile-127` @ `51e96bdabeeca45d721bada17fa2ae193741fa0d` |
 | Tracker | [#127](https://github.com/suhas-sunder/wordsearch/pull/127) |
-| Dependency and rollback | Published December package in the reconciled tree. Revert bounded-title fitting independently |
+| Dependency and rollback | December 14 search and creator-discovery release and the published December package. Revert bounded-title fitting independently |
 | Validation | 761/761 tests · `audit:published-pdf-fit` **604 outputs, zero findings** · `audit:print-measure` zero findings · full browser gate set |
 
 A title that misses the preferred size steps down to a **12pt floor** instead of failing.
@@ -148,7 +178,7 @@ change.
 
 | | |
 | --- | --- |
-| Branch / SHA | `codex/reconcile-128` @ `51c34671ceff46c73b71dbed08e1c567df949670` |
+| Branch / SHA | `codex/reconcile-128` @ `ea077fc32e2d79817539145ab16b0763cae2a59c` |
 | Tracker | [#128](https://github.com/suhas-sunder/wordsearch/pull/128) |
 | Dependency and rollback | January 8 predecessor and the published static PDFs. Revert the incremental hard-printable first-screen changes independently |
 | Validation | 758/758 tests · `audit:routes` 298 targets · `test:a11y` 14 archetypes · full browser gate set |
@@ -164,7 +194,7 @@ blocks identical to `main`.
 
 | | |
 | --- | --- |
-| Branch / SHA | `codex/reconcile-132` @ `48916cae9c1d628f6b4d02d97a5b9ea83abb3056` |
+| Branch / SHA | `codex/reconcile-132` @ `f19ea39696862182953f495285e3a1e7eb31e465` |
 | Tracker | [#132](https://github.com/suhas-sunder/wordsearch/pull/132) |
 | Dependency and rollback | January 15 predecessor. Revert the directional variant links and definitions independently |
 | Validation | 767/767 tests (9 new assertions) · `audit:routes` 283 targets · `test:a11y` · full browser gate set · 49 of 151 pages render the control, sitemap unchanged at 218 |

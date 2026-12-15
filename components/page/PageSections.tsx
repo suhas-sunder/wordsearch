@@ -30,7 +30,7 @@ export function QuickLinks() {
 
 export function CategoryGrid() {
   return (
-    <section className="content-section site-shell">
+    <section id="puzzle-categories" className="content-section site-shell">
       <div className="section-heading">
         <h2>Browse by Category</h2>
         <p>Start with a broad subject, then choose an existing puzzle topic that fits.</p>
@@ -157,16 +157,28 @@ export function FaqBlock({ items }: { items?: Array<{ question: string; answer: 
   );
 }
 
+const searchTools = [
+  { href: "/categories#puzzle-categories", title: "Browse all categories", description: "Find puzzles by subject, from animals and science to history and holidays." },
+  { href: "/free-printable-word-searches", title: "Print a ready-made puzzle", description: "Choose a reviewed puzzle with a word bank and a matching answer key." },
+  { href: "/online-word-search", title: "Play a puzzle online", description: "Find words in your browser with a mouse, touch, or keyboard." },
+  { href: "/word-search-generator", title: "Make your own word search", description: "Paste your own words and choose a grid size and difficulty." },
+  { href: "/word-search-pdf", title: "Save a puzzle as a PDF", description: "Create a PDF for US Letter or A4 paper, with an optional answer page." },
+  { href: "/large-print-word-searches", title: "Find large-print puzzles", description: "Browse printable puzzles with larger letters and roomier grids." },
+  { href: "/word-search-worksheets", title: "Find classroom worksheets", description: "Browse subject-based puzzles for vocabulary practice and classroom activities." },
+  { href: "/pack-builder", title: "Build a worksheet pack", description: "Collect several puzzles into one printable packet for a class or group." }
+];
+
 export function SearchTools() {
   return <section className="content-section site-shell tools-section">
     <PuzzleSearch label="Search the puzzle catalog" />
-    <div className="section-heading"><h2>All tools</h2></div>
-    <div className="topic-list">
-      <Link href="/word-search-generator"><SiteIcon href="/word-search-generator" />Word Search Generator</Link>
-      <Link href="/free-printable-word-searches"><SiteIcon href="/free-printable-word-searches" />Printable Word Searches</Link>
-      <Link href="/online-word-search"><SiteIcon href="/online-word-search" />Online Word Search</Link>
-      <Link href="/word-search-pdf"><SiteIcon href="/word-search-pdf" />Word Search PDFs</Link>
-      <DocumentLink href="/pack-builder"><SiteIcon href="/pack-builder" />Worksheet pack builder</DocumentLink>
+    <div className="section-heading"><h2>Find, play or make a word search</h2></div>
+    <div className="tool-grid">
+      {searchTools.map((tool) => {
+        const Destination = tool.href === "/pack-builder" ? DocumentLink : Link;
+        return <Destination className="catalog-card" key={tool.href} href={tool.href}>
+          <DiscoveryCardContent {...tool} />
+        </Destination>;
+      })}
     </div>
   </section>;
 }

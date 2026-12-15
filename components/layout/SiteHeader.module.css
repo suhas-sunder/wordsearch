@@ -8,7 +8,7 @@
 .actions { display: flex; align-items: center; flex: none; gap: 8px; margin-inline-start: auto; }
 .trigger { min-width: 42px; min-height: 42px; padding: 8px 12px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; list-style: none; font-weight: 700; cursor: pointer; }
 .trigger::-webkit-details-marker { display: none; }
-.trigger:hover, .menu[open] .trigger { color: var(--accent-dark); border-color: var(--accent); }
+.trigger:hover, .menu[open]:not([data-closing]) .trigger { color: var(--accent-dark); border-color: var(--accent); }
 .scrim {
   position: fixed;
   z-index: 0;
@@ -47,10 +47,13 @@
 .groups strong { padding: 6px 8px; color: var(--muted); font-size: .88rem; }
 .groups a { min-height: 44px; padding: 7px 8px; border-radius: 6px; overflow-wrap: anywhere; }
 .groups a:hover, .groups a[aria-current] { background: var(--selected); color: var(--accent-dark); }
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] .panel > * { animation: menu-fade-in 140ms ease-out; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .menu[data-managed] .overlay {
+    transition: opacity var(--motion-panel) var(--motion-ease);
+  }
+
+  .menu[data-managed]:not([data-shown]) .overlay { opacity: 0; }
 }
-@keyframes menu-fade-in { from { opacity: 0; } }
 @media (max-width: 1100px) {
   .row .primary { display: none; }
 }
