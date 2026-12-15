@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SectionLabel, SiteIcon } from "@/components/layout/SiteIcon";
 import { BelowHeaderAd, MonetizedPageShell, SeoSectionAd } from "@/components/layout/AdSlot";
 import { DiscoveryCardContent, DiscoveryCards } from "@/components/page/DiscoveryCards";
+import { SearchTools } from "@/components/page/PageSections";
 import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
 import { PuzzleSearch } from "@/components/search/PuzzleSearch";
 import { categories } from "@/content/categories";
@@ -33,15 +34,6 @@ const audiences = [
 ];
 
 const reviewedPuzzleCount = topics.filter((item) => item.publicationStatus === "published").length;
-
-const allTools = [
-  ["/word-search-generator", "Word Search Generator", "Make a custom seeded puzzle from your own word list."],
-  ["/free-printable-word-searches", "Printable Word Searches", "Find print-ready puzzles for home or the classroom."],
-  ["/online-word-search", "Online Word Search", "Choose a curated puzzle and play it in your browser."],
-  ["/word-search-pdf", "Word Search PDFs", "Prepare puzzle and solution pages for PDF export."],
-  ["/large-print-word-searches", "Large Print Word Searches", "Find themes and settings designed for more readable output."],
-  ["/word-search-worksheets", "Word Search Worksheets", "Browse subject-based printables and teacher-ready collections."]
-] as const;
 
 const faq = [
   ["Are the word search puzzles free?", "Yes. The existing puzzles and core generator can be used without a signup for personal, classroom, homeschool, and casual puzzle use."],
@@ -168,15 +160,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="content-section site-shell tools-section">
-        <PuzzleSearch label="Search the puzzle catalog" />
-        <div className="section-heading"><span className="eyebrow">Puzzle tools</span><h2>All Tools</h2><p>Use the primary destination that matches what you want to do next.</p></div>
-        <div className="tool-grid">
-          {allTools.map(([href, title, description]) => (
-            <Link className="catalog-card" key={href} href={href}><DiscoveryCardContent href={href} title={title} description={description} /></Link>
-          ))}
-        </div>
-      </section>
+      <SearchTools />
 
       <section className="content-section site-shell">
         <div className="section-heading"><span className="eyebrow">Common questions</span><h2>Word Search FAQ</h2></div>

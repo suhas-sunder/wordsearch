@@ -29,6 +29,9 @@
   --control-radius: 8px;
   --card-radius: 9px;
   --surface-radius: 12px;
+  --motion-feedback: 130ms;
+  --motion-panel: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 * {
@@ -1932,7 +1935,7 @@ input[type="checkbox"] {
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--card-gap);
 }
 
@@ -2152,6 +2155,68 @@ input[type="checkbox"] {
     width: 300px;
   }
 }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :where(a, button, summary, input, select, textarea, .search-control, .output-checkbox,
+    .builder-controls :is(.size-grid, .checkbox-list) label, .solver-choice-row label):not(
+      :where(.solver-grid button, [data-ad-placement] *, .google-auto-placed *)
+    ) {
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--motion-feedback);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  :is(.advanced-controls, .export-help) > summary svg {
+    transition: rotate var(--motion-panel) var(--motion-ease);
+  }
+
+  .search-suggestions, .theme-toggle:not(:disabled) > svg {
+    animation: feedback-fade var(--motion-feedback) var(--motion-ease);
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    :where(.faq-list details, .advanced-controls, .export-help, .local-puzzle-library)::details-content {
+      block-size: 0;
+      opacity: 0;
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      overflow-clip-margin: 5px;
+      transition: block-size var(--motion-panel) var(--motion-ease), opacity var(--motion-panel) var(--motion-ease),
+        content-visibility var(--motion-panel) allow-discrete;
+    }
+
+    :where(.faq-list details, .advanced-controls, .export-help, .local-puzzle-library)[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  @supports not (interpolate-size: allow-keywords) {
+    :where(.faq-list details, .advanced-controls, .export-help, .local-puzzle-library)[open] > :not(summary) {
+      animation: feedback-fade var(--motion-panel) var(--motion-ease);
+    }
+  }
+
+  .solver-settings-dialog,
+  .solver-settings-dialog::backdrop {
+    opacity: 0;
+    transition: opacity var(--motion-panel) var(--motion-ease),
+      display var(--motion-panel) allow-discrete, overlay var(--motion-panel) allow-discrete;
+  }
+
+  .solver-settings-dialog:not([open]),
+  .solver-settings-dialog:not([open])::backdrop { pointer-events: none; }
+
+  .solver-settings-dialog[open],
+  .solver-settings-dialog[open]::backdrop { opacity: 1; }
+
+  @starting-style {
+    .solver-settings-dialog[open],
+    .solver-settings-dialog[open]::backdrop { opacity: 0; }
+  }
+}
+
+@keyframes feedback-fade { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html {
