@@ -21,7 +21,7 @@ import { pdfFormatNote } from "@/lib/alphabet-packs";
 
 const outputStorageKey = "ilws:puzzle-output-options";
 
-type UtilityDialog = "print" | "pdf" | "share" | "answers" | null;
+type UtilityDialog = "print" | "pdf" | "share" | "answers";
 export type PreviewMode = "puzzle" | "answer";
 
 export interface PuzzleUtilitiesContext {
@@ -64,7 +64,8 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
   const [options, setOptions] = useState(() => outputOptionsForRequest(puzzle.request));
   const [answersVisible, setAnswersVisible] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("puzzle");
-  const [dialog, setDialog] = useState<UtilityDialog>(null);
+  const [{ kind: dialogContent, open: dialogOpen }, setDialog] = useState<{ kind: UtilityDialog; open: boolean }>({ kind: "print", open: false });
+  const dialog = dialogOpen ? dialogContent : null;
   const [mounted, setMounted] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [shareCopied, setShareCopied] = useState(false);
@@ -139,7 +140,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
   useEffect(() => {
     if (outputsBlocked) {
       document.body.classList.remove("utility-print-enabled");
-      setDialog(null);
+      setDialog((current) => current.open ? { ...current, open: false } : current);
     } else if (mounted) document.body.classList.add("utility-print-enabled");
   }, [outputsBlocked, mounted]);
 
@@ -206,18 +207,18 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
     setOptions((current) => normalizePuzzleOutputOptions({ ...current, ...patch }, current));
   }
 
-  function openDialog(next: Exclude<UtilityDialog, null>, event: React.MouseEvent<HTMLElement>) {
+  function openDialog(next: UtilityDialog, event: React.MouseEvent<HTMLElement>) {
     pdfJob.current++;
     returnFocusRef.current = event.currentTarget;
     setPdfStatus("idle");
     setPdfError("");
     setShareMessage("");
-    setDialog(next);
+    setDialog({ kind: next, open: true });
   }
 
   function closeDialog() {
     pdfJob.current++;
-    setDialog(null);
+    setDialog((current) => ({ ...current, open: false }));
     window.requestAnimationFrame(() => returnFocusRef.current?.focus());
   }
 
@@ -398,12 +399,12 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
           <header>
             <div>
               <p className="eyebrow">Puzzle utilities</p>
-              <h2 id="output-dialog-title">{dialog === "answers" ? "Show puzzle answers?" : dialog === "share" ? "Share this puzzle" : dialog === "pdf" ? "Download PDF" : "Print puzzle"}</h2>
+              <h2 id="output-dialog-title">{dialogContent === "answers" ? "Show puzzle answers?" : dialogContent === "share" ? "Share this puzzle" : dialogContent === "pdf" ? "Download PDF" : "Print puzzle"}</h2>
             </div>
             <button type="button" className="icon-button" onClick={closeDialog} aria-label="Close dialog"><X aria-hidden="true" /></button>
           </header>
 
-          {dialog === "answers" ? (
+          {dialogContent === "answers" ? (
             <div className="answer-confirm-body">
               <p id="output-dialog-description">Every placed word path will appear on the current grid. Revealed answers will not count as found, change your progress, or trigger completion.</p>
               <footer>
@@ -411,7 +412,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
                 <button type="button" className="primary-button" onClick={confirmAnswers}><KeyRound size={17} aria-hidden="true" /> Show answers</button>
               </footer>
             </div>
-          ) : dialog === "share" ? (
+          ) : dialogContent === "share" ? (
             <div className="share-dialog-body">
               <h3>{puzzle.request.title}</h3>
               <p id="output-dialog-description">Anyone with the link or QR code can open the same unsolved puzzle.</p>
@@ -432,7 +433,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
             </div>
           ) : (
             <div className="output-dialog-body">
-              <p id="output-dialog-description">{dialog === "pdf" && formatPdfNote ? formatPdfNote : "These settings apply to the on-page print layout and the downloaded PDF."}</p>
+              <p id="output-dialog-description">{dialogContent === "pdf" && formatPdfNote ? formatPdfNote : "These settings apply to the on-page print layout and the downloaded PDF."}</p>
               <p className="output-summary"><strong>Preview:</strong> {options.paperSize === "a4" ? "A4" : "US Letter"}, {options.orientation}, {options.printScale === "large" ? "larger grid type" : "standard type"}, {options.includeAnswerKey ? "two pages with answer key" : "one puzzle page"}.</p>
               <div className="output-settings-grid">
                 <label>Paper size<select value={options.paperSize} onChange={(event) => updateOptions({ paperSize: event.target.value as PaperSize })}><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
@@ -450,8 +451,8 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
                 {optionCheckbox("Coordinates", options.coordinates, (checked) => updateOptions({ coordinates: checked }))}
                 {optionCheckbox("Ink-saving key", options.inkSaving, (checked) => updateOptions({ inkSaving: checked }))}
               </div>
-              <p className="control-help">Larger grid type keeps the ordinary layout; it does not guarantee a minimum word-bank size. {dialog === "pdf" ? "Choose Download measured large-print PDF below for the separate measured layout." : "Open Download PDF for the separate measured large-print choice."}</p>
-              {dialog === "pdf" && <div className="measured-pdf-choice">
+              <p className="control-help">Larger grid type keeps the ordinary layout; it does not guarantee a minimum word-bank size. {dialogContent === "pdf" ? "Choose Download measured large-print PDF below for the separate measured layout." : "Open Download PDF for the separate measured large-print choice."}</p>
+              {dialogContent === "pdf" && <div className="measured-pdf-choice">
                 <p id="alternate-pdf-description">Both layouts keep your exact puzzle, paper size, answer pages, name/date and instructions. They use portrait pages with words below the grid, without QR codes or coordinates. If the puzzle cannot fit, you get an error rather than smaller type. Sizes below are at 100% print scale.</p>
                 <p id="readable-pdf-description">Readable: at least 9-point grid letters and a 9.5-point word bank.</p>
                 <button type="button" className="secondary-button" disabled={pdfStatus === "working"} aria-describedby="alternate-pdf-description readable-pdf-description" onClick={() => downloadPdf("readable")}><FileDown size={17} aria-hidden="true" />Download readable PDF</button>
@@ -461,7 +462,7 @@ export function PuzzleUtilities({ puzzle, outputsBlocked = false, unfinished = f
               {pdfStatus === "error" && <div className="output-error" role="alert"><strong>{pdfAttempt === "large-print" ? "Measured large-print PDF failed." : pdfAttempt === "readable" ? "Readable PDF failed." : "PDF failed."}</strong> {pdfError}</div>}
               <footer>
                 <button ref={initialFocusRef} type="button" className="secondary-button" onClick={closeDialog}><X size={17} aria-hidden="true" />Cancel</button>
-                {dialog === "pdf" ? (
+                {dialogContent === "pdf" ? (
                   <button type="button" className="primary-button" disabled={pdfStatus === "working"} onClick={() => downloadPdf()}><FileDown size={17} aria-hidden="true" />{pdfStatus === "working" ? "Generating…" : pdfStatus === "error" && pdfAttempt === "legacy" ? "Retry PDF" : "Download PDF"}</button>
                 ) : (
                   <button type="button" className="primary-button" onClick={startPrint}><Printer size={17} aria-hidden="true" />Open print dialog</button>
