@@ -1076,6 +1076,18 @@ input[type="checkbox"] {
   min-height: 38px;
 }
 
+.content-section .direction-variant-offer {
+  margin-top: 12px;
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+.direction-variant-offer a {
+  min-height: 32px;
+  color: var(--accent-dark);
+  font-weight: 650;
+}
+
 .topic-list {
   display: flex;
   gap: 8px;
