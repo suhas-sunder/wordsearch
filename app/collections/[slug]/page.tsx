@@ -16,6 +16,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { RelatedActivityTools } from "@/components/page/RelatedActivityTools";
 import { PrintableDownloads } from "@/components/page/PrintableDownloads";
+import { collectionFacts } from "@/lib/printables/collection-facts";
 import { curatedPrintablesFor, isPrintableCollection } from "@/lib/printables/curated-printables";
 import { CollectionFinder } from "@/components/page/CollectionFinder";
 import { collectionFinderSlugs } from "@/lib/content/collection-finder";
@@ -65,6 +66,7 @@ export default async function CollectionPage({ params }: Props) {
   const printables = new Map(
     (isPrintableCollection(slug) ? curatedPrintablesFor(puzzles.map((puzzle) => puzzle.id)) : []).map((printable) => [printable.id, printable])
   );
+  const facts = collectionFacts(puzzles);
   const cardsId = `collection-${slug}-cards`;
   const headingId = `collection-${slug}-puzzles`;
 
@@ -75,14 +77,21 @@ export default async function CollectionPage({ params }: Props) {
       <MonetizedPageShell template={adTemplate}>
         <main>
           <Breadcrumbs items={breadcrumbs} />
-        <section className="hub-hero site-shell">
+        <section className={`hub-hero site-shell${printables.size ? " printable-collection-hero" : ""}`}>
           <div>
             <span className="eyebrow">Reviewed collection · {puzzles.length} puzzles</span>
             <h1>{collection.title}</h1>
             <p className="value-prop">{collection.angle}</p>
             <p>{collection.description}</p>
+            {printables.size > 0 && <>
+              {facts && <p className="collection-facts">{facts} · Free PDF with the answer key on page 2 · No sign-up</p>}
+              <div className="hero-actions">
+                {findingEnabled && <a className="secondary-button" href={`#${headingId}`}><SiteIcon href="/topics" />Browse {puzzles.length} puzzles</a>}
+                <Link className="icon-text-link" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom puzzle</Link>
+              </div>
+            </>}
           </div>
-          <aside className="intent-panel">
+          {printables.size === 0 && <aside className="intent-panel">
             <strong>Choose and use</strong>
             <p>{slug === "hard-printable-word-searches"
               ? "Choose a topic below, then select Print this puzzle or Download PDF on its puzzle page. Select Answer key page to include the matching solution."
@@ -91,7 +100,7 @@ export default async function CollectionPage({ params }: Props) {
               <a className="primary-button" href={`#${headingId}`}><SiteIcon href="/topics" />Browse {puzzles.length} puzzles</a>
               <Link className="secondary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom puzzle</Link>
             </div> : <Link className="primary-button" href="/word-search-generator"><SiteIcon href="/word-search-generator" />Create a custom puzzle</Link>}
-          </aside>
+          </aside>}
         </section>
 
         <BelowHeaderAd template={adTemplate} />
@@ -99,7 +108,7 @@ export default async function CollectionPage({ params }: Props) {
         <section className="content-section site-shell">
           <div className="section-heading">
             <h2 id={findingEnabled ? headingId : undefined} tabIndex={findingEnabled ? -1 : undefined} className={findingEnabled ? finderStyles.jumpTarget : undefined}>Included word searches</h2>
-            {puzzles.length > 0 && <p>Check the difficulty on each card to find a puzzle that suits you.</p>}
+            {puzzles.length > 0 && printables.size === 0 && <p>Check the difficulty on each card to find a puzzle that suits you.</p>}
           </div>
           {findingEnabled && <CollectionFinder cardsId={cardsId} items={puzzles.map((puzzle) => ({ id: puzzle.id, title: puzzle.title, subject: categories.find(({ slug }) => slug === puzzle.taxonomy.primaryCategory)?.title ?? puzzle.taxonomy.primaryCategory, difficulty: puzzle.puzzle.difficulty }))} />}
           <div id={findingEnabled ? cardsId : undefined} className={`link-grid${findingEnabled ? ` ${finderStyles.cards}` : ""}`}>

@@ -3219,3 +3219,17 @@ input, textarea, select { color: inherit; }
   flex: 1 1 auto;
   margin: 0;
 }
+
+.printable-collection-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.printable-collection-hero .collection-facts {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.printable-collection-hero .hero-actions {
+  margin-top: 8px;
+}
