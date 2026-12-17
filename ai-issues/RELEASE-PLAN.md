@@ -13,3 +13,9 @@ Only then assign a release date. Keep just one independently useful scope per si
 [Verified release queue](https://github.com/suhas-sunder/website-build-guidelines-for-personal-projects/blob/main/projects/ilovewordsearch/ready-release-ledger.md) and [2027 editorial audit](https://github.com/suhas-sunder/website-build-guidelines-for-personal-projects/blob/main/projects/ilovewordsearch/editorial-2027-readiness-audit.md). Preserve the existing holiday holds; editorial planning dates do not publish.
 
 Use the [shared exact release handoff](https://github.com/suhas-sunder/website-build-guidelines-for-personal-projects/blob/main/projects/release-readiness/scheduler-handoff.json) for existing publication ownership and exact due targets. This note does not activate a schedule or authorize a deployment. Carry this note into the next suitable build candidate during development; do not change an already locked release commit just to add it.
+
+## Finish built releases first
+
+No additional approved, nearly finished release was found beyond the exact Ready queue. Editorial review assets are not scheduled releases; if an existing package becomes eligible, complete it before opening unrelated new work.
+
+[Portfolio development priorities](https://github.com/suhas-sunder/website-build-guidelines-for-personal-projects/blob/main/projects/release-readiness/development-first.md).
